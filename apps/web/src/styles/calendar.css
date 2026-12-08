@@ -390,6 +390,15 @@
 .cl-tg-span-edge { position: absolute; left: 0; right: 0; height: 6px; cursor: ns-resize; }
 .cl-tg-span-edge[data-span-edge='start'] { top: 0; }
 .cl-tg-span-edge[data-span-edge='end'] { bottom: 0; }
+/* Continuation of a cross-midnight span on the following day (XER-603): a flat
+   top edge (it runs from midnight) and a slightly stronger fill so a user can
+   tell it is the same event continuing. Rendering-only, not interactive. */
+.cl-tg-span-tail {
+  border-radius: 0 var(--cx-radius-sm) var(--cx-radius-sm) 0;
+  border-top-color: transparent;
+  background: color-mix(in srgb, var(--span-color, var(--cx-accent-600)) 20%, var(--cx-surface));
+  cursor: default;
+}
 .cl-tg-hint {
   margin: 0;
   padding: var(--cx-sp-1) var(--cx-sp-3);

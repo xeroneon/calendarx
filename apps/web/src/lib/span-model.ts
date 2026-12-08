@@ -8,9 +8,10 @@
  */
 import type { CalendarItem, Occurrence } from '@calendarx/sdk'
 import type { CalTime, HMS, YMD } from '@calendarx/calendar'
-import { calTimeFromInputs, occDay, occTime, ymdKey, parseYmdKey } from './calendar'
+import { addDays, calTimeFromInputs, occDay, occTime, ymdKey, parseYmdKey } from './calendar'
 
-/** A day has 1440 minutes; spans never cross midnight (one track per day). */
+/** A day has 1440 minutes. Spans may cross midnight (the tail renders on the
+ * following day's track — see `splitSpanSegments`), so an end can exceed this. */
 export const DAY_MINUTES = 1440
 
 /** Grid snap / minimum event length, in minutes. */
@@ -71,6 +72,10 @@ export function durationFromMinutes(minutes: number, allDay = false): string {
 /**
  * Project an occurrence onto the grid. Returns null for all-day occurrences
  * (they render in the all-day strip, not as timed spans).
+ *
+ * A span's `track` is always the day its start falls on; the `end` may exceed
+ * `DAY_MINUTES` when the event crosses midnight (XER-603). The tail is split
+ * out at render time via `splitSpanSegments`.
  */
 export function occToSpan(occurrence: Occurrence, item: CalendarItem | undefined, color: string): EventSpan | null {
   if (occurrence.allDay) return null
@@ -78,7 +83,9 @@ export function occToSpan(occurrence: Occurrence, item: CalendarItem | undefined
   if (!startTime) return null
   const start = minutesOfHms(startTime)
   const minutes = durationMinutes(item?.duration) ?? 60
-  const end = Math.min(DAY_MINUTES, Math.max(start + GRID_STEP, start + minutes))
+  // No clamp to the day: an event running past midnight keeps its true end so
+  // the tail renders on the next day (before, this was Math.min(DAY_MINUTES, …)).
+  const end = Math.max(start + GRID_STEP, start + minutes)
   const kind = item?.kind === 'task' ? 'task' : 'event'
   return {
     id: spanIdFor(occurrence),
@@ -124,4 +131,52 @@ export function spanToTimes(span: { track: string; start: number; end: number },
 export function spanTimeLabel(minutes: number): string {
   const h = hmsOfMinutes(minutes)
   return `${String(h.hour).padStart(2, '0')}:${String(h.minute).padStart(2, '0')}`
+}
+
+/** "01:00" label for span end — wraps past midnight (1440 → "00:00", 1500 → "01:00"). */
+export function spanEndLabel(minutes: number): string {
+  return spanTimeLabel(minutes % DAY_MINUTES)
+}
+
+/** One visual slice of a span, on one day's track. */
+export interface SpanSegment {
+  track: string
+  start: number
+  end: number
+  /** `true` for the continuation on a later day (the "continues" tail). */
+  tail: boolean
+}
+
+/** The day key one day after `track` ("YYYY-MM-DD"), or null when malformed. */
+export function nextYmdKey(track: string): string | null {
+  const ymd = parseYmdKey(track)
+  if (!ymd) return null
+  return ymdKey(addDays(ymd, 1))
+}
+
+/**
+ * Split a span (whose `end` may exceed `DAY_MINUTES`) into one segment per day
+ * it covers, in visual order. A single-day span yields exactly one segment with
+ * `tail: false`, so callers can run the same path for every span. For example
+ * Thu 23:00 → Fri 01:00 (`track`=`…`, `start`=1380, `end`=1500) becomes
+ * `[Thu 1380–1440 (tail:false), Fri 0–60 (tail:true)]`.
+ */
+export function splitSpanSegments(span: { track: string; start: number; end: number }): SpanSegment[] {
+  const segments: SpanSegment[] = []
+  let day = span.track
+  let at = span.start
+  let remaining = span.end
+  while (remaining > at) {
+    const sliceEnd = Math.min(remaining, DAY_MINUTES)
+    segments.push({ track: day, start: at, end: sliceEnd, tail: segments.length > 0 })
+    at = 0
+    const prev = remaining
+    remaining = Math.max(0, prev - DAY_MINUTES)
+    if (segments.length > 0) {
+      const next = nextYmdKey(day)
+      if (!next) break
+      day = next
+    }
+  }
+  return segments
 }

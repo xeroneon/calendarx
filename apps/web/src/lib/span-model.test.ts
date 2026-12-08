@@ -9,15 +9,16 @@ import {
   ymdKey,
 } from './calendar'
 import {
-  DAY_MINUTES,
   durationFromMinutes,
   durationMinutes,
   hmsOfMinutes,
   minutesOfHms,
+  nextYmdKey,
   occToSpan,
   occurrencesToSpans,
   spanTimeLabel,
   spanToTimes,
+  splitSpanSegments,
 } from './span-model'
 import type { CalendarItem, Occurrence } from '@calendarx/sdk'
 
@@ -61,11 +62,33 @@ describe('span model (XER-549)', () => {
     expect(span.summary).toBe('a')
   })
 
-  it('keeps a minimum length and stays inside the day', () => {
+  it('keeps a minimum length and lets a late span cross midnight (XER-603)', () => {
     const span = occToSpan(occ(), item({ duration: 'PT0M' }), '#fff')!
     expect(span.end - span.start).toBe(15)
+    // 23:00 + 3h runs into the next day: end is NOT clamped to the day (XER-603).
     const late = occToSpan(occ({ startLocal: '2026-11-12T23:0', startUtc: '2026-11-13T07:00:00Z' }), item({ duration: 'PT180M' }), '#fff')!
-    expect(late.end).toBe(DAY_MINUTES)
+    expect(late.start).toBe(23 * 60)
+    expect(late.end).toBe(23 * 60 + 180)
+  })
+
+  it('splits a cross-midnight span into one segment per day', () => {
+    // Thu 23:00 → Fri 01:00.
+    const segs = splitSpanSegments({ track: '2026-11-12', start: 1380, end: 1500 })
+    expect(segs).toEqual([
+      { track: '2026-11-12', start: 1380, end: 1440, tail: false },
+      { track: '2026-11-13', start: 0, end: 60, tail: true },
+    ])
+    // A single-day span stays a single non-tail segment.
+    const one = splitSpanSegments({ track: '2026-11-12', start: 540, end: 630 })
+    expect(one).toEqual([{ track: '2026-11-12', start: 540, end: 630, tail: false }])
+    // A three-day span splits into three.
+    const three = splitSpanSegments({ track: '2026-11-12', start: 1380, end: 3000 })
+    expect(three.map((s) => s.track)).toEqual(['2026-11-12', '2026-11-13', '2026-11-14'])
+  })
+
+  it('advances a day key across month boundaries', () => {
+    expect(nextYmdKey('2026-11-30')).toBe('2026-12-01')
+    expect(nextYmdKey('2026-12-31')).toBe('2027-01-01')
   })
 
   it('skips all-day occurrences and locks recurring ones', () => {

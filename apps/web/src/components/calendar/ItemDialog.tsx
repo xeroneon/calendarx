@@ -44,7 +44,7 @@ import {
   type RecurFreq,
   type Weekday,
 } from '~/lib/calendar'
-import { durationFromMinutes, durationMinutes, spanTimeLabel } from '~/lib/span-model'
+import { durationFromMinutes, durationMinutes, spanEndLabel, spanTimeLabel } from '~/lib/span-model'
 
 export interface EditTarget {
   kind: 'event' | 'task'
@@ -260,7 +260,7 @@ export function ItemDialog({
                 <div className="cl-form-row split">
                   <label>End</label>
                   <span className="cl-sdk-time-end" data-cl-time-end>
-                    {spanTimeLabel(minutesOfTime(startTime) + durMin)}
+                    {spanEndLabel(minutesOfTime(startTime) + durMin)}
                   </span>
                 </div>
                 <div className="cl-form-row split">

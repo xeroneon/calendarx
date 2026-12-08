@@ -13,9 +13,10 @@
  * Nothing here renders a look: the parts are plain elements styled from
  * `calendar.css` with the app's `--cx-*` tokens.
  */
-import { createChange, createSpans, definePrimitive, stackSpans, type SpansDraft } from '@ui-sdk/core'
+import { createChange, definePrimitive, stackSpans, type SpansDraft } from '@ui-sdk/core'
 import { createParts } from '@ui-sdk/react/primitive'
-import { DAY_MINUTES, GRID_STEP, spanTimeLabel, type EventSpan } from '~/lib/span-model'
+import { DAY_MINUTES, GRID_STEP, spanEndLabel, spanTimeLabel, type EventSpan } from '~/lib/span-model'
+import { createSpansDaySplit } from './week-grid-spans'
 
 export type SpanChangeAction = 'draw' | 'move' | 'resize' | 'delete'
 
@@ -56,7 +57,7 @@ const weekGrid = definePrimitive({
   sync: (options) => ({ spans: options.spans ?? [] }),
   api: (context) => {
     const change = createChange(context)
-    const spans = createSpans<WeekGridState, EventSpan>(context, {
+    const spans = createSpansDaySplit<WeekGridState, EventSpan>(context, {
       key: 'spans',
       draft: 'draft',
       axis: 'y',
@@ -79,7 +80,7 @@ const weekGrid = definePrimitive({
       // A click (no drag) makes a half-hour event, the sink's default.
       size: () => 30,
       disabled: (span) => span.locked,
-      label: (span) => `${span.summary}, ${spanTimeLabel(span.start)} to ${spanTimeLabel(span.end)}`,
+      label: (span) => `${span.summary}, ${spanTimeLabel(span.start)} to ${spanEndLabel(span.end)}`,
       createAutoScroll: { edge: 48 },
       set: (value, details) =>
         change('spans', value, {
@@ -103,19 +104,23 @@ const weekGrid = definePrimitive({
     span: slot<{ value: string }>({
       props: { value: 'string' },
       attrs: (state, { api, key }) => {
-        const span = api.spans.spans(state).find((s) => s.id === key)
+        const span = api.spans.spans(state).find((s) => s.id === key) as EventSpan | undefined
         if (!span) return {}
         const lanes = stackSpans(api.spans.spansOn(state, span.track))
+        const endLabel = spanEndLabel(span.end)
+        // Clamp the box to its own day: a cross-midnight span fills only its
+        // start day here, and TimeGrid draws the continuation tail separately.
+        const display = { ...span, start: Math.max(span.start, 0), end: Math.min(span.end, DAY_MINUTES) }
         return {
           ...api.spans.spanAttrs(state, key),
           role: 'button',
           tabindex: '0',
-          title: `${spanTimeLabel(span.start)} – ${spanTimeLabel(span.end)} ${span.summary}`,
-          'aria-label': `${span.summary}, ${spanTimeLabel(span.start)} to ${spanTimeLabel(span.end)}`,
+          title: `${spanTimeLabel(span.start)} – ${endLabel} ${span.summary}`,
+          'aria-label': `${span.summary}, ${spanTimeLabel(span.start)} to ${endLabel}`,
           'data-kind': span.kind,
           'data-locked': span.locked ? '' : undefined,
           'data-color': span.color,
-          style: `${api.spans.spanStyle(span, lanes.get(span.id)).replace(/;?\s*$/, ';')}--span-color:${span.color};`,
+          style: `${api.spans.spanStyle(display, lanes.get(span.id)).replace(/;?\s*$/, ';')}--span-color:${span.color};`,
         }
       },
       bind: (el, part) => part.api.spans.bindSpan(el, part.key),

@@ -11,13 +11,17 @@
  */
 import * as React from 'react'
 import type { CalendarItem, Occurrence } from '@calendarx/sdk'
+import { stackSpans } from '@ui-sdk/core'
 import { formatIsoDate, occDay, todayYmd, ymdKey, type YMD } from '~/lib/calendar'
 import {
   DAY_MINUTES,
   occurrencesToSpans,
+  spanEndLabel,
   spanIdFor,
   spanTimeLabel,
+  splitSpanSegments,
   type EventSpan,
+  type SpanSegment,
 } from '~/lib/span-model'
 import { WeekGrid, WeekGridCanvas, WeekGridSpan, WeekGridTrack, type SpanChangeAction } from './week-grid-primitive'
 
@@ -88,6 +92,26 @@ export function TimeGrid({
     }
     return map
   }, [occurrences])
+
+  // Each span project into one segment per day it covers, with the lane each
+  // segment gets from stacking the day's segments (cross-midnight tail included,
+  // XER-603). A single-day span has exactly one non-tail segment.
+  type GridRenderSeg = { span: EventSpan; seg: SpanSegment; lane: { lane: number; lanes: number } }
+  const renderByDay = React.useMemo(() => {
+    const map = new Map<string, GridRenderSeg[]>()
+    for (const span of spans) {
+      for (const seg of splitSpanSegments(span)) {
+        const list = map.get(seg.track) ?? []
+        list.push({ span, seg, lane: { lane: 0, lanes: 1 } })
+        map.set(seg.track, list)
+      }
+    }
+    for (const [day, list] of map) {
+      const lanes = stackSpans(list.map((r) => ({ id: r.span.id, track: day, start: r.seg.start, end: r.seg.end })))
+      for (const r of list) r.lane = lanes.get(r.span.id) ?? { lane: 0, lanes: 1 }
+    }
+    return map
+  }, [spans])
 
   const handleChange = (next: EventSpan[], details: { id: string; action: SpanChangeAction }): void => {
     const changed = next.find((s) => s.id === details.id)
@@ -187,20 +211,44 @@ export function TimeGrid({
             <WeekGridCanvas className="cl-tg-canvas" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
               {days.map((d, i) => {
                 const key = ymdKey(d)
+                const segs = renderByDay.get(key) ?? []
                 return (
                   <WeekGridTrack key={key} value={key} className="cl-tg-track" data-col={i}>
-                    {spans
-                      .filter((s) => s.track === key)
-                      .map((s) => (
-                        <WeekGridSpan key={s.id} value={s.id} className="cl-tg-span">
+                    {segs.map(({ span, seg, lane }) => {
+                      if (seg.tail) {
+                        // Continuation of a cross-midnight span: rendering-only, a
+                        // flat "continues" block on the following day (XER-603).
+                        const top = (seg.start / DAY_MINUTES) * 100
+                        const height = ((seg.end - seg.start) / DAY_MINUTES) * 100
+                        const insetStart = (lane.lane / lane.lanes) * 100
+                        const width = (1 / lane.lanes) * 100
+                        return (
+                          <div
+                            key={`${span.id}-tail`}
+                            className="cl-tg-span cl-tg-span-tail"
+                            data-span-id={span.id}
+                            data-continues="true"
+                            aria-hidden="true"
+                            style={{ position: 'absolute', top: `${top}%`, height: `${height}%`, insetInlineStart: `${insetStart}%`, width: `${width}%`, ['--span-color' as string]: span.color }}
+                          >
+                            <span className="cl-tg-span-time">
+                              {spanTimeLabel(seg.start)}–{spanTimeLabel(seg.end)}
+                            </span>
+                            <span className="cl-tg-span-title">{span.summary}</span>
+                          </div>
+                        )
+                      }
+                      return (
+                        <WeekGridSpan key={span.id} value={span.id} className="cl-tg-span">
                           <span className="cl-tg-span-edge" data-span-edge="start" aria-hidden />
                           <span className="cl-tg-span-time">
-                            {spanTimeLabel(s.start)}–{spanTimeLabel(s.end)}
+                            {spanTimeLabel(span.start)}–{spanEndLabel(span.end)}
                           </span>
-                          <span className="cl-tg-span-title">{s.summary}</span>
+                          <span className="cl-tg-span-title">{span.summary}</span>
                           <span className="cl-tg-span-edge" data-span-edge="end" aria-hidden />
                         </WeekGridSpan>
-                      ))}
+                      )
+                    })}
                   </WeekGridTrack>
                 )
               })}
