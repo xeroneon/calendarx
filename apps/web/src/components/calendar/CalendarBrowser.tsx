@@ -507,7 +507,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           <Button size="sm" variant="ghost" onClick={() => setCmdOpen(true)} aria-label="Search (Ctrl-K)">
             Search
           </Button>
-          <Button size="sm" variant="primary" onClick={() => setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })}>
+          <Button size="md" variant="primary" onClick={() => setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })}>
             New {viewState === 'tasks' ? 'task' : 'event'}
           </Button>
         </div>
@@ -707,7 +707,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
             }}
             aria-label="Filter tasks"
           />
-          <Button size="sm" variant="primary" onClick={() => setEditTarget({ kind: 'task' })}>
+          <Button size="md" variant="primary" onClick={() => setEditTarget({ kind: 'task' })}>
             New task
           </Button>
         </div>

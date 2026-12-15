@@ -165,7 +165,7 @@ export function MenuContent({
         padding: 'var(--cx-sp-1)',
         display: 'flex',
         flexDirection: 'column',
-        animation: 'cx-fade 120ms var(--cx-ease-in-out)',
+        animation: 'cx-menu-in 120ms var(--cx-ease-out)',
       },
     },
     label != null ? React.createElement(MenuLabel, null, label) : null,

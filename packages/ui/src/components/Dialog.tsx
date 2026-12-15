@@ -54,6 +54,29 @@ export const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dia
     setReady(true)
   }, [])
 
+  // XER-694: play a short exit transition instead of unmounting instantly. When
+  // `open` flips false we keep the panel mounted for `--cx-dur-base` (150ms) to
+  // fade it out, then unmount. `wasOpen` guards against flashing on first mount.
+  const [closing, setClosing] = React.useState(false)
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wasOpen = React.useRef(false)
+  React.useEffect(() => {
+    if (isOpen) {
+      wasOpen.current = true
+      if (closeTimer.current) {
+        clearTimeout(closeTimer.current)
+        closeTimer.current = null
+      }
+      setClosing(false)
+    } else if (ready && wasOpen.current) {
+      setClosing(true)
+      closeTimer.current = setTimeout(() => setClosing(false), 150)
+    }
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current)
+    }
+  }, [isOpen, ready])
+
   const close = React.useCallback(() => setOpen(false), [setOpen])
   useHotkey('Escape', close, { enabled: isOpen })
 
@@ -65,7 +88,7 @@ export const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dia
   focusAndScrollTrap(panelRef, ready)
 
   if (!ready || typeof document === 'undefined') return null
-  if (!isOpen) return null
+  if (!isOpen && !closing) return null
 
   const refCallback = (node: HTMLDivElement | null) => {
     panelRef.current = node
@@ -74,7 +97,7 @@ export const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dia
   }
 
   return (
-    <div className="cx-dialog-root">
+    <div className="cx-dialog-root" data-closing={closing ? '' : undefined}>
       <div
         aria-hidden
         onClick={close}
@@ -83,7 +106,9 @@ export const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dia
           inset: 0,
           background: 'var(--cx-overlay)',
           zIndex: 'var(--cx-z-overlay)',
-          animation: 'cx-fade 150ms var(--cx-ease-in-out)',
+          animation: closing
+            ? 'cx-fade-out 150ms var(--cx-ease-in) forwards'
+            : 'cx-fade 150ms var(--cx-ease-in-out)',
         }}
       />
       <div
@@ -108,7 +133,9 @@ export const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dia
           borderRadius: 'var(--cx-radius-lg)',
           border: '1px solid var(--cx-border)',
           boxShadow: 'var(--cx-elev-2)',
-          animation: 'cx-pop 150ms var(--cx-ease-in-out)',
+          animation: closing
+            ? 'cx-dialog-out 150ms var(--cx-ease-in) forwards'
+            : 'cx-pop 150ms var(--cx-ease-out)',
           ...style,
         }}
         {...rest}

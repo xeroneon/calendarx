@@ -120,6 +120,8 @@ export interface MotionTokens {
   easeIn: string
   easeOut: string
   easeInOut: string
+  /** Snappy enter curve for dialog / popover / item pops (no bounce). */
+  easePop: string
 }
 
 export interface ZIndexTokens {
@@ -298,6 +300,7 @@ export const motion: MotionTokens = {
   easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
   easeOut: 'cubic-bezier(0, 0, 0.2, 1)',
   easeInOut: 'cubic-bezier(0.32, 0.72, 0, 1)',
+  easePop: 'cubic-bezier(0.22, 1, 0.36, 1)',
 }
 
 export const zIndex: ZIndexTokens = {

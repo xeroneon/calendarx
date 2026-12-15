@@ -12,6 +12,7 @@
   border-radius: var(--cx-radius-lg);
   overflow: hidden;
   background: var(--cx-surface);
+  box-shadow: var(--cx-elev-0);
   font-family: var(--cx-font-sans);
 }
 
@@ -33,22 +34,32 @@
   display: flex;
   align-items: center;
   gap: var(--cx-sp-3);
-  padding: var(--cx-sp-1) var(--cx-sp-3);
+  padding: var(--cx-sp-2) var(--cx-sp-4);
   border-bottom: 1px solid var(--cx-border);
   background: var(--cx-surface);
   flex-wrap: nowrap;
 }
 .cl-nav { display: flex; align-items: center; gap: var(--cx-sp-1); min-width: 0; }
 .cl-title {
-  font-size: var(--cx-text-md);
-  font-weight: var(--cx-weight-semibold);
+  font-size: var(--cx-text-lg);
+  font-weight: var(--cx-weight-bold);
+  letter-spacing: var(--cx-track-tight);
   color: var(--cx-text);
   margin-left: var(--cx-sp-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cl-views { display: flex; gap: var(--cx-sp-1); flex: 1; justify-content: center; }
+.cl-views {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  justify-content: center;
+  padding: 2px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-surface-active);
+}
 .cl-view-btn {
   appearance: none;
   border: none;
@@ -57,13 +68,14 @@
   font: inherit;
   font-size: var(--cx-text-sm);
   cursor: pointer;
-  padding: 6px 12px;
+  padding: 0 var(--cx-sp-3);
   min-height: 28px;
   border-radius: var(--cx-radius-sm);
-  transition: color var(--cx-dur-fast) var(--cx-ease-in-out), background var(--cx-dur-fast) var(--cx-ease-in-out);
+  white-space: nowrap;
+  transition: color var(--cx-dur-fast) var(--cx-ease-in-out), background var(--cx-dur-fast) var(--cx-ease-in-out), box-shadow var(--cx-dur-fast) var(--cx-ease-in-out);
 }
 .cl-view-btn:hover:not(.active) { color: var(--cx-text); background: var(--cx-surface-hover); }
-.cl-view-btn.active { color: var(--cx-text); font-weight: var(--cx-weight-medium); background: var(--cx-selection); }
+.cl-view-btn.active { color: var(--cx-text); font-weight: var(--cx-weight-medium); background: var(--cx-surface); box-shadow: var(--cx-elev-1); }
 .cl-actions { display: flex; align-items: center; gap: var(--cx-sp-2); }
 
 /* ── Toolbar — mobile reflow (XER-319) ────────────────────────────────────
@@ -86,13 +98,13 @@
     order: 4;
     flex: 1 1 100%;
     justify-content: stretch;
-    border-top: 1px solid var(--cx-border);
-    padding-top: var(--cx-sp-2);
+    padding: var(--cx-sp-1);
+    margin-top: var(--cx-sp-1);
   }
   .cl-view-btn {
     flex: 1 1 0;
     text-align: center;
-    padding: 10px 4px;
+    padding: 8px 4px;
     border-radius: var(--cx-radius-md);
   }
 }
@@ -258,8 +270,8 @@
   color: var(--cx-text-subtle);
   font: inherit;
   font-size: var(--cx-text-xs);
-  padding: 5px 10px;
-  min-height: 24px;
+  padding: 6px 12px;
+  min-height: 28px;
   border-radius: var(--cx-radius-sm);
   cursor: pointer;
   white-space: nowrap;
@@ -528,7 +540,8 @@
   background: var(--cx-surface);
   color: var(--cx-text);
   border-radius: var(--cx-radius-sm);
-  padding: 5px 10px;
+  padding: 6px 12px;
+  min-height: 32px;
   font-size: var(--cx-text-sm);
   width: 220px;
   font-family: inherit;
@@ -731,7 +744,19 @@
 @media (prefers-reduced-motion: reduce) { .cl-skeleton span { animation: none; } }
 
 /* ── Empty state with a way forward ────────────────────────────────────── */
-.cl-empty-title { margin: 0 0 var(--cx-sp-1); font-size: var(--cx-text-md); font-weight: var(--cx-weight-semibold); color: var(--cx-text); }
+.cl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cx-sp-1);
+  padding: var(--cx-sp-10) var(--cx-sp-6);
+  min-height: 180px;
+  color: var(--cx-text-muted);
+  font-size: var(--cx-text-sm);
+  text-align: center;
+}
+.cl-empty-title { margin: 0 0 var(--cx-sp-1); font-size: var(--cx-text-lg); font-weight: var(--cx-weight-semibold); color: var(--cx-text); }
 .cl-empty-cta {
   appearance: none;
   margin-top: var(--cx-sp-3);
@@ -745,8 +770,10 @@
   min-height: 32px;
   border-radius: var(--cx-radius-md);
   cursor: pointer;
+  transition: background-color var(--cx-dur-fast) var(--cx-ease-in-out), transform var(--cx-dur-fast) var(--cx-ease-out);
 }
-.cl-empty-cta:hover { filter: brightness(1.06); }
+.cl-empty-cta:hover { background: var(--cx-accent-700); }
+.cl-empty-cta:active { transform: scale(0.98); }
 
 /* ── Sync status (XER-686) ─────────────────────────────────────────────── */
 .cl-sync { display: inline-flex; align-items: center; gap: var(--cx-sp-1); margin-left: auto; }
@@ -756,8 +783,8 @@
   border: 1px solid var(--cx-border);
   background: transparent;
   color: var(--cx-text-subtle);
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--cx-radius-sm);
   cursor: pointer;
   line-height: 1;
@@ -805,13 +832,13 @@
   align-items: center;
   gap: var(--cx-sp-3);
   flex: 1;
-  min-height: 40px;
-  padding: var(--cx-sp-2) var(--cx-sp-1);
+  min-height: 44px;
+  padding: var(--cx-sp-2) var(--cx-sp-2);
   cursor: pointer;
   border-radius: var(--cx-radius-sm);
 }
 .cl-agenda-main:hover { background: var(--cx-surface-hover); }
-.cl-agenda-time { flex: 0 0 120px; font-size: var(--cx-text-xs); color: var(--cx-text-subtle); font-variant-numeric: tabular-nums; }
+.cl-agenda-time { flex: 0 0 132px; font-size: var(--cx-text-xs); color: var(--cx-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; padding-right: var(--cx-sp-2); }
 .cl-agenda-time.allday { font-weight: var(--cx-weight-medium); color: var(--cx-text); }
 .cl-agenda-time.muted { color: var(--cx-text-faint); }
 .cl-agenda-summary { flex: 1; font-size: var(--cx-text-sm); color: var(--cx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -870,6 +897,6 @@
   .cl-chip.task::after { background: var(--cx-info); }
   .cl-chip-summary, .cl-chip-time, .cl-more { display: none; }
   .cl-agenda { padding: var(--cx-sp-1) var(--cx-sp-2) var(--cx-sp-3); }
-  .cl-agenda-time { flex-basis: 74px; }
+  .cl-agenda-time { flex: 0 0 auto; min-width: 0; text-align: left; padding-right: var(--cx-sp-2); }
   .cl-tg-now { left: 44px; }
 }

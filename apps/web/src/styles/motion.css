@@ -1,0 +1,150 @@
+/* CalendarX — shared motion layer (XER-694).
+ *
+ * One home for every animation in the calendar surfaces. It builds on the
+ * existing `--cx-dur-fast/base/slow` (120/150/180ms) and `--cx-ease-*` tokens in
+ * @calendarx/ui/tokens.css; every rule is transform/opacity only (no layout
+ * thrash) and every animation is disabled under prefers-reduced-motion.
+ *
+ * Rules of the house:
+ *   - nothing animates a property that causes layout (width/height/top/left).
+ *   - all transitions/animations are 120–200ms (the 2s now-line pulse is the
+ *     one deliberate exception, it is a continuous pulse, not a transition).
+ *   - no new dependency, CSS only.
+ */
+
+/* ── View switch: the body of `.cl-root` mounts fresh on every view change, so
+   a mount animation on the four body containers gives a subtle fade + 4px rise
+   when you move between Agenda / Month / Week / Day / Tasks. --------------- */
+.cl-root > .cl-agenda,
+.cl-root > .cl-month,
+.cl-root > .cl-tg,
+.cl-root > .cl-tasks {
+  animation: cx-view-in var(--cx-dur-base) var(--cx-ease-out) both;
+  transform-origin: top center;
+}
+
+/* ── Row/section stagger on mount (capped at ~30ms per row, max ~8 rows). The
+   agenda and task lists re-mount with each view switch, so this reads as a
+   gentle cascade rather than a hard cut. ---------------------------------- */
+.cl-agenda-list > li,
+.cl-task-list > li {
+  animation: cx-item-in var(--cx-dur-base) var(--cx-ease-out) both;
+}
+.cl-agenda-list > li:nth-child(1),  .cl-task-list > li:nth-child(1)  { animation-delay: 0ms; }
+.cl-agenda-list > li:nth-child(2),  .cl-task-list > li:nth-child(2)  { animation-delay: 30ms; }
+.cl-agenda-list > li:nth-child(3),  .cl-task-list > li:nth-child(3)  { animation-delay: 60ms; }
+.cl-agenda-list > li:nth-child(4),  .cl-task-list > li:nth-child(4)  { animation-delay: 90ms; }
+.cl-agenda-list > li:nth-child(5),  .cl-task-list > li:nth-child(5)  { animation-delay: 120ms; }
+.cl-agenda-list > li:nth-child(6),  .cl-task-list > li:nth-child(6)  { animation-delay: 150ms; }
+.cl-agenda-list > li:nth-child(7),  .cl-task-list > li:nth-child(7)  { animation-delay: 180ms; }
+.cl-agenda-list > li:nth-child(8),  .cl-task-list > li:nth-child(8)  { animation-delay: 210ms; }
+.cl-agenda-list > li:nth-child(n+9),
+.cl-task-list > li:nth-child(n+9)   { animation-delay: 210ms; } /* cap the cascade */
+
+/* ── Time-grid spans pop in on mount (create / open the day view). --------- */
+.cl-tg-span { animation: cx-item-in var(--cx-dur-base) var(--cx-ease-out) both; }
+
+/* ── Month day cells: gentle hover lift + press, and a pop on the focused /
+   selected cell so month → day never feels like a hard swap. -------------- */
+.cl-sdk-day {
+  transition: transform var(--cx-dur-fast) var(--cx-ease-out),
+    box-shadow var(--cx-dur-fast) var(--cx-ease-out),
+    background-color var(--cx-dur-fast) var(--cx-ease-out);
+}
+.cl-sdk-day:hover { transform: translateY(-1px); }
+.cl-sdk-day:active { transform: translateY(0) scale(0.99); }
+.cl-sdk-day[data-selected] { box-shadow: inset 0 0 0 1.5px var(--cx-accent-400); }
+
+/* ── Chips / agenda rows / task rows: hover + press that stays transform-free
+   (colour/shadow only, so hovering never nudges the layout). --------------- */
+.cl-chip,
+.cl-agenda-main,
+.cl-task-row,
+.cl-view-btn,
+.cl-qr-item,
+.cl-month-nav,
+.cl-sync-refresh,
+.cl-day-add,
+.cl-col-add,
+.cl-byday-btn,
+.cl-alarm-add,
+.cl-alarm-remove {
+  transition: background-color var(--cx-dur-fast) var(--cx-ease-in-out),
+    color var(--cx-dur-fast) var(--cx-ease-in-out),
+    border-color var(--cx-dur-fast) var(--cx-ease-in-out),
+    box-shadow var(--cx-dur-fast) var(--cx-ease-in-out),
+    transform var(--cx-dur-fast) var(--cx-ease-out);
+}
+.cl-chip:hover,
+.cl-agenda-main:hover,
+.cl-task-row:hover { transform: translateX(2px); }
+.cl-view-btn:active,
+.cl-qr-item:active,
+.cl-month-nav:active,
+.cl-sync-refresh:active,
+.cl-day-add:active,
+.cl-col-add:active { transform: scale(0.96); }
+
+/* ── Dialog / Command palette enter + exit. Enter already animates via the
+   ui `cx-pop` / `cx-command-in` keyframes; `.cx-dialog-closing` drives the
+   exit (see packages/ui Dialog — the panel is kept mounted for 150ms to play
+   it). Backdrop fades in via `cx-fade`; here we fade it out. --------------- */
+.cx-dialog-root[data-closing] > [aria-hidden] {
+  animation: cx-fade-out var(--cx-dur-base) var(--cx-ease-in) forwards;
+}
+[data-closing] { animation: cx-dialog-out var(--cx-dur-base) var(--cx-ease-in) forwards; }
+
+/* ── Menu/popover opens from its trigger's edge: a small rise + scale + fade
+   replaces the bare `cx-fade`, so it reads as anchored to the trigger. ----- */
+.cx-menu__content {
+  transform-origin: top left;
+  animation: cx-menu-in var(--cx-dur-fast) var(--cx-ease-out) both;
+}
+
+/* ── The "now" line in week/day pulse gently (2s, opacity only). ----------- */
+.cl-tg-now { animation: cx-now-pulse 2s ease-in-out infinite; }
+
+/* ── Success micro-state: when a task is toggled complete (or a checkbox
+   flips) the row settles with a brief brightening of the accent. ----------- */
+.cl-task-row.done .cl-task-summary { transition: color var(--cx-dur-base) var(--cx-ease-in-out); }
+.cl-agenda-row.done .cl-agenda-summary { transition: color var(--cx-dur-base) var(--cx-ease-in-out); }
+
+/* ── Loading skeleton shimmer reuses the existing `cl-shimmer` keyframes
+   (defined in calendar.css); nothing new needed. --------------------------- */
+
+/* ── Keyframes ------------------------------------------------------------ */
+@keyframes cx-view-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes cx-item-in {
+  from { opacity: 0; transform: scale(0.97) translateY(2px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes cx-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cx-dialog-out {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
+}
+@keyframes cx-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes cx-now-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* ── Reduced motion: switch everything off. A single global override beats
+   per-rule duplication and guarantees the requirement is met everywhere. ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

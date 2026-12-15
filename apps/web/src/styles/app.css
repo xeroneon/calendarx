@@ -111,6 +111,15 @@ body {
   padding: 0;
   min-height: 100vh;
 }
+.cl-auth-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--cx-sp-6);
+}
+.cl-auth-card { width: 100%; max-width: 440px; }
+.cl-auth-card .cl-connect-feedback { margin-top: var(--cx-sp-3); }
 
 /* XER-693: the home page is now the calendar (the Welcome splash is gone).
    Keep the calendar root filling the rail-adjacent shell instead of centering a

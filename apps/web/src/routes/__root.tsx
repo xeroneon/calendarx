@@ -18,6 +18,7 @@ import { usePushSync } from '~/hooks/usePushSync'
 import { logout } from '~/server/auth'
 import appCss from '~/styles/app.css?url'
 import calendarCss from '~/styles/calendar.css?url'
+import motionCss from '~/styles/motion.css?url'
 import uiTokens from '@calendarx/ui/tokens.css?url'
 import { seo } from '~/utils/seo'
 
@@ -37,6 +38,7 @@ export const Route = createRootRouteWithContext<{
       { rel: 'stylesheet', href: uiTokens },
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: calendarCss },
+      { rel: 'stylesheet', href: motionCss },
     ],
   }),
   notFoundComponent: () => <NotFound />,
