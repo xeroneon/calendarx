@@ -12,7 +12,7 @@
 import * as React from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Button, Checkbox, Dialog, Select } from '@calendarx/ui'
-import type { CalendarCollection, CalendarItem } from '@calendarx/sdk'
+import type { CalendarCollection, CalendarItem, CalTime } from '@calendarx/sdk'
 import type { Alarm, HMS, YMD } from '@calendarx/calendar'
 import {
   DatePicker,
@@ -53,6 +53,8 @@ export interface EditTarget {
   date?: YMD
   /** Optional pre-filled time range (set when a drag drew a block). */
   range?: { start: number; end: number }
+  /** RECURRENCE-ID of the occurrence being edited (enables recurrence scope). */
+  occurrenceStart?: CalTime
 }
 
 /** Parse an item's DTSTART/DUE into (allDay, date, time) for the form. */
@@ -119,11 +121,38 @@ export function ItemDialog({
 
   const [destCal, setDestCal] = React.useState<string>(effectiveCalKey)
 
+  /* ---- validation + focus + recurrence scope (XER-685) ------------------ */
+  // Submitting with no title used to do nothing at all (the button was disabled),
+  // so the dialog looked broken. Now it explains itself and puts focus on the
+  // field it is complaining about.
+  const [error, setError] = React.useState<string | null>(null)
+  const summaryRef = React.useRef<HTMLInputElement | null>(null)
+  // Editing one occurrence of a series must not silently rewrite the series.
+  const recurring = !!existing?.recurrence && kind === 'event' && !!target.occurrenceStart
+  const [scope, setScope] = React.useState<'all' | 'this'>('all')
+
+  // Return focus to the control that opened the dialog (WCAG 2.4.3).
+  React.useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    return () => {
+      if (opener && opener !== document.body && document.contains(opener)) opener.focus()
+    }
+  }, [])
+
   const save = useMutation({
-    mutationFn: (payload: { kind: 'event' | 'task'; calKey: string; uid?: string; body: Record<string, unknown> }) => {
+    mutationFn: (payload: { kind: 'event' | 'task'; calKey: string; uid?: string; body: Record<string, unknown>; scope?: 'all' | 'this'; occurrenceStart?: CalTime }) => {
       if (payload.uid) {
         const uid = payload.uid // widened-safe capture (closure doesn't preserve narrowing)
-        return authCall(() => updateItem({ data: { key: payload.calKey, uid, patch: payload.body } }))
+        return authCall(() =>
+          updateItem({
+            data: {
+              key: payload.calKey,
+              uid,
+              patch: payload.body,
+              ...(payload.scope === 'this' ? { scope: 'this' as const, occurrenceStart: payload.occurrenceStart } : {}),
+            },
+          }),
+        )
       }
       return authCall(() => createItem({ data: { key: payload.calKey, item: payload.body as unknown as CalendarItem } }))
     },
@@ -134,8 +163,17 @@ export function ItemDialog({
   })
 
   const submit = (): void => {
+    if (!summary.trim()) {
+      setError(kind === 'task' ? 'Give the task a title before saving.' : 'Give the event a title before saving.')
+      summaryRef.current?.focus()
+      return
+    }
+    setError(null)
     const startYmd = startDate ? { year: Number(startDate.slice(0, 4)), month: Number(startDate.slice(5, 7)), day: Number(startDate.slice(8, 10)) } : null
-    if (!startYmd) return
+    if (!startYmd) {
+      setError('Pick a valid date (for example 31.12.2026).')
+      return
+    }
     const body: Record<string, unknown> = {
       summary: summary.trim(),
       description: desc,
@@ -153,7 +191,14 @@ export function ItemDialog({
       body.kind = 'event'
       body.dtstart = calTimeFromInputs(allDay, startYmd, hmsFromInput(startTime))
       body.duration = durationFromMinutes(durMin, allDay)
-      void save.mutate({ kind: 'event', calKey: destCal, uid: existing?.uid, body })
+      void save.mutate({
+        kind: 'event',
+        calKey: destCal,
+        uid: existing?.uid,
+        body,
+        scope: recurring ? scope : undefined,
+        occurrenceStart: recurring ? target.occurrenceStart : undefined,
+      })
     } else {
       body.kind = 'task'
       const dueYmd = dueDate
@@ -181,18 +226,24 @@ export function ItemDialog({
   }
 
   return (
-    <Dialog width={480} open onOpenChange={(o) => {
-      if (!o) onClose()
-    }}>
+    <Dialog
+      title={existing ? (kind === 'task' ? 'Edit task' : 'Edit event') : kind === 'task' ? 'New task' : 'New event'}
+      width={480}
+      open
+      onOpenChange={(o) => {
+        if (!o) onClose()
+      }}
+    >
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
-          if (summary.trim()) submit()
+          submit()
         }}
       >
         <div className="cl-form-row" style={{ marginBottom: 12 }}>
-          <label>Event / task</label>
-          <Select size="sm" value={kind} onChange={(e) => setKind(e.target.value as 'event' | 'task')} disabled={!!existing}>
+          <label htmlFor="cl-kind">Event / task</label>
+          <Select id="cl-kind" size="sm" value={kind} onChange={(e) => setKind(e.target.value as 'event' | 'task')} disabled={!!existing}>
             <option value="event">Event</option>
             <option value="task">Task</option>
           </Select>
@@ -200,8 +251,8 @@ export function ItemDialog({
 
         {calendars.length > 0 && (
           <div className="cl-form-row split">
-            <label>Calendar</label>
-            <Select size="sm" value={destCal} onChange={(e) => setDestCal(e.target.value)} disabled={!!existing}>
+            <label htmlFor="cl-cal">Calendar</label>
+            <Select id="cl-cal" size="sm" value={destCal} onChange={(e) => setDestCal(e.target.value)} disabled={!!existing}>
               {calendars.map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.displayName}
@@ -211,8 +262,28 @@ export function ItemDialog({
           </div>
         )}
 
-        <label className="cl-field-label">Summary</label>
-        <input autoFocus className="cl-input cl-input-lg" placeholder="Add title" value={summary} onChange={(e) => setSummary(e.target.value)} />
+        <label className="cl-field-label" htmlFor="cl-summary">
+          Title
+        </label>
+        <input
+          id="cl-summary"
+          ref={summaryRef}
+          autoFocus
+          className="cl-input cl-input-lg"
+          placeholder="Add title"
+          value={summary}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'cl-summary-error' : undefined}
+          onChange={(e) => {
+            setSummary(e.target.value)
+            if (error) setError(null)
+          }}
+        />
+        {error ? (
+          <p id="cl-summary-error" role="alert" className="cl-field-error">
+            {error}
+          </p>
+        ) : null}
 
         <div className="cl-form-row">
           <label className="cl-check-label">
@@ -245,12 +316,13 @@ export function ItemDialog({
             {!allDay && (
               <>
                 <div className="cl-form-row split">
-                  <label>Start</label>
+                  <label htmlFor="cl-start-time">Start</label>
                   <TimeInput
                     value={startTime}
                     onValueChange={(value) => {
                       if (value) setStartTime(value)
                     }}
+                    id="cl-start-time"
                     hourCycle={24}
                     locale={locale}
                     aria-label="Start time"
@@ -264,8 +336,8 @@ export function ItemDialog({
                   </span>
                 </div>
                 <div className="cl-form-row split">
-                  <label>Duration</label>
-                  <Select size="sm" value={allDay ? '1440' : String(durMin)} onChange={(e) => setDurMin(Number(e.target.value))}>
+                  <label htmlFor="cl-duration">Duration</label>
+                  <Select id="cl-duration" size="sm" value={allDay ? '1440' : String(durMin)} onChange={(e) => setDurMin(Number(e.target.value))}>
                     {allDay ? <option value="1440">All day</option> : (
                       <>
                         <option value="15">15 min</option>
@@ -306,12 +378,13 @@ export function ItemDialog({
             </div>
             {!allDay && (
               <div className="cl-form-row split">
-                <label>Due time</label>
+                <label htmlFor="cl-due-time">Due time</label>
                 <TimeInput
                   value={dueTime}
                   onValueChange={(value) => {
                     if (value) setDueTime(value)
                   }}
+                  id="cl-due-time"
                   hourCycle={24}
                   locale={locale}
                   aria-label="Due time"
@@ -328,21 +401,21 @@ export function ItemDialog({
         )}
 
         <div className="cl-form-row split">
-          <label>Location</label>
-          <input className="cl-input" placeholder="Room, link, or address" value={location} onChange={(e) => setLocation(e.target.value)} />
+          <label htmlFor="cl-location">Location</label>
+          <input id="cl-location" className="cl-input" placeholder="Room, link, or address" value={location} onChange={(e) => setLocation(e.target.value)} />
         </div>
 
         {kind === 'event' && (
           <div className="cl-form-row split">
-            <label>Attendees</label>
-            <input className="cl-input" placeholder="alice@example.com, bob@…" value={attendeesText} onChange={(e) => setAttendeesText(e.target.value)} />
+            <label htmlFor="cl-attendees">Attendees</label>
+            <input id="cl-attendees" className="cl-input" placeholder="alice@example.com, bob@…" value={attendeesText} onChange={(e) => setAttendeesText(e.target.value)} />
           </div>
         )}
 
         {/* Recurrence rule builder (XER-306) */}
         <div className="cl-form-row split">
-          <label>Repeats</label>
-          <Select size="sm" value={freq} onChange={(e) => setFreq(e.target.value as RecurFreq)}>
+          <label htmlFor="cl-recur">Repeats</label>
+          <Select id="cl-recur" size="sm" value={freq} onChange={(e) => setFreq(e.target.value as RecurFreq)}>
             {RECUR_FREQS.map((f) => (
               <option key={f} value={f}>
                 {recurLabel(f)}
@@ -388,6 +461,16 @@ export function ItemDialog({
           </div>
         )}
 
+        {recurring ? (
+          <div className="cl-form-row split">
+            <label htmlFor="cl-scope">Apply to</label>
+            <Select id="cl-scope" size="sm" value={scope} onChange={(e) => setScope(e.target.value as 'all' | 'this')}>
+              <option value="all">All events in the series</option>
+              <option value="this">Only this event</option>
+            </Select>
+          </div>
+        ) : null}
+
         {/* Alarms (XER-306) */}
         {!allDay && kind === 'event' && (
           <div className="cl-alarm-row">
@@ -414,14 +497,16 @@ export function ItemDialog({
           </div>
         )}
 
-        <label className="cl-field-label">Notes</label>
-        <textarea className="cl-input cl-notes" rows={2} placeholder="Optional description" value={desc} onChange={(e) => setDesc(e.target.value)} />
+        <label className="cl-field-label" htmlFor="cl-notes">
+          Notes
+        </label>
+        <textarea id="cl-notes" className="cl-input cl-notes" rows={2} placeholder="Optional description" value={desc} onChange={(e) => setDesc(e.target.value)} />
 
         <div className="cl-dialog-actions">
           <Button type="button" size="sm" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="sm" variant="primary" disabled={!summary.trim() || save.isPending}>
+          <Button type="submit" size="sm" variant="primary" disabled={save.isPending}>
             {save.isPending ? 'Saving…' : existing ? 'Save changes' : 'Create'}
           </Button>
         </div>

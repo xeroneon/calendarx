@@ -25,6 +25,8 @@ export interface CommandMenuProps {
   /** Header text shown above the non-empty results. */
   title?: string
   width?: number
+  /** Extra results computed from the live query (data search, not just labels). */
+  queryItems?: (query: string) => CommandItem[]
   onSelectItem?: (item: CommandItem) => void
 }
 
@@ -44,6 +46,7 @@ export const CommandMenu = React.forwardRef<HTMLDivElement, CommandMenuProps>(
       shortcut = 'mod+k',
       title,
       width = 560,
+      queryItems,
       onSelectItem,
     },
     ref,
@@ -76,11 +79,15 @@ export const CommandMenu = React.forwardRef<HTMLDivElement, CommandMenuProps>(
     const filtered = React.useMemo(() => {
       const q = query.trim().toLowerCase()
       if (!q) return items
-      return items.filter((it) => {
+      const staticMatches = items.filter((it) => {
         if (it.label.toLowerCase().includes(q)) return true
         return (it.keywords ?? []).some((k) => k.toLowerCase().includes(q))
       })
-    }, [items, query])
+      const extra = queryItems?.(query) ?? []
+      if (!extra.length) return staticMatches
+      const seen = new Set(staticMatches.map((it) => it.id))
+      return [...staticMatches, ...extra.filter((it) => !seen.has(it.id))]
+    }, [items, query, queryItems])
 
     React.useEffect(() => setActive(0), [query])
 

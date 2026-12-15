@@ -40,7 +40,7 @@ export interface MonthViewProps {
   weekStartsOn: number
   selected: { uid: string; startLocal: string } | null
   onSelect: (o: Occurrence) => void
-  onEdit: (item: CalendarItem) => void
+  onEdit: (item: CalendarItem, occurrenceStart?: import('@calendarx/calendar').CalTime) => void
   onCreateOn: (day: YMD) => void
   /** Chevrons live in the toolbar; the controller lets it drive the grid. */
   controller: ReturnType<typeof createCalendarController>
@@ -157,12 +157,12 @@ export function MonthView({
                           key={`${o.uid}${o.startLocal}`}
                           type="button"
                           className={`cl-chip${item?.kind === 'task' ? ' task' : ''}${isSel ? ' sel' : ''}`}
-                          style={item?.kind === 'task' ? undefined : { borderColor: calColor, color: calColor }}
+                          style={item?.kind === 'task' ? undefined : { ['--span-color' as string]: calColor }}
                           title={`${item?.summary ?? o.uid} · ${endLabel(o, item)}`}
                           onClick={(e) => {
                             e.stopPropagation()
                             onSelect(o)
-                            if (item) onEdit(item)
+                            if (item) onEdit(item, o.recurrenceId)
                           }}
                         >
                           {!o.allDay && <span className="cl-chip-time">{occTime(o) ? `${String(occTime(o)!.hour).padStart(2, '0')}:${String(occTime(o)!.minute).padStart(2, '0')}` : ''}</span>}

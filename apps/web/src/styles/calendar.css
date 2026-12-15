@@ -57,7 +57,8 @@
   font: inherit;
   font-size: var(--cx-text-sm);
   cursor: pointer;
-  padding: 4px 10px;
+  padding: 6px 12px;
+  min-height: 28px;
   border-radius: var(--cx-radius-sm);
   transition: color var(--cx-dur-fast) var(--cx-ease-in-out), background var(--cx-dur-fast) var(--cx-ease-in-out);
 }
@@ -151,7 +152,7 @@
   font-weight: var(--cx-weight-medium);
   text-transform: uppercase;
   letter-spacing: var(--cx-track-wide);
-  color: var(--cx-text-faint);
+  color: var(--cx-text-subtle);
   padding: var(--cx-sp-1);
   box-shadow: inset 0 -1px 0 var(--cx-border);
 }
@@ -185,12 +186,12 @@
   font-variant-numeric: tabular-nums;
 }
 .cl-day-events { display: flex; flex-direction: column; gap: 2px; padding: 2px var(--cx-sp-1); }
-.cl-more { font-size: var(--cx-text-xs); color: var(--cx-text-faint); }
+.cl-more { font-size: var(--cx-text-xs); color: var(--cx-text-subtle); }
 
 /* event / task chips */
 .cl-chip {
   appearance: none;
-  border: 1px solid var(--cx-border-strong);
+  border: 1px solid var(--span-color, var(--cx-border-strong));
   background: transparent;
   color: var(--cx-text);
   font: inherit;
@@ -198,7 +199,8 @@
   line-height: 1.2rem;
   text-align: left;
   cursor: pointer;
-  padding: 1px 4px;
+  padding: 2px 5px;
+  min-height: 22px;
   border-radius: var(--cx-radius-sm);
   overflow: hidden;
   display: flex;
@@ -206,7 +208,26 @@
   transition: box-shadow var(--cx-dur-fast) var(--cx-ease-in-out);
 }
 .cl-chip.task { border-color: var(--cx-info); color: var(--cx-info); position: relative; }
+.cl-chip { color: color-mix(in srgb, var(--span-color, #4f46e5) 74%, #18181b); }
 .cl-chip:hover { box-shadow: var(--cx-elev-1); }
+/* The little "+" on a day cell is a real control — keep it tappable. */
+.cl-day-add {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--cx-text-subtle);
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: var(--cx-radius-sm);
+  cursor: pointer;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--cx-dur-fast) var(--cx-ease-in-out);
+}
+.cl-sdk-day:hover .cl-day-add,
+.cl-sdk-day:focus-within .cl-day-add { opacity: 1; }
+.cl-day-add:focus-visible { opacity: 1; }
 .cl-chip.sel { box-shadow: 0 0 0 2px var(--cx-ring-color); }
 .cl-chip-time { font-weight: var(--cx-weight-semibold); margin-right: 2px; white-space: nowrap; }
 .cl-chip-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
@@ -234,10 +255,11 @@
   appearance: none;
   border: none;
   background: transparent;
-  color: var(--cx-text-muted);
+  color: var(--cx-text-subtle);
   font: inherit;
   font-size: var(--cx-text-xs);
-  padding: 3px 9px;
+  padding: 5px 10px;
+  min-height: 24px;
   border-radius: var(--cx-radius-sm);
   cursor: pointer;
   white-space: nowrap;
@@ -251,9 +273,7 @@
   font-weight: var(--cx-weight-medium);
   box-shadow: var(--cx-elev-1);
 }
-.cl-qr-summary { display: flex; align-items: baseline; gap: var(--cx-sp-2); min-width: 0; }
-.cl-qr-range { font-size: var(--cx-text-sm); color: var(--cx-text); font-variant-numeric: tabular-nums; }
-.cl-qr-meta { font-size: var(--cx-text-xs); color: var(--cx-text-faint); }
+.cl-quickrange [data-slot='segmented-control'] { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
 
 /* ── Week + day time grid (XER-549, SDK createSpans) ──────────────────────── */
 .cl-tg {
@@ -546,8 +566,8 @@
   background: transparent;
   color: var(--cx-text-faint);
   cursor: pointer;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   line-height: 1;
   border-radius: var(--cx-radius-sm);
   font-size: var(--cx-text-md);
@@ -590,8 +610,8 @@
   cursor: pointer;
   font-size: var(--cx-text-lg);
   line-height: 1;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--cx-radius-sm);
 }
 .cl-alarm-remove:hover { color: var(--cx-danger, #ef4444); background: var(--cx-surface-hover); }
@@ -603,7 +623,8 @@
   font: inherit;
   font-size: var(--cx-text-xs);
   cursor: pointer;
-  padding: 3px 8px;
+  padding: 5px 10px;
+  min-height: 24px;
   border-radius: var(--cx-radius-full);
   transition: background var(--cx-dur-fast) var(--cx-ease-in-out), color var(--cx-dur-fast) var(--cx-ease-in-out);
 }
@@ -616,10 +637,11 @@
 .cl-status {
   display: flex;
   align-items: center;
+  gap: var(--cx-sp-3);
   padding: var(--cx-sp-1) var(--cx-sp-4);
   border-top: 1px solid var(--cx-border);
   font-size: var(--cx-text-xs);
-  color: var(--cx-text-faint);
+  color: var(--cx-text-subtle);
   background: var(--cx-surface);
 }
 
@@ -631,7 +653,7 @@
   font-size: var(--cx-text-xs);
   text-transform: uppercase;
   letter-spacing: var(--cx-track-wide);
-  color: var(--cx-text-faint);
+  color: var(--cx-text-subtle);
 }
 .cl-input {
   border: 1px solid var(--cx-border-strong);
@@ -657,4 +679,197 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cl-chip { transition: none; }
+}
+
+/* ══ XER-682/683/686/687 — error state, agenda, sync, polish ═══════════════ */
+
+/* The shell can now hold an optional error banner and no quick-range row, so a
+   fixed 4-row grid mis-placed the body. Flex column keeps one rule for every
+   combination (and lets the grid/agenda body stretch). */
+.cl-root { display: flex; flex-direction: column; }
+.cl-root > .cl-month,
+.cl-root > .cl-tg,
+.cl-root > .cl-agenda,
+.cl-root > .cl-tasks { flex: 1 1 auto; min-height: 0; }
+.cl-toolbar, .cl-quickrange, .cl-error, .cl-status { flex: 0 0 auto; }
+
+/* ── Failed fetch (XER-682): never looks like an empty calendar ────────── */
+.cl-error {
+  display: flex;
+  gap: var(--cx-sp-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: var(--cx-sp-2) var(--cx-sp-3) 0;
+  padding: var(--cx-sp-3);
+  border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--cx-border));
+  border-left: 3px solid #f59e0b;
+  border-radius: var(--cx-radius-md);
+  background: color-mix(in srgb, #f59e0b 8%, var(--cx-surface));
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text);
+  flex-wrap: wrap;
+}
+.cl-error strong { display: block; margin-bottom: 2px; }
+.cl-error-msg { margin: 0; font-size: var(--cx-text-xs); color: var(--cx-text-subtle); font-family: var(--cx-font-mono); word-break: break-word; }
+.cl-error-hint { margin: var(--cx-sp-1) 0 0; font-size: var(--cx-text-xs); color: var(--cx-text-subtle); max-width: 60ch; }
+.cl-error-actions { display: flex; align-items: center; gap: var(--cx-sp-2); }
+.cl-link { color: var(--cx-accent-600, #4f46e5); font-size: var(--cx-text-sm); text-decoration: underline; }
+
+/* ── Loading skeleton (XER-687) ────────────────────────────────────────── */
+.cl-skeleton { display: flex; flex-direction: column; gap: var(--cx-sp-2); padding: var(--cx-sp-4); }
+.cl-skeleton span {
+  display: block;
+  height: 14px;
+  border-radius: var(--cx-radius-sm);
+  background: linear-gradient(90deg, var(--cx-surface-hover), var(--cx-surface-active), var(--cx-surface-hover));
+  background-size: 200% 100%;
+  animation: cl-shimmer 1.4s ease-in-out infinite;
+}
+.cl-skeleton span:nth-child(2) { width: 70%; }
+.cl-skeleton span:nth-child(3) { width: 45%; }
+@keyframes cl-shimmer { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .cl-skeleton span { animation: none; } }
+
+/* ── Empty state with a way forward ────────────────────────────────────── */
+.cl-empty-title { margin: 0 0 var(--cx-sp-1); font-size: var(--cx-text-md); font-weight: var(--cx-weight-semibold); color: var(--cx-text); }
+.cl-empty-cta {
+  appearance: none;
+  margin-top: var(--cx-sp-3);
+  border: none;
+  background: var(--cx-accent-600, #4f46e5);
+  color: var(--cx-text-inverse);
+  font: inherit;
+  font-size: var(--cx-text-sm);
+  font-weight: var(--cx-weight-medium);
+  padding: 8px 16px;
+  min-height: 32px;
+  border-radius: var(--cx-radius-md);
+  cursor: pointer;
+}
+.cl-empty-cta:hover { filter: brightness(1.06); }
+
+/* ── Sync status (XER-686) ─────────────────────────────────────────────── */
+.cl-sync { display: inline-flex; align-items: center; gap: var(--cx-sp-1); margin-left: auto; }
+.cl-sync-label { color: var(--cx-text-subtle); }
+.cl-sync-refresh {
+  appearance: none;
+  border: 1px solid var(--cx-border);
+  background: transparent;
+  color: var(--cx-text-subtle);
+  width: 24px;
+  height: 24px;
+  border-radius: var(--cx-radius-sm);
+  cursor: pointer;
+  line-height: 1;
+  font-size: var(--cx-text-sm);
+}
+.cl-sync-refresh:hover { color: var(--cx-text); background: var(--cx-surface-hover); }
+
+/* ── Agenda (XER-683) ──────────────────────────────────────────────────── */
+.cl-agenda { overflow: auto; padding: var(--cx-sp-2) var(--cx-sp-4) var(--cx-sp-4); }
+.cl-agenda-section { margin-top: var(--cx-sp-3); }
+.cl-agenda-day {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cx-sp-2);
+  margin: 0 0 var(--cx-sp-1);
+  padding-bottom: var(--cx-sp-1);
+  border-bottom: 1px solid var(--cx-border);
+  font-size: var(--cx-text-sm);
+  font-weight: var(--cx-weight-semibold);
+  color: var(--cx-text);
+  position: sticky;
+  top: 0;
+  background: var(--cx-surface);
+  z-index: 1;
+}
+.cl-agenda-day-date { font-size: var(--cx-text-xs); font-weight: var(--cx-weight-regular); color: var(--cx-text-subtle); font-variant-numeric: tabular-nums; }
+.cl-agenda-list { list-style: none; margin: 0; padding: 0; }
+.cl-agenda-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cx-sp-2);
+  border-bottom: 1px solid var(--cx-border);
+}
+.cl-agenda-row:last-child { border-bottom: none; }
+.cl-agenda-check { display: flex; align-items: center; padding-left: var(--cx-sp-1); }
+.cl-agenda-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: var(--cx-sp-1); flex: 0 0 auto; background: var(--cx-accent-600, #4f46e5); }
+.cl-agenda-main {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--cx-sp-3);
+  flex: 1;
+  min-height: 40px;
+  padding: var(--cx-sp-2) var(--cx-sp-1);
+  cursor: pointer;
+  border-radius: var(--cx-radius-sm);
+}
+.cl-agenda-main:hover { background: var(--cx-surface-hover); }
+.cl-agenda-time { flex: 0 0 120px; font-size: var(--cx-text-xs); color: var(--cx-text-subtle); font-variant-numeric: tabular-nums; }
+.cl-agenda-time.allday { font-weight: var(--cx-weight-medium); color: var(--cx-text); }
+.cl-agenda-time.muted { color: var(--cx-text-faint); }
+.cl-agenda-summary { flex: 1; font-size: var(--cx-text-sm); color: var(--cx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-agenda-row.done .cl-agenda-summary { text-decoration: line-through; color: var(--cx-text-subtle); }
+.cl-agenda-kind { font-size: var(--cx-text-xs); color: var(--cx-info); text-transform: uppercase; letter-spacing: var(--cx-track-wide); }
+
+/* ── "Now" line in week/day (XER-687) ──────────────────────────────────── */
+.cl-tg-body { position: relative; }
+.cl-tg-now {
+  position: absolute;
+  left: 52px;
+  right: 0;
+  height: 2px;
+  background: var(--cx-danger, #ef4444);
+  z-index: 4;
+  pointer-events: none;
+}
+.cl-tg-now::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cx-danger, #ef4444);
+}
+
+/* ── Field error (XER-685) ─────────────────────────────────────────────── */
+.cl-field-error { margin: 4px 0 0; font-size: var(--cx-text-xs); color: var(--cx-danger, #dc2626); }
+.cl-input[aria-invalid='true'] { border-color: var(--cx-danger, #dc2626); box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 20%, transparent); }
+
+/* ── Phone: month cells become dots, chips stay tappable ───────────────── */
+@media (max-width: 480px) {
+  .cl-sdk-day { height: 58px; padding: 1px 2px; }
+  .cl-day-events { flex-direction: row; flex-wrap: wrap; gap: 3px; padding: 2px; }
+  /* A dot that still has a 24x24 hit box: the button is 24px, the painted dot is
+     an ::after inset so it stays small visually without shrinking the target. */
+  .cl-chip {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .cl-chip::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--span-color, #4f46e5);
+  }
+  .cl-chip.task::after { background: var(--cx-info); }
+  .cl-chip-summary, .cl-chip-time, .cl-more { display: none; }
+  .cl-agenda { padding: var(--cx-sp-1) var(--cx-sp-2) var(--cx-sp-3); }
+  .cl-agenda-time { flex-basis: 74px; }
+  .cl-tg-now { left: 44px; }
 }

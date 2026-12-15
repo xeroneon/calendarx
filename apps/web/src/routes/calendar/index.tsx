@@ -6,13 +6,13 @@ import { parseYmdKey } from '~/lib/calendar'
 import { useConnectionStatus } from '~/hooks/useConnectionStatus'
 import { AuthGate } from '~/components/AuthGate'
 
-const VIEWS: CalendarView[] = ['month', 'week', 'day', 'tasks']
+const VIEWS: CalendarView[] = ['agenda', 'month', 'week', 'day', 'tasks']
 
 export const Route = createFileRoute('/calendar/')({
   component: () => {
     const search = useSearch({ strict: false }) as Record<string, unknown>
-    const rawView = typeof search.view === 'string' ? (search.view as CalendarView) : 'month'
-    const view = VIEWS.includes(rawView) ? rawView : 'month'
+    const rawView = typeof search.view === 'string' ? (search.view as CalendarView) : 'agenda'
+    const view = VIEWS.includes(rawView) ? rawView : 'agenda'
     const rawDate = typeof search.date === 'string' ? search.date : undefined
     const date = rawDate && parseYmdKey(rawDate) ? rawDate : undefined
     return (

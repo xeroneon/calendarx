@@ -17,7 +17,8 @@ import {
   type CalDavAuth,
   type CalDavConnectionConfig,
 } from '@calendarx/caldav'
-import { newUid, type CalendarItem } from '@calendarx/calendar'
+import { newUid, type CalendarItem, type CalTime } from '@calendarx/calendar'
+import { splitSeriesEdit } from '../item-scope.js'
 import { currentAuthUser } from '../auth.js'
 import { reminderScheduler } from '../push/scheduler.js'
 import { pushSubscriptionStore } from '../push/registry.js'
@@ -343,9 +344,27 @@ calendarRouter.patch('/:key/items/:uid', async (req: Request, res: Response) => 
     (reqBody.kind === 'task'
       ? ({ kind: 'task', uid } as CalendarItem)
       : ({ kind: 'event', uid, dtstart: undefined } as unknown as CalendarItem)))
-  const merged: CalendarItem = { ...base, ...reqBody, uid } as CalendarItem
+  // XER-685: `scope:'this'` + `occurrenceStart` are routing instructions, not item
+  // fields — strip them before the merge so they never land in the ICS.
+  const { scope, occurrenceStart, ...patchBody } = reqBody
+  const merged: CalendarItem = { ...base, ...patchBody, uid } as CalendarItem
   const objectHref = `${href.replace(/\/$/, '')}/${uid}.ics`
   try {
+    // Split a recurring series instead of rewriting every occurrence.
+    if (scope === 'this' && existing?.recurrence && occurrenceStart && existing.kind === 'event') {
+      const { master, detached } = splitSeriesEdit(existing, merged, occurrenceStart as CalTime, newUid('evt'))
+      const { etag } = await clientFor(c).putItem(objectHref, master)
+      const detachedHref = `${href.replace(/\/$/, '')}/${detached.uid}.ics`
+      await clientFor(c).putItem(detachedHref, detached)
+      const user = currentAuthUser(req)
+      if (user) {
+        reminderScheduler.cancelItem(user.id, String(req.params.key), uid)
+        reminderScheduler.scheduleItem(user.id, String(req.params.key), master)
+        reminderScheduler.scheduleItem(user.id, String(req.params.key), detached)
+      }
+      res.json({ ok: true, data: { item: detached, etag, scope: 'this', replacedOccurrence: occurrenceStart } })
+      return
+    }
     const { etag } = await clientFor(c).putItem(objectHref, merged)
     const user = currentAuthUser(req)
     // Cancels the pre-edit reminders (old trigger/start) and re-arms from the new item.

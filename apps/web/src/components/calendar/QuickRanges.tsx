@@ -1,25 +1,18 @@
 'use client'
 
 /**
- * Quick-range control (XER-549, sink "This week / next week / …").
+ * Quick-range control (XER-549, revised XER-687).
  *
- * A `SegmentedControl` from the UI SDK picks the range; the resolved range is
- * shown underneath in the page's language, exactly as the sink does
- * ("Mon 23 Nov – Sun 29 Nov" + "7 days · November"). All arithmetic is in
- * `lib/calendar.ts` so the labels are locale-correct and unit-testable.
+ * A `SegmentedControl` from the UI SDK picks the range (this week / next week /
+ * this month / next month / a year out). It used to print its own "Dec 14 – 20,
+ * 2026 · 7 days · December" summary underneath, which kept saying *today's* week
+ * even while the grid showed another month — two competing date labels on one
+ * screen. The toolbar title is now the single authority; this control is just
+ * the jump buttons.
  */
 import * as React from 'react'
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
-import {
-  QUICK_RANGES,
-  quickRangeLabel,
-  quickRangeMeta,
-  resolveQuickRange,
-  todayYmd,
-  ymdKey,
-  type QuickRangeKind,
-  type YMD,
-} from '~/lib/calendar'
+import { QUICK_RANGES, resolveQuickRange, todayYmd, ymdKey, type QuickRangeKind, type YMD } from '~/lib/calendar'
 
 export interface QuickRangesProps {
   locale: string
@@ -28,18 +21,14 @@ export interface QuickRangesProps {
   onPick: (range: { kind: QuickRangeKind; start: string; end: string }) => void
 }
 
-export function QuickRanges({ locale, weekStartsOn, onPick }: QuickRangesProps): React.ReactElement {
+export function QuickRanges({ weekStartsOn, onPick }: QuickRangesProps): React.ReactElement {
   const todayIso = ymdKey(todayYmd())
   const [kind, setKind] = React.useState<QuickRangeKind>('this-week')
-  const range = React.useMemo(
-    () => resolveQuickRange(kind, todayIso, weekStartsOn),
-    [kind, todayIso, weekStartsOn],
-  )
 
   return (
     <div className="cl-quickrange" data-cl-quickrange>
       <SegmentedControl
-        aria-label="Quick range"
+        aria-label="Jump to range"
         value={kind}
         onValueChange={(value) => {
           const next = value as QuickRangeKind
@@ -53,10 +42,6 @@ export function QuickRanges({ locale, weekStartsOn, onPick }: QuickRangesProps):
           </SegmentedControlItem>
         ))}
       </SegmentedControl>
-      <span className="cl-qr-summary">
-        <span className="cl-qr-range">{quickRangeLabel(range, locale)}</span>
-        <span className="cl-qr-meta">{quickRangeMeta(range, locale)}</span>
-      </span>
     </div>
   )
 }

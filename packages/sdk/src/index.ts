@@ -1,5 +1,6 @@
 import type { ApiResponse } from '@calendarx/types'
 import type {
+  CalTime,
   CalendarCollection,
   CalendarEvent,
   CalendarItem,
@@ -239,11 +240,22 @@ export class CalendarClient {
   }
 
   /** Update an existing item (edit an event's times, summary, recurrence…). */
-  updateItem(key: string, uid: string, patch: Partial<CalendarEvent | CalendarTask>): Promise<{ item: CalendarItem }> {
+  /**
+   * Update an existing item (edit an event's times, summary, recurrence…).
+   * `scope: 'this'` + `occurrenceStart` splits a recurring series: the master
+   * gets an EXDATE and the edited fields land in a standalone replacement event
+   * instead of rewriting every future occurrence (XER-685).
+   */
+  updateItem(
+    key: string,
+    uid: string,
+    patch: Partial<CalendarEvent | CalendarTask>,
+    opts: { scope?: 'this'; occurrenceStart?: CalTime } = {},
+  ): Promise<{ item: CalendarItem }> {
     return this.client.call(`/api/calendar/${encodeURIComponent(key)}/items/${encodeURIComponent(uid)}`, {
       method: 'PATCH',
       headers: jsonHeaders(),
-      body: JSON.stringify(patch),
+      body: JSON.stringify({ ...patch, ...opts }),
     })
   }
 

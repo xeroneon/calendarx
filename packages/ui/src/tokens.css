@@ -118,6 +118,7 @@
   --cx-border-hover: #c4c4c8;
   --cx-text: #18181b;
   --cx-text-muted: #71717a;
+  --cx-text-subtle: #52525b;
   --cx-text-faint: #a1a1aa;
   --cx-text-inverse: #ffffff;
   --cx-overlay: rgba(24, 24, 27, 0.45);
@@ -145,6 +146,7 @@
   --cx-border-hover: #414146;
   --cx-text: #f4f4f5;
   --cx-text-muted: #a1a1aa;
+  --cx-text-subtle: #b8b8bf;
   --cx-text-faint: #71717a;
   --cx-text-inverse: #ffffff;
   --cx-overlay: rgba(0, 0, 0, 0.6);
@@ -169,6 +171,7 @@
     --cx-border-hover: #414146;
     --cx-text: #f4f4f5;
     --cx-text-muted: #a1a1aa;
+    --cx-text-subtle: #b8b8bf;
     --cx-text-faint: #71717a;
     --cx-text-inverse: #ffffff;
     --cx-overlay: rgba(0, 0, 0, 0.6);

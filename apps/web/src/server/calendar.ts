@@ -4,7 +4,7 @@
  * web server and calls the typed SDK client, exactly like the cloud original.
  */
 import { createServerFn } from '@tanstack/react-start'
-import type { CalendarCollection, CalendarEvent, CalendarItem, CalendarTask, Occurrence } from '@calendarx/sdk'
+import type { CalendarCollection, CalendarEvent, CalendarItem, CalendarTask, CalTime, Occurrence } from '@calendarx/sdk'
 import { clientFor } from './api'
 
 export const DEFAULT_CAL_KEY = 'main'
@@ -33,11 +33,19 @@ export const createItem = createServerFn({ method: 'POST' })
 
 /** Update an existing item (edit summary, times, recurrence, completion). */
 export const updateItem = createServerFn({ method: 'POST' })
-  .validator((d: { key: string; uid: string; patch: Partial<CalendarEvent | CalendarTask> }) => d)
-  .handler(async (_ctx: { context?: unknown; data: { key: string; uid: string; patch: Partial<CalendarEvent | CalendarTask> } }): Promise<CalendarItem> => {
-    const { item } = await clientFor().calendar.updateItem(_ctx.data.key, _ctx.data.uid, _ctx.data.patch)
-    return item
-  })
+  .validator((d: { key: string; uid: string; patch: Partial<CalendarEvent | CalendarTask>; scope?: 'this'; occurrenceStart?: CalTime }) => d)
+  .handler(
+    async (_ctx: {
+      context?: unknown
+      data: { key: string; uid: string; patch: Partial<CalendarEvent | CalendarTask>; scope?: 'this'; occurrenceStart?: CalTime }
+    }): Promise<CalendarItem> => {
+      const { item } = await clientFor().calendar.updateItem(_ctx.data.key, _ctx.data.uid, _ctx.data.patch, {
+        ...(_ctx.data.scope ? { scope: _ctx.data.scope } : {}),
+        ...(_ctx.data.occurrenceStart ? { occurrenceStart: _ctx.data.occurrenceStart } : {}),
+      })
+      return item
+    },
+  )
 
 /** Delete an item. */
 export const deleteItem = createServerFn({ method: 'POST' })

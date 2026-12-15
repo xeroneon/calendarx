@@ -10,6 +10,7 @@ import {
   appWeekStartsOn,
   filterTasks,
   formatIsoDate,
+  hourMinute,
   monthGridLocale,
   occDay,
   sortTasks,
@@ -21,13 +22,17 @@ import {
   type QuickRangeKind,
   type YMD,
 } from '~/lib/calendar'
+import { agendaWindowDays, buildAgenda } from '~/lib/agenda'
+import { searchItems } from '~/lib/search'
+import { lastSyncedLabel } from '~/lib/sync'
 import { spanToTimes, type EventSpan } from '~/lib/span-model'
 import { MonthView } from './MonthView'
 import { TimeGrid } from './TimeGrid'
+import { AgendaView } from './AgendaView'
 import { ItemDialog, type EditTarget } from './ItemDialog'
 import { QuickRanges, quickRangeDay } from './QuickRanges'
 
-export type CalendarView = 'month' | 'week' | 'day' | 'tasks'
+export type CalendarView = 'agenda' | 'month' | 'week' | 'day' | 'tasks'
 
 interface CalendarBrowserProps {
   key?: string
@@ -35,9 +40,19 @@ interface CalendarBrowserProps {
   date?: string // YYYY-MM-DD
 }
 
+/** How far ahead the agenda looks. */
+const AGENDA_DAYS = 14
+
+/** A failed CalDAV read: readable message plus a retry. */
+function errorMessage(error: unknown): string {
+  if (!error) return ''
+  if (error instanceof Error && error.message) return error.message
+  return String(error)
+}
+
 /* ── main component -------------------------------------------------------- */
 
-export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps): React.ReactElement {
+export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps): React.ReactElement {
   const qc = useQueryClient()
   const locale = React.useMemo(() => uiLocale(), [])
   const weekStartsOn = React.useMemo(() => appWeekStartsOn(locale), [locale])
@@ -53,7 +68,14 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
   const confirmDel = useDialog()
 
   /* ---- data ------------------------------------------------------------ */
-  const calsQuery = useQuery({ queryKey: ['calendar', 'cals'], queryFn: () => authCall(() => listCalendars({ data: {} })) })
+  const calsQuery = useQuery({
+    queryKey: ['calendar', 'cals'],
+    queryFn: () => authCall(() => listCalendars({ data: {} })),
+    refetchOnWindowFocus: true,
+    staleTime: 60_000,
+    retry: 1,
+    retryDelay: 800,
+  })
   const calendars = calsQuery.data ?? []
 
   // Active calendar collection — resolved to the first real collection once it
@@ -65,9 +87,13 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
     }
   }, [calendars, calKey])
 
+  // XER-686: keep the grid honest without a reload — refetch on focus and every
+  // minute while the calendar is open (quiet refetches, no loading flash).
+  const liveOptions = { refetchOnWindowFocus: true, refetchInterval: 60_000, staleTime: 30_000, retry: 1, retryDelay: 800 } as const
   const itemsQuery = useQuery({
     queryKey: ['calendar', 'items', calKey],
     queryFn: () => authCall(() => listItems({ data: { key: calKey, kind: 'all' } })),
+    ...liveOptions,
   })
   const items = itemsQuery.data?.items ?? []
   const byUid = React.useMemo(() => {
@@ -78,6 +104,8 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
 
   const visibleDays = React.useMemo<YMD[]>(() => {
     switch (viewState) {
+      case 'agenda':
+        return agendaWindowDays(todayYmd(), AGENDA_DAYS)
       case 'month':
         return monthGridLocale(anchor, weekStartsOn).flat()
       case 'week':
@@ -89,11 +117,12 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
     }
   }, [viewState, anchor, weekStartsOn])
 
-  const window = React.useMemo(() => windowUtc(visibleDays), [visibleDays])
+  const viewWindow = React.useMemo(() => windowUtc(visibleDays), [visibleDays])
   const occQuery = useQuery({
-    queryKey: ['calendar', 'occ', calKey, window.start, window.end],
-    queryFn: () => authCall(() => expand({ data: { key: calKey, start: window.start, end: window.end } })),
+    queryKey: ['calendar', 'occ', calKey, viewWindow.start, viewWindow.end],
+    queryFn: () => authCall(() => expand({ data: { key: calKey, start: viewWindow.start, end: viewWindow.end } })),
     enabled: viewState !== 'tasks',
+    ...liveOptions,
   })
   const occurrences = occQuery.data ?? []
 
@@ -121,99 +150,6 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
     setAnchor({ year: y, month: m, day })
   }
 
-  /* ---- keyboard ---------------------------------------------------------- */
-
-  const onKeyDown = (e: React.KeyboardEvent): void => {
-    const t = e.target as HTMLElement
-    const onInput = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'
-    const inGrid = t.closest('[data-cl-tg]') !== null || t.closest('[data-slot="calendar"]') !== null
-    if (onInput || e.metaKey || e.ctrlKey) return
-    switch (e.key) {
-      case 'm':
-        setViewState('month')
-        break
-      case 'w':
-        setViewState('week')
-        break
-      case 'd':
-        setViewState('day')
-        break
-      case 't':
-        setViewState('tasks')
-        break
-      case '[':
-        if (inGrid) return
-        e.preventDefault()
-        navigate(-1)
-        break
-      case ']':
-        if (inGrid) return
-        e.preventDefault()
-        navigate(1)
-        break
-      case 'c':
-        if (calendars.length > 1) {
-          e.preventDefault()
-          const idx = calendars.findIndex((c) => c.key === calKey)
-          setCalKey(calendars[(idx + 1) % calendars.length]!.key)
-        }
-        break
-      case 'n':
-        e.preventDefault()
-        setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })
-        break
-      case 'e':
-        if (sel) {
-          const it = byUid.get(sel.uid)
-          if (it) setEditTarget({ kind: it.kind, item: it })
-        }
-        break
-      case 'Delete':
-      case 'Backspace':
-        if (sel && !inGrid) confirmDel.setOpen(true)
-        break
-      case '/':
-        e.preventDefault()
-        setViewState('tasks')
-        break
-      case '?':
-        help.setOpen(true)
-        break
-      case 'j':
-      case 'ArrowDown':
-        if (!inGrid) moveFocus(1)
-        break
-      case 'k':
-      case 'ArrowUp':
-        if (!inGrid) moveFocus(-1)
-        break
-      case 'Enter':
-        if (inGrid) break
-        if (sel) {
-          const it = byUid.get(sel.uid)
-          if (it) setEditTarget({ kind: it.kind, item: it })
-        } else {
-          setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })
-        }
-        break
-    }
-  }
-
-  const moveFocus = (dir: 1 | -1): void => {
-    const list: { uid: string; startLocal: string }[] =
-      viewState === 'tasks'
-        ? taskList.map((t) => ({ uid: t.uid, startLocal: '' }))
-        : visibleOcc.map((o) => ({ uid: o.uid, startLocal: o.startLocal }))
-    if (!list.length) return
-    if (!sel) {
-      setSel({ uid: list[0]!.uid, startLocal: list[0]!.startLocal })
-      return
-    }
-    const idx = list.findIndex((o) => o.uid === sel.uid && o.startLocal === sel.startLocal)
-    const next = (idx + dir + list.length) % list.length
-    setSel({ uid: list[next]!.uid, startLocal: list[next]!.startLocal })
-  }
-
   /* ---- derived lists ------------------------------------------------------- */
 
   /** Occurrences visible in the current grid window (joined w/ item meta). */
@@ -228,6 +164,19 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
     const tasks = items.filter((i) => i.kind === 'task') as CalendarTask[]
     return sortTasks(filterTasks(tasks, filter))
   }, [items, filter])
+
+  const agenda = React.useMemo(
+    () =>
+      buildAgenda({
+        occurrences: visibleOcc,
+        byUid,
+        tasks: taskList,
+        days: visibleDays,
+        today: todayYmd(),
+        locale,
+      }),
+    [visibleOcc, byUid, taskList, visibleDays, locale],
+  )
 
   /* ---- mutations ---------------------------------------------------------- */
 
@@ -296,6 +245,9 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
 
   const navigate = (dir: 1 | -1): void => {
     switch (viewState) {
+      case 'agenda':
+        setAnchor(addDays(anchor, dir * 7))
+        break
       case 'month':
         if (dir === 1) monthController.next()
         else monthController.previous()
@@ -317,9 +269,137 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
     else setViewState('month')
   }
 
+  /* ---- keyboard ----------------------------------------------------------
+   * The shortcuts used to be bound on `.cl-root` only, so they were dead until
+   * a real click moved focus inside the calendar (XER-681 finding 11). They are
+   * now document-level, and still suppressed inside inputs/dialogs and while a
+   * text field has focus.
+   */
+
+  /** The occurrence identity (RECURRENCE-ID) for a selected row — edit scope needs it. */
+  function occurrenceStartFor(target: { uid: string; startLocal: string }): CalTime | undefined {
+    return occurrences.find((o) => o.uid === target.uid && o.startLocal === target.startLocal)?.recurrenceId
+  }
+
+  const shortcut = React.useCallback(
+    (key: string, inGrid: boolean): void => {
+      switch (key) {
+        case 'm':
+          setViewState('month')
+          break
+        case 'w':
+          setViewState('week')
+          break
+        case 'd':
+          setViewState('day')
+          break
+        case 't':
+          setViewState('tasks')
+          break
+        case 'a':
+          setViewState('agenda')
+          break
+        case '[':
+          if (inGrid) return
+          navigate(-1)
+          break
+        case ']':
+          if (inGrid) return
+          navigate(1)
+          break
+        case 'c':
+          if (calendars.length > 1) {
+            const idx = calendars.findIndex((c) => c.key === calKey)
+            setCalKey(calendars[(idx + 1) % calendars.length]!.key)
+          }
+          break
+        case 'n':
+          setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })
+          break
+        case 'e':
+          if (sel) {
+            const it = byUid.get(sel.uid)
+            if (it) setEditTarget({ kind: it.kind, item: it, occurrenceStart: occurrenceStartFor(sel) })
+          }
+          break
+        case 'Delete':
+        case 'Backspace':
+          if (sel && !inGrid) confirmDel.setOpen(true)
+          break
+        case '/':
+          setViewState('tasks')
+          break
+        case '?':
+          help.setOpen(true)
+          break
+        case 'j':
+        case 'ArrowDown':
+          if (!inGrid) moveFocus(1)
+          break
+        case 'k':
+        case 'ArrowUp':
+          if (!inGrid) moveFocus(-1)
+          break
+        case 'Enter':
+          if (inGrid) break
+          if (sel) {
+            const it = byUid.get(sel.uid)
+            if (it) setEditTarget({ kind: it.kind, item: it, occurrenceStart: occurrenceStartFor(sel) })
+          } else {
+            setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })
+          }
+          break
+      }
+    },
+    [viewState, anchor, calendars, calKey, sel, byUid, occurrences, visibleOcc, taskList],
+  )
+
+    React.useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const t = e.target as HTMLElement | null
+      if (!t) return
+      const editable = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable
+      if (editable) return
+      if (t.closest('.cl-root')) return // the root handler already covers it
+      if (document.querySelector('[role="dialog"]')) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const inGrid = t.closest('[data-cl-tg]') !== null || t.closest('[data-slot="calendar"]') !== null
+      shortcut(e.key, inGrid)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shortcut])
+
+  const onKeyDown = (e: React.KeyboardEvent): void => {
+    const t = e.target as HTMLElement
+    const onInput = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'
+    const inGrid = t.closest('[data-cl-tg]') !== null || t.closest('[data-slot="calendar"]') !== null
+    if (onInput || e.metaKey || e.ctrlKey) return
+    shortcut(e.key, inGrid)
+  }
+
+  const moveFocus = (dir: 1 | -1): void => {
+    const list: { uid: string; startLocal: string }[] =
+      viewState === 'tasks'
+        ? taskList.map((t) => ({ uid: t.uid, startLocal: '' }))
+        : viewState === 'agenda'
+          ? visibleOcc.map((o) => ({ uid: o.uid, startLocal: o.startLocal }))
+          : visibleOcc.map((o) => ({ uid: o.uid, startLocal: o.startLocal }))
+    if (!list.length) return
+    if (!sel) {
+      setSel({ uid: list[0]!.uid, startLocal: list[0]!.startLocal })
+      return
+    }
+    const idx = list.findIndex((o) => o.uid === sel.uid && o.startLocal === sel.startLocal)
+    const next = (idx + dir + list.length) % list.length
+    setSel({ uid: list[next]!.uid, startLocal: list[next]!.startLocal })
+  }
+
   /* ---- render ---------------------------------------------------------------- */
 
   const today = todayYmd()
+  const loadError = calsQuery.error ?? itemsQuery.error ?? occQuery.error
+  const refreshedAt = Math.max(itemsQuery.dataUpdatedAt, occQuery.dataUpdatedAt)
 
   return (
     <div className="cl-root" tabIndex={0} onKeyDown={onKeyDown}>
@@ -327,9 +407,25 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
         open={cmdOpen}
         onOpenChange={setCmdOpen}
         title="Calendar + Tasks"
-        placeholder="Jump to a view or action…"
+        placeholder="Search events and tasks, or run a command…"
         shortcut="mod+k"
+        queryItems={(q) =>
+          searchItems(items, q, 20).map((hit) => ({
+            id: `item:${hit.kind}:${hit.uid}`,
+            label: hit.label,
+            group: hit.kind === 'event' ? 'Events' : 'Tasks',
+            hint: hit.hint,
+            keywords: hit.keywords,
+            onSelect: () => {
+              const item = byUid.get(hit.uid)
+              if (!item) return
+              setSel({ uid: hit.uid, startLocal: '' })
+              setEditTarget({ kind: item.kind, item })
+            },
+          }))
+        }
         items={[
+          { id: 'agenda', label: 'View: Agenda', group: 'Views', hint: 'a', onSelect: () => setViewState('agenda') },
           { id: 'month', label: 'View: Month', group: 'Views', hint: 'm', onSelect: () => setViewState('month') },
           { id: 'week', label: 'View: Week', group: 'Views', hint: 'w', onSelect: () => setViewState('week') },
           { id: 'day', label: 'View: Day', group: 'Views', hint: 'd', onSelect: () => setViewState('day') },
@@ -344,7 +440,10 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
           })),
           { id: 'new-event', label: 'New event', group: 'Actions', hint: 'n', onSelect: () => setEditTarget({ kind: 'event', date: anchor }) },
           { id: 'new-task', label: 'New task', group: 'Actions', hint: 'shift+n', onSelect: () => setEditTarget({ kind: 'task' }) },
-          { id: 'today', label: 'Today', group: 'Actions', onSelect: () => setAnchor(today) },
+          { id: 'today', label: 'Go to today', group: 'Actions', onSelect: () => setAnchor(today) },
+          { id: 'tomorrow', label: 'Go to tomorrow', group: 'Actions', onSelect: () => setAnchor(addDays(today, 1)) },
+          { id: 'next-week', label: 'Go to next week', group: 'Actions', onSelect: () => setAnchor(addDays(today, 7)) },
+          { id: 'refresh', label: 'Refresh calendar', group: 'Actions', onSelect: () => refresh() },
           { id: 'help', label: 'Keyboard shortcuts', group: 'Actions', hint: '?', onSelect: () => help.setOpen(true) },
         ]}
       />
@@ -361,7 +460,9 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
           <Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>
             Today
           </Button>
-          <span className="cl-title">{viewState === 'tasks' ? 'Tasks' : periodLabel(anchor, viewState, monthKey, locale, weekStartsOn)}</span>
+          <span className="cl-title" aria-live="polite">
+            {viewState === 'tasks' ? 'Tasks' : viewState === 'agenda' ? 'Next 14 days' : periodLabel(anchor, viewState, monthKey, locale, weekStartsOn)}
+          </span>
         </div>
 
         {calendars.length > 0 && (
@@ -380,6 +481,7 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
         <div className="cl-views" role="tablist" aria-label="Calendar view">
           {(
             [
+              ['agenda', 'Agenda'],
               ['month', 'Month'],
               ['week', 'Week'],
               ['day', 'Day'],
@@ -402,19 +504,67 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
           <Button size="sm" variant="ghost" onClick={() => help.setOpen(true)} aria-label="Keyboard shortcuts">
             <Kbd>?</Kbd>
           </Button>
+          <Button size="sm" variant="ghost" onClick={() => setCmdOpen(true)} aria-label="Search (Ctrl-K)">
+            Search
+          </Button>
           <Button size="sm" variant="primary" onClick={() => setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })}>
             New {viewState === 'tasks' ? 'task' : 'event'}
           </Button>
         </div>
       </div>
 
-      {viewState !== 'tasks' ? <QuickRanges locale={locale} weekStartsOn={weekStartsOn} onPick={pickQuickRange} /> : null}
+      {viewState !== 'tasks' && viewState !== 'agenda' ? (
+        <QuickRanges locale={locale} weekStartsOn={weekStartsOn} onPick={pickQuickRange} />
+      ) : null}
+
+      {/* XER-682: a failed CalDAV read must never look like an empty calendar. */}
+      {loadError ? (
+        <div className="cl-error" role="alert">
+          <div>
+            <strong>Can’t reach your calendar</strong>
+            <p className="cl-error-msg">{errorMessage(loadError)}</p>
+            <p className="cl-error-hint">
+              The CalDAV server didn’t answer. Check the connection on the Connection page — events already cached stay visible until the next successful sync.
+            </p>
+          </div>
+          <div className="cl-error-actions">
+            <Button size="sm" variant="ghost" onClick={() => void qc.invalidateQueries({ queryKey: ['calendar'] })}>
+              Retry
+            </Button>
+            <a className="cl-link" href="/connect">
+              Connection
+            </a>
+          </div>
+        </div>
+      ) : null}
 
       {/* body */}
       {viewState === 'tasks' ? (
         renderTasks()
+      ) : viewState === 'agenda' ? (
+        occQuery.isLoading ? (
+          <div className="cl-skeleton" aria-hidden>
+            <span /> <span /> <span />
+          </div>
+        ) : (
+          <AgendaView
+            agenda={agenda}
+            byUid={byUid}
+            onOpen={(entry) => {
+              const item = byUid.get(entry.kind === 'task' ? entry.id : entry.id.split('|')[0]!)
+              if (!item) return
+              const startLocal = entry.kind === 'event' ? entry.id.split('|')[1] ?? '' : ''
+              setSel({ uid: item.uid, startLocal })
+              setEditTarget({ kind: item.kind, item, occurrenceStart: occurrenceStartFor({ uid: item.uid, startLocal }) })
+            }}
+            onToggleTask={(t) => void toggleTask.mutate(t)}
+            onCreate={() => setEditTarget({ kind: 'event', date: anchor })}
+          />
+        )
       ) : occQuery.isLoading ? (
-        <div className="cl-empty">Loading…</div>
+        <div className="cl-skeleton" aria-hidden>
+          <span /> <span /> <span />
+        </div>
       ) : viewState === 'month' ? (
         <MonthView
           month={monthKey}
@@ -428,7 +578,7 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
           weekStartsOn={weekStartsOn}
           selected={sel}
           onSelect={(o) => setSel({ uid: o.uid, startLocal: o.startLocal })}
-          onEdit={(item) => setEditTarget({ kind: item.kind, item })}
+          onEdit={(item, occurrenceStart) => setEditTarget({ kind: item.kind, item, occurrenceStart })}
           onCreateOn={(day) => createOn(day)}
           controller={monthController}
         />
@@ -443,20 +593,36 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
           onSelect={(o) => {
             setSel({ uid: o.uid, startLocal: o.startLocal })
             const item = byUid.get(o.uid)
-            if (item) setEditTarget({ kind: item.kind, item })
+            if (item) setEditTarget({ kind: item.kind, item, occurrenceStart: o.recurrenceId })
           }}
           onCreate={handleDraw}
           onMove={handleMove}
           onResize={handleMove}
           onDelete={handleDelete}
-          onDayClick={(day) => (viewState === 'week' ? setAnchor(day) : setAnchor(day))}
+          onDayClick={(day) => setAnchor(day)}
         />
       )}
 
       <div className="cl-status">
         <span>
-          {viewState === 'tasks' ? `${taskList.length} task${taskList.length === 1 ? '' : 's'}` : `${visibleOcc.length} event${visibleOcc.length === 1 ? '' : 's'}`}
+          {viewState === 'tasks'
+            ? `${taskList.length} task${taskList.length === 1 ? '' : 's'}`
+            : viewState === 'agenda'
+              ? `${agenda.total} upcoming`
+              : `${visibleOcc.length} event${visibleOcc.length === 1 ? '' : 's'}`}
           {calKey !== DEFAULT_CAL_KEY ? ` · ${calendars.find((c) => c.key === calKey)?.displayName ?? 'calendar'}` : ''}
+        </span>
+        <span className="cl-sync">
+          <span className="cl-sync-label">{lastSyncedLabel(refreshedAt, Date.now(), locale)}</span>
+          <button
+            type="button"
+            className="cl-sync-refresh"
+            onClick={() => refresh()}
+            aria-label="Refresh calendar"
+            title="Refresh"
+          >
+            ↻
+          </button>
         </span>
       </div>
 
@@ -496,7 +662,7 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
       <Dialog {...help} title="Keyboard shortcuts" width={440}>
         <ul className="cl-help">
           {[
-            ['m / w / d / t', 'Month / Week / Day / Tasks views'],
+            ['a / m / w / d / t', 'Agenda / Month / Week / Day / Tasks views'],
             ['[ / ]', 'Previous / next period'],
             ['c', 'Cycle calendars'],
             ['j / k', 'Move focus through items'],
@@ -505,7 +671,7 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
             ['⌫ / Delete', 'Delete focused item'],
             ['/ ', 'Jump to task list'],
             ['?', 'Show this help'],
-            ['⌘K', 'Command palette'],
+            ['⌘K / Ctrl-K', 'Search events + tasks, run a command'],
           ].map(([key, desc]) => (
             <li key={key}>
               <Kbd>{key}</Kbd>
@@ -546,7 +712,15 @@ export function CalendarBrowser({ view = 'month', date }: CalendarBrowserProps):
           </Button>
         </div>
         {taskList.length === 0 ? (
-          <div className="cl-empty">No tasks {filter ? 'match your filter' : 'yet'}.</div>
+          <div className="cl-empty">
+            <p className="cl-empty-title">No tasks {filter ? 'match your filter' : 'yet'}</p>
+            <p className="cl-muted">{filter ? 'Try a shorter search term.' : 'Tasks live in the same collection as your events (VTODO).'}</p>
+            {!filter ? (
+              <button type="button" className="cl-empty-cta" onClick={() => setEditTarget({ kind: 'task' })}>
+                New task
+              </button>
+            ) : null}
+          </div>
         ) : (
           <ul className="cl-task-list" role="listbox" aria-label="Tasks">
             {taskList.map((t) => {
@@ -616,7 +790,5 @@ function dueLabel(t: CalendarTask): string {
   const iso = ymdKey(d.date)
   const day = formatIsoDate(iso, uiLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' })
   if (d.kind === 'date') return day
-  const h = String(d.time.hour).padStart(2, '0')
-  const m = String(d.time.minute).padStart(2, '0')
-  return `${day} ${h}:${m}`
+  return `${day} ${hourMinute(d.time)}`
 }

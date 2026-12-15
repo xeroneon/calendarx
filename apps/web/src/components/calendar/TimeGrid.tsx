@@ -131,6 +131,21 @@ export function TimeGrid({
   }
 
   const hours = React.useMemo(() => Array.from({ length: 24 }, (_, h) => h), [])
+
+  // "Now" line (XER-687): only when today is one of the visible days; ticks with
+  // the minute so the line doesn't freeze at mount time.
+  const todayIdx = dayKeys.indexOf(ymdKey(today))
+  const [nowMin, setNowMin] = React.useState(() => {
+    const d = new Date()
+    return d.getHours() * 60 + d.getMinutes()
+  })
+  React.useEffect(() => {
+    const t = setInterval(() => {
+      const d = new Date()
+      setNowMin(d.getHours() * 60 + d.getMinutes())
+    }, 60_000)
+    return () => clearInterval(t)
+  }, [])
   const hourHeight = HOUR_PX
   const bodyHeight = (DAY_MINUTES / 60) * hourHeight
 
@@ -181,7 +196,7 @@ export function TimeGrid({
                     key={`${o.uid}${o.startLocal}`}
                     type="button"
                     className={`cl-chip${selected && selected.uid === o.uid && selected.startLocal === o.startLocal ? ' sel' : ''}`}
-                    style={{ borderColor: calColor, color: calColor }}
+                    style={{ ['--span-color' as string]: calColor }}
                     onClick={() => onSelect(o)}
                   >
                     <span className="cl-chip-summary">{item?.summary ?? o.uid}</span>
@@ -197,7 +212,7 @@ export function TimeGrid({
           <div className="cl-tg-gutter" aria-hidden>
             {hours.map((h) => (
               <span key={h} className="cl-tg-hour" style={{ top: h * hourHeight }}>
-                {h === 0 ? '' : spanTimeLabel(h * 60)}
+                {spanTimeLabel(h * 60)}
               </span>
             ))}
           </div>
@@ -259,6 +274,14 @@ export function TimeGrid({
               <span key={h} className="cl-tg-line" style={{ top: h * hourHeight }} />
             ))}
           </div>
+          {todayIdx >= 0 ? (
+            <div
+              className="cl-tg-now"
+              style={{ top: `${(nowMin / DAY_MINUTES) * 100}%` }}
+              aria-hidden
+              data-cl-now
+            />
+          ) : null}
         </div>
       </div>
 

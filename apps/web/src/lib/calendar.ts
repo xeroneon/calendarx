@@ -469,6 +469,11 @@ export function parseAttendeeEmails(text: string): Attendee[] {
   return out
 }
 
+/** "09:00" for a wall-clock HMS (HH:MM), used in task due labels. */
+export function hourMinute(h: HMS): string {
+  return `${pad2(h.hour)}:${pad2(h.minute)}`
+}
+
 /* ── Task list helpers (XER-307 Tasks UI) ──────────────────────────────── */
 
 /** True when a task records a DUE (or DTSTART) — lets dated tasks float first. */

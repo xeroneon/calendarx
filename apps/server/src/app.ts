@@ -62,6 +62,18 @@ export async function startServer(): Promise<void> {
     void sweepAllSubscribedUsers().catch((err) =>
       console.warn(`[push] boot sweep failed: ${(err as Error).message}`),
     )
+    // XER-686: the server is a thin proxy, so a collection the user never opens
+    // stayed un-armed after its reminders fired. Re-sweep on a timer so alarms
+    // keep working without anyone visiting the calendar.
+    const rearmMinutes = Number(process.env.CALENDARX_REARM_MINUTES ?? 60)
+    if (rearmMinutes > 0) {
+      const timer = setInterval(() => {
+        void sweepAllSubscribedUsers().catch((err) =>
+          console.warn(`[push] periodic re-arm failed: ${(err as Error).message}`),
+        )
+      }, rearmMinutes * 60_000)
+      if (typeof timer.unref === 'function') timer.unref()
+    }
   })
 }
 

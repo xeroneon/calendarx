@@ -267,3 +267,17 @@ body {
   color: var(--cx-text);
   font-size: var(--cx-text-md);
 }
+
+/* ── Touch-target floor (XER-687) ────────────────────────────────────────
+   The brand is a link in the rail and the mobile top bar; it measured 79×17,
+   under the 24px minimum. Give it (and the collapsed hamburger) a real box. */
+.cx-sidebar__brand,
+.cx-sidebar__topbar-brand { display: inline-flex; align-items: center; min-height: 32px; }
+.cx-sidebar__brand a,
+.cx-sidebar__topbar-brand a { display: inline-flex; align-items: center; min-height: 32px; }
+
+@media (max-width: 767px) {
+  /* Toolbar controls reflow to 28px at phone width — lift to a 32px target. */
+  .cl-toolbar button,
+  .cl-toolbar a { min-height: 32px; }
+}
