@@ -112,14 +112,11 @@ body {
   min-height: 100vh;
 }
 
-.cl-welcome {
-  max-width: 620px;
-  margin: 10vh auto;
-}
-
-.cl-welcome h1 {
-  font-size: 2rem;
-  margin: 0 0 0.5rem;
+/* XER-693: the home page is now the calendar (the Welcome splash is gone).
+   Keep the calendar root filling the rail-adjacent shell instead of centering a
+   narrow splash card. */
+.cl-main > .cl-root {
+  min-height: 100%;
 }
 
 .cl-muted {

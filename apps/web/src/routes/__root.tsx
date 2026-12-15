@@ -44,11 +44,17 @@ export const Route = createRootRouteWithContext<{
   component: RootComponent,
 })
 
-/** The app destinations shared by the sidebar and (in future) a command palette. */
+/**
+ * The app destinations shared by the sidebar and (in future) a command palette.
+ * XER-693: the calendar is the home page at both `/` and `/calendar`, so there is
+ * no separate "Home" entry — exactly two honest destinations remain. Each entry
+ * carries an `isActive` predicate because the calendar routes resolve to the
+ * same view at two paths (active state must point at the calendar, no
+ * double-highlight).
+ */
 const NAV = [
-  { to: '/', label: 'Home', exact: true },
-  { to: '/calendar', label: 'Calendar', exact: false },
-  { to: '/connect', label: 'Connection', exact: false },
+  { to: '/calendar', label: 'Calendar', isActive: (p: string) => p === '/' || p.startsWith('/calendar') },
+  { to: '/connect', label: 'Connection', isActive: (p: string) => p.startsWith('/connect') },
 ]
 
 function RootComponent() {
@@ -94,14 +100,9 @@ function RootDocument({
   user?: { id: string; email: string }
   signOutPending?: boolean
 }) {
+  const path = useLocation().pathname
   const navLinks = NAV.map((n) => (
-    <Link
-      key={n.to}
-      to={n.to}
-      activeOptions={{ exact: n.exact }}
-      activeProps={{ className: 'sidebar-link active' }}
-      className="sidebar-link"
-    >
+    <Link key={n.to} to={n.to} activeProps={{}} className={`sidebar-link${n.isActive(path) ? ' active' : ''}`}>
       {n.label}
     </Link>
   ))
@@ -113,7 +114,7 @@ function RootDocument({
       </head>
       <body>
         {showNav && (
-          <Sidebar ariaLabel="Main navigation" asideId="app-sidebar" brand={<Link to="/" activeOptions={{ exact: true }}>CalendarX</Link>}>
+          <Sidebar ariaLabel="Main navigation" asideId="app-sidebar" brand={<Link to="/" activeProps={{}}>CalendarX</Link>}>
             <nav className="sidebar-nav" aria-label="Main navigation">
               {navLinks}
             </nav>
