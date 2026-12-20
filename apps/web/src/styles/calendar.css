@@ -411,7 +411,7 @@
 }
 .cl-tg-span:focus-visible { box-shadow: 0 0 0 2px var(--cx-ring-color); }
 .cl-tg-span[data-kind='task'] { border-left-color: var(--cx-info); background: color-mix(in srgb, var(--cx-info) 12%, var(--cx-surface)); }
-.cl-tg-span[data-locked] { cursor: default; opacity: 0.85; }
+.cl-tg-span[data-locked] { cursor: pointer; opacity: 0.85; }
 .cl-tg-span[data-dragging], .cl-tg-span[data-resizing], .cl-tg-span[data-drawing] {
   box-shadow: var(--cx-elev-2);
   opacity: 0.95;
@@ -426,12 +426,13 @@
 .cl-tg-span-edge[data-span-edge='end'] { bottom: 0; }
 /* Continuation of a cross-midnight span on the following day (XER-603): a flat
    top edge (it runs from midnight) and a slightly stronger fill so a user can
-   tell it is the same event continuing. Rendering-only, not interactive. */
+   tell it is the same event continuing. Tap/click opens the same details as its
+   start block (XER-695). */
 .cl-tg-span-tail {
   border-radius: 0 var(--cx-radius-sm) var(--cx-radius-sm) 0;
   border-top-color: transparent;
   background: color-mix(in srgb, var(--span-color, var(--cx-accent-600)) 20%, var(--cx-surface));
-  cursor: default;
+  cursor: pointer;
 }
 .cl-tg-hint {
   margin: 0;
@@ -662,6 +663,54 @@
 
 /* ── Dialogs / forms ─────────────────────────────────────────────────────── */
 .cl-dialog-actions { display: flex; justify-content: flex-end; gap: var(--cx-sp-2); margin-top: var(--cx-sp-4); }
+
+/* ── Event details sheet (XER-695) ───────────────────────────────────────── */
+.cl-detail { display: flex; flex-direction: column; gap: var(--cx-sp-3); }
+.cl-detail-sub { display: inline-flex; align-items: center; gap: var(--cx-sp-2); }
+.cl-detail-dot { width: 8px; height: 8px; border-radius: var(--cx-radius-full); flex-shrink: 0; }
+.cl-detail-state {
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: var(--cx-radius-full);
+  background: var(--cx-surface-hover);
+  color: var(--cx-text-muted);
+  font-size: var(--cx-text-xs);
+}
+.cl-detail-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--cx-sp-2) var(--cx-sp-4);
+  margin: 0;
+  font-size: var(--cx-text-sm);
+}
+.cl-detail-row { display: contents; }
+.cl-detail-list dt { color: var(--cx-text-subtle); }
+.cl-detail-list dd { margin: 0; color: var(--cx-text); overflow-wrap: anywhere; }
+.cl-detail-notes-wrap { display: flex; flex-direction: column; gap: var(--cx-sp-1); }
+.cl-detail-label {
+  font-size: var(--cx-text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--cx-track-wide);
+  color: var(--cx-text-subtle);
+}
+.cl-detail-notes {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text);
+}
+.cl-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cx-sp-2);
+  margin-top: var(--cx-sp-2);
+  padding-top: var(--cx-sp-3);
+  border-top: 1px solid var(--cx-border);
+}
+.cl-detail-actions-right { display: flex; align-items: center; gap: var(--cx-sp-2); margin-left: auto; }
 .cl-field-label {
   display: block;
   margin: var(--cx-sp-2) 0 var(--cx-sp-1);

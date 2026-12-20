@@ -30,6 +30,7 @@ import { MonthView } from './MonthView'
 import { TimeGrid } from './TimeGrid'
 import { AgendaView } from './AgendaView'
 import { ItemDialog, type EditTarget } from './ItemDialog'
+import { ItemDetails, type ItemDetailTarget } from './ItemDetails'
 import { QuickRanges, quickRangeDay } from './QuickRanges'
 
 export type CalendarView = 'agenda' | 'month' | 'week' | 'day' | 'tasks'
@@ -64,6 +65,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
   const [filter, setFilter] = React.useState('')
   const [cmdOpen, setCmdOpen] = React.useState(false)
   const [editTarget, setEditTarget] = React.useState<EditTarget | null>(null)
+  const [detail, setDetail] = React.useState<ItemDetailTarget | null>(null)
   const help = useDialog()
   const confirmDel = useDialog()
 
@@ -590,10 +592,11 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           calColor={calColor}
           locale={locale}
           selected={sel}
-          onSelect={(o) => {
-            setSel({ uid: o.uid, startLocal: o.startLocal })
+          onOpen={(o) => {
             const item = byUid.get(o.uid)
-            if (item) setEditTarget({ kind: item.kind, item, occurrenceStart: o.recurrenceId })
+            if (!item) return
+            setSel({ uid: o.uid, startLocal: o.startLocal })
+            setDetail({ item, occurrence: o, occurrenceStart: o.recurrenceId })
           }}
           onCreate={handleDraw}
           onMove={handleMove}
@@ -636,6 +639,27 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           locale={locale}
           onClose={() => setEditTarget(null)}
           onSaved={refresh}
+        />
+      ) : null}
+
+      {/* read-only details → Edit / Delete (XER-695) */}
+      {detail ? (
+        <ItemDetails
+          {...detail}
+          calendarName={calendars.find((c) => c.key === calKey)?.displayName}
+          calendarColor={calColor}
+          locale={locale}
+          onClose={() => setDetail(null)}
+          onEdit={() => {
+            const d = detail
+            setDetail(null)
+            setEditTarget({ kind: d.item.kind, item: d.item, occurrenceStart: d.occurrenceStart })
+          }}
+          onDelete={() => {
+            setSel({ uid: detail.item.uid, startLocal: detail.occurrence?.startLocal ?? '' })
+            setDetail(null)
+            confirmDel.setOpen(true)
+          }}
         />
       ) : null}
 

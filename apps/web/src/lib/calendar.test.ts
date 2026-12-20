@@ -16,6 +16,8 @@ import {
   sortTasks,
   hasTaskDue,
   taskDueKey,
+  detailWhenLabel,
+  recurrenceText,
 } from './calendar'
 import { attendee } from '@calendarx/calendar'
 import type { CalendarTask, CalTime } from '@calendarx/calendar'
@@ -217,5 +219,41 @@ describe('task list helpers (XER-307)', () => {
     const before = tasks.map((t) => t.uid).join(',')
     sortTasks(tasks)
     expect(tasks.map((t) => t.uid).join(',')).toBe(before)
+  })
+})
+
+describe('details-sheet helpers (XER-695)', () => {
+  const day = { year: 2026, month: 12, day: 20 }
+
+  it('detailWhenLabel formats a timed occurrence with its range', () => {
+    const label = detailWhenLabel(
+      { day, allDay: false, startHms: { hour: 9, minute: 0, second: 0 }, endHms: { hour: 10, minute: 30, second: 0 } },
+      'en-US',
+    )
+    expect(label).toBe('Sun, December 20, 2026 · 09:00–10:30')
+  })
+
+  it('detailWhenLabel says All day and appends the end date for an overnight block', () => {
+    expect(detailWhenLabel({ day, allDay: true, startHms: null, endHms: null }, 'en-US')).toBe('Sun, December 20, 2026 · All day')
+    const overnight = detailWhenLabel(
+      {
+        day,
+        endDay: { year: 2026, month: 12, day: 21 },
+        allDay: false,
+        startHms: { hour: 23, minute: 0, second: 0 },
+        endHms: { hour: 1, minute: 0, second: 0 },
+      },
+      'en-US',
+    )
+    expect(overnight).toBe('Sun, December 20, 2026 · 23:00–01:00 (+Dec 21)')
+  })
+
+  it('recurrenceText reads the common rules', () => {
+    expect(recurrenceText(undefined)).toBe('')
+    expect(recurrenceText({ freq: 'WEEKLY', interval: 1, byday: [{ weekday: 'MO' }, { weekday: 'WE' }] }, 'en-US')).toBe('Weekly on Mon, Wed')
+    expect(recurrenceText({ freq: 'DAILY', interval: 2 }, 'en-US')).toBe('Every 2 days')
+    expect(recurrenceText({ freq: 'WEEKLY', interval: 1, count: 5 }, 'en-US')).toBe('Weekly · 5 times')
+    // an RRULE the builder never writes still gets a truthful label
+    expect(recurrenceText({ freq: 'HOURLY' } as never, 'en-US')).toBe('Hourly')
   })
 })

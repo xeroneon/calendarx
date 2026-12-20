@@ -35,7 +35,8 @@ export interface TimeGridProps {
   calColor: string
   locale: string
   selected: { uid: string; startLocal: string } | null
-  onSelect: (o: Occurrence) => void
+  /** Tap/click/Enter on an event: open its details (XER-695). */
+  onOpen: (o: Occurrence) => void
   /** A drag (or click) drew a new block: create it and open the editor. */
   onCreate: (span: EventSpan) => void
   onMove: (span: EventSpan, original: EventSpan) => void
@@ -52,7 +53,7 @@ export function TimeGrid({
   calColor,
   locale,
   selected,
-  onSelect,
+  onOpen,
   onCreate,
   onMove,
   onResize,
@@ -130,6 +131,23 @@ export function TimeGrid({
     if (details.action === 'resize') onResize(changed, original)
   }
 
+  const openSpan = (id: string): void => {
+    const o = occById.get(id)
+    if (o) onOpen(o)
+  }
+
+  // A tap/click on a block opens its details. Enter/Space do the same for a
+  // keyboard user; drags never reach here (the SDK swallows the click after a drag).
+  const spanOpenProps = (id: string) => ({
+    onClick: () => openSpan(id),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        openSpan(id)
+      }
+    },
+  })
+
   const hours = React.useMemo(() => Array.from({ length: 24 }, (_, h) => h), [])
 
   // "Now" line (XER-687): only when today is one of the visible days; ticks with
@@ -197,7 +215,7 @@ export function TimeGrid({
                     type="button"
                     className={`cl-chip${selected && selected.uid === o.uid && selected.startLocal === o.startLocal ? ' sel' : ''}`}
                     style={{ ['--span-color' as string]: calColor }}
-                    onClick={() => onSelect(o)}
+                    onClick={() => onOpen(o)}
                   >
                     <span className="cl-chip-summary">{item?.summary ?? o.uid}</span>
                   </button>
@@ -244,6 +262,8 @@ export function TimeGrid({
                             data-span-id={span.id}
                             data-continues="true"
                             aria-hidden="true"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => openSpan(span.id)}
                             style={{ position: 'absolute', top: `${top}%`, height: `${height}%`, insetInlineStart: `${insetStart}%`, width: `${width}%`, ['--span-color' as string]: span.color }}
                           >
                             <span className="cl-tg-span-time">
@@ -254,7 +274,7 @@ export function TimeGrid({
                         )
                       }
                       return (
-                        <WeekGridSpan key={span.id} value={span.id} className="cl-tg-span">
+                        <WeekGridSpan key={span.id} value={span.id} className="cl-tg-span" {...spanOpenProps(span.id)}>
                           <span className="cl-tg-span-edge" data-span-edge="start" aria-hidden />
                           <span className="cl-tg-span-time">
                             {spanTimeLabel(span.start)}–{spanEndLabel(span.end)}
@@ -286,7 +306,7 @@ export function TimeGrid({
       </div>
 
       <p className="cl-tg-hint">
-        Drag on a day to add · drag an edge to stretch · drag a block to move
+        Tap an event for details · drag on a day to add · drag an edge to stretch · drag a block to move
         {occById.size ? '' : ' · nothing on the grid yet'}
       </p>
     </div>

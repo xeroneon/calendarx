@@ -120,6 +120,7 @@ const weekGrid = definePrimitive({
           ...api.spans.spanAttrs(state, key),
           role: 'button',
           tabindex: '0',
+          'aria-haspopup': 'dialog',
           title: `${spanTimeLabel(span.start)} – ${endLabel} ${span.summary}`,
           'aria-label': `${span.summary}, ${spanTimeLabel(span.start)} to ${endLabel}`,
           'data-kind': span.kind,

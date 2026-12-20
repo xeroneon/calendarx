@@ -570,3 +570,76 @@ export function timeRangeLabel(startHms: HMS | null, endHms: HMS | null, allDay:
   if (endHms) return `${formatHms(startHms)}–${formatHms(endHms)}`
   return formatHms(startHms)
 }
+
+/* ── Event details sheet (XER-695) ──────────────────────────────────────── */
+
+const DETAIL_DATE: Intl.DateTimeFormatOptions = {
+  weekday: 'short',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}
+
+/**
+ * Human "when" line for the details sheet: "Sat, December 20, 2026 · 09:00–10:30"
+ * (or "… · All day"). A timed block that runs past midnight appends its end date.
+ */
+export function detailWhenLabel(
+  when: { day: YMD; endDay?: YMD; allDay: boolean; startHms: HMS | null; endHms: HMS | null },
+  locale: string = uiLocale(),
+): string {
+  const dayText = formatIsoDate(ymdKey(when.day), locale, DETAIL_DATE)
+  if (when.allDay || !when.startHms) return `${dayText} · All day`
+  const range = timeRangeLabel(when.startHms, when.endHms, false)
+  const spansDays = !!when.endDay && ymdKey(when.endDay) !== ymdKey(when.day)
+  const endText = spansDays
+    ? ` (+${formatIsoDate(ymdKey(when.endDay!), locale, { month: 'short', day: 'numeric', timeZone: 'UTC' })})`
+    : ''
+  return `${dayText} · ${range}${endText}`
+}
+
+const WEEKDAY_NAMES: Record<Weekday, string> = {
+  MO: 'Mon',
+  TU: 'Tue',
+  WE: 'Wed',
+  TH: 'Thu',
+  FR: 'Fri',
+  SA: 'Sat',
+  SU: 'Sun',
+}
+
+const RECUR_UNITS: Record<RecurFreq, [string, string]> = {
+  NONE: ['', ''],
+  DAILY: ['day', 'days'],
+  WEEKLY: ['week', 'weeks'],
+  MONTHLY: ['month', 'months'],
+  YEARLY: ['year', 'years'],
+}
+
+/** Readable recurrence rule for the details sheet ("Weekly on Mon, Wed", "Every 2 weeks"). */
+export function recurrenceText(rule?: RecurrenceRule | null, locale: string = uiLocale()): string {
+  if (!rule) return ''
+  const freq = freqFromRule(rule)
+  const interval = rule.interval && rule.interval > 1 ? Math.round(rule.interval) : 1
+  let text: string
+  if (freq === 'NONE') {
+    // A FREQ the builder doesn't expose (HOURLY/MINUTELY/SECONDLY) — still say it.
+    text = rule.freq.charAt(0) + rule.freq.slice(1).toLowerCase()
+  } else if (interval > 1) {
+    const [one, many] = RECUR_UNITS[freq]
+    text = `Every ${interval} ${interval === 1 ? one : many}`
+  } else {
+    text = recurLabel(freq)
+  }
+  if (freq === 'WEEKLY' && rule.byday?.length) {
+    text += ` on ${rule.byday.map((d) => WEEKDAY_NAMES[d.weekday]).join(', ')}`
+  }
+  if (rule.count) {
+    text += ` · ${rule.count} times`
+  } else if (rule.until) {
+    const until = formatIsoDate(ymdKey(rule.until.date), locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+    text += ` · until ${until}`
+  }
+  return text
+}
