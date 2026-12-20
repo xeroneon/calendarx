@@ -23,7 +23,7 @@ import {
   createCalendarController,
 } from '@ui-sdk/react/calendar'
 import type { CalendarItem, Occurrence } from '@calendarx/sdk'
-import { durationMinutes } from '~/lib/span-model'
+import { occDurationMinutes } from '~/lib/span-model'
 import { occDay, occTime, todayYmd, ymdKey, type YMD } from '~/lib/calendar'
 
 export interface MonthViewProps {
@@ -49,7 +49,7 @@ export interface MonthViewProps {
 function endLabel(o: Occurrence, item: CalendarItem | undefined): string {
   const start = occTime(o)
   if (!start) return 'All day'
-  const mins = durationMinutes(item?.duration) ?? 60
+  const mins = occDurationMinutes(o, item)
   const end = start.hour * 60 + start.minute + mins
   const h = Math.floor((end % 1440) / 60)
   const m = end % 60

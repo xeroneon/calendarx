@@ -7,6 +7,7 @@
  * occurrence/item data, so the drag math stays pure and unit-testable.
  */
 import type { CalendarItem, Occurrence } from '@calendarx/sdk'
+import { calTimeToUtcEpoch } from '@calendarx/calendar'
 import type { CalTime, HMS, YMD } from '@calendarx/calendar'
 import { addDays, calTimeFromInputs, occDay, occTime, ymdKey, parseYmdKey } from './calendar'
 
@@ -63,6 +64,36 @@ export function durationMinutes(d?: string | null): number | null {
   return total
 }
 
+/** Minutes between an occurrence's UTC start/end, when the pair is usable (DTEND/DURATION-derived). */
+export function occurrenceMinutes(o: Pick<Occurrence, 'startUtc' | 'endUtc'>): number | null {
+  const s = Date.parse(o.startUtc)
+  const e = Date.parse(o.endUtc)
+  if (Number.isNaN(s) || Number.isNaN(e) || e <= s) return null
+  return Math.round((e - s) / 60_000)
+}
+
+/**
+ * Duration of an occurrence in minutes. An explicit item DURATION wins, then the
+ * occurrence's own UTC span — which is how DTEND-only events (every external ICS,
+ * and anything we PUT by hand) carry their length — then the 60-minute default.
+ */
+export function occDurationMinutes(o: Pick<Occurrence, 'startUtc' | 'endUtc'>, item: CalendarItem | undefined): number {
+  return durationMinutes(item?.duration) ?? occurrenceMinutes(o) ?? 60
+}
+
+/** Duration of a stored item in minutes (DURATION or DTEND−DTSTART), else 60. */
+export function itemDurationMinutes(item: CalendarItem | undefined): number {
+  if (!item) return 60
+  const d = durationMinutes(item.duration)
+  if (d !== null) return d
+  if (item.kind === 'event' && item.dtstart && item.dtend) {
+    const s = calTimeToUtcEpoch(item.dtstart)
+    const e = calTimeToUtcEpoch(item.dtend)
+    if (s !== null && e !== null && e > s) return Math.round((e - s) / 60)
+  }
+  return 60
+}
+
 /** Build the RFC 5545 duration string for an event of `minutes`. */
 export function durationFromMinutes(minutes: number, allDay = false): string {
   const mins = Math.max(GRID_STEP, Math.round(minutes))
@@ -82,7 +113,7 @@ export function occToSpan(occurrence: Occurrence, item: CalendarItem | undefined
   const startTime = occTime(occurrence)
   if (!startTime) return null
   const start = minutesOfHms(startTime)
-  const minutes = durationMinutes(item?.duration) ?? 60
+  const minutes = occDurationMinutes(occurrence, item)
   // No clamp to the day: an event running past midnight keeps its true end so
   // the tail renders on the next day (before, this was Math.min(DAY_MINUTES, …)).
   const end = Math.max(start + GRID_STEP, start + minutes)

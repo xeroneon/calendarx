@@ -44,7 +44,7 @@ import {
   type RecurFreq,
   type Weekday,
 } from '~/lib/calendar'
-import { durationFromMinutes, durationMinutes, spanEndLabel, spanTimeLabel } from '~/lib/span-model'
+import { durationFromMinutes, itemDurationMinutes, spanEndLabel, spanTimeLabel } from '~/lib/span-model'
 
 export interface EditTarget {
   kind: 'event' | 'task'
@@ -102,7 +102,7 @@ export function ItemDialog({
     target.range
       ? target.range.end - target.range.start
       : dt
-        ? (durationMinutes(existing && existing.kind === 'event' ? existing.duration : undefined) ?? 60)
+        ? itemDurationMinutes(existing && existing.kind === 'event' ? existing : undefined)
         : 60,
   )
   const [dueDate, setDueDate] = React.useState(dt ? ymdKey(dt.ymd) : ymdKey(defaultDate))

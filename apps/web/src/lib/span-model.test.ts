@@ -12,6 +12,7 @@ import {
   durationFromMinutes,
   durationMinutes,
   hmsOfMinutes,
+  itemDurationMinutes,
   minutesOfHms,
   nextYmdKey,
   occToSpan,
@@ -60,6 +61,29 @@ describe('span model (XER-549)', () => {
     expect(span.end).toBe(9 * 60 + 90)
     expect(span.locked).toBe(false)
     expect(span.summary).toBe('a')
+  })
+
+  it('uses the occurrence span when the item has DTEND but no DURATION', () => {
+    const dtendOnly = item({ duration: undefined, dtstart: undefined, dtend: undefined })
+    const work = occ({
+      startUtc: '2026-12-22T15:00:00Z',
+      endUtc: '2026-12-22T23:30:00Z',
+      startLocal: '2026-12-22T7:0',
+    })
+    const span = occToSpan(work, dtendOnly, '#fff')!
+    expect(span.start).toBe(7 * 60)
+    expect(span.end).toBe(15 * 60 + 30)
+  })
+
+  it('derives an item duration from DTEND−DTSTART when DURATION is absent', () => {
+    const ev = item({
+      duration: undefined,
+      dtstart: { kind: 'zoned', tzid: 'America/Los_Angeles', date: { year: 2026, month: 12, day: 22 }, time: { hour: 7, minute: 0, second: 0 } },
+      dtend: { kind: 'zoned', tzid: 'America/Los_Angeles', date: { year: 2026, month: 12, day: 22 }, time: { hour: 15, minute: 30, second: 0 } },
+    })
+    expect(itemDurationMinutes(ev)).toBe(8 * 60 + 30)
+    expect(itemDurationMinutes(item())).toBe(90)
+    expect(itemDurationMinutes(undefined)).toBe(60)
   })
 
   it('keeps a minimum length and lets a late span cross midnight (XER-603)', () => {
