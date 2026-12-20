@@ -9,6 +9,7 @@ import {
   ymdKey,
 } from './calendar'
 import {
+  canDragSpans,
   durationFromMinutes,
   durationMinutes,
   hmsOfMinutes,
@@ -177,5 +178,18 @@ describe('locale grid + quick ranges (XER-549)', () => {
     expect(quickRangeLabel(range, 'en-US')).toBe('Nov 12 – 16, 2026')
     expect(quickRangeMeta(range, 'en-US')).toBe('5 days · November')
     expect(quickRangeMeta({ start: '2026-12-01', end: '2026-12-01' }, 'en-US')).toBe('1 day · December')
+  })
+})
+
+describe('canDragSpans (touch must scroll the week grid, never draw)', () => {
+  it('lets only a mouse start a draw/move/resize drag', () => {
+    expect(canDragSpans('mouse')).toBe(true)
+    expect(canDragSpans('')).toBe(true)
+    expect(canDragSpans(undefined)).toBe(true)
+  })
+
+  it('leaves touch and pen presses to native scrolling', () => {
+    expect(canDragSpans('touch')).toBe(false)
+    expect(canDragSpans('pen')).toBe(false)
   })
 })

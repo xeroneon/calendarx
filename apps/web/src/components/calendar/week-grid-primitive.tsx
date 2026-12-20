@@ -15,7 +15,7 @@
  */
 import { createChange, definePrimitive, stackSpans, type SpansDraft } from '@ui-sdk/core'
 import { createParts } from '@ui-sdk/react/primitive'
-import { DAY_MINUTES, GRID_STEP, spanEndLabel, spanTimeLabel, type EventSpan } from '~/lib/span-model'
+import { canDragSpans, DAY_MINUTES, GRID_STEP, spanEndLabel, spanTimeLabel, type EventSpan } from '~/lib/span-model'
 import { createSpansDaySplit } from './week-grid-spans'
 
 export type SpanChangeAction = 'draw' | 'move' | 'resize' | 'delete'
@@ -98,7 +98,12 @@ const weekGrid = definePrimitive({
       props: { value: 'string' },
       bind: (el, part) => part.api.spans.bindTrack(el, part.key),
       on: {
-        pointerdown: (event, { api, key }) => api.spans.trackPointerdown(event, key),
+        // Touch/pen presses stay native so the week grid scrolls on a phone; a
+        // tap must never draw a new event. Only a mouse draws/moves/resizes.
+        pointerdown: (event, { api, key }) => {
+          if (!canDragSpans(event.pointerType)) return
+          api.spans.trackPointerdown(event, key)
+        },
       },
     }),
     span: slot<{ value: string }>({
@@ -125,7 +130,10 @@ const weekGrid = definePrimitive({
       },
       bind: (el, part) => part.api.spans.bindSpan(el, part.key),
       on: {
-        pointerdown: (event, { api, key }) => api.spans.spanPointerdown(event, key),
+        pointerdown: (event, { api, key }) => {
+          if (!canDragSpans(event.pointerType)) return
+          api.spans.spanPointerdown(event, key)
+        },
         keydown: (event, { api, key }) => {
           api.spans.keydown(event, key)
         },

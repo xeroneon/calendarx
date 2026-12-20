@@ -211,3 +211,14 @@ export function splitSpanSegments(span: { track: string; start: number; end: num
   }
   return segments
 }
+
+
+/**
+ * Whether a press on the week/day grid may start a draw/move/resize drag.
+ * Only a mouse may: a touch or pen press has to stay a native scroll/pan so a
+ * phone user can scroll the week grid instead of drawing a new event on tap
+ * (the SDK's trackPointerdown always preventDefaults + starts a drag).
+ */
+export function canDragSpans(pointerType: string | undefined | null): boolean {
+  return !pointerType || pointerType === 'mouse'
+}
