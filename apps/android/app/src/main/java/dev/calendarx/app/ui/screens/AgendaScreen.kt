@@ -74,7 +74,7 @@ fun AgendaScreen(
     onOpenDay: (LocalDate) -> Unit,
     onOpenDetail: (calendarKey: String, uid: String, date: LocalDate?) -> Unit,
     onCreate: () -> Unit,
-    onTaskToggle: () -> Unit,
+    onTaskToggle: (calendarKey: String, uid: String, complete: Boolean) -> Unit,
 ) {
     val c = LocalCxColors.current
     val occurrences = remember(snapshot) { snapshot?.agendaOccurrences().orEmpty() }
@@ -154,7 +154,7 @@ fun AgendaScreen(
                                 row = row,
                                 date = LocalDate.parse(section.date),
                                 onOpen = { onOpenDetail(row.calendarKey, row.uid, LocalDate.parse(section.date)) },
-                                onToggleTask = onTaskToggle,
+                                onToggleTask = { onTaskToggle(row.calendarKey, row.uid, !row.completed) },
                             )
                         }
                     }
@@ -182,7 +182,7 @@ fun AgendaScreen(
                                 row = row,
                                 date = null,
                                 onOpen = { onOpenDetail(row.calendarKey, row.uid, null) },
-                                onToggleTask = onTaskToggle,
+                                onToggleTask = { onTaskToggle(row.calendarKey, row.uid, !row.completed) },
                             )
                         }
                     }

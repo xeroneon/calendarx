@@ -5,7 +5,16 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import dev.calendarx.app.ui.theme.CxType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,12 +37,20 @@ import dev.calendarx.app.auth.AppPrefs
 import dev.calendarx.app.auth.TokenStore
 import dev.calendarx.app.data.api.ApiClient
 import dev.calendarx.app.data.api.ApiResult
+import dev.calendarx.app.data.api.CalTimeDto
+import dev.calendarx.app.data.api.ItemWriteRequest
+import dev.calendarx.app.data.api.OccurrenceDto
+import dev.calendarx.app.data.api.taskCompletionRequest
+import dev.calendarx.app.domain.toWriteOutcome
 import dev.calendarx.app.data.cache.CalendarCacheDatabase
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.data.cache.SnapshotRepository
 import dev.calendarx.app.data.cache.SnapshotSync
 import dev.calendarx.app.data.cache.SyncOutcome
+import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.Copy
+import dev.calendarx.app.domain.EditorTarget
+import dev.calendarx.app.domain.WriteOutcome
 import dev.calendarx.app.ui.AppScreen
 import dev.calendarx.app.ui.AppState
 import dev.calendarx.app.ui.ItemDetailTarget
@@ -41,9 +58,11 @@ import dev.calendarx.app.ui.SyncUi
 import dev.calendarx.app.ui.Tab
 import dev.calendarx.app.ui.components.CxDetailSheet
 import dev.calendarx.app.ui.components.CxNoticeBar
+import dev.calendarx.app.ui.components.CxTextAction
 import dev.calendarx.app.ui.screens.AgendaScreen
 import dev.calendarx.app.ui.screens.ConnectionScreen
 import dev.calendarx.app.ui.screens.DayScreen
+import dev.calendarx.app.ui.screens.EditorScreen
 import dev.calendarx.app.ui.screens.LoginScreen
 import dev.calendarx.app.ui.screens.MonthScreen
 import dev.calendarx.app.ui.screens.OriginScreen
@@ -51,6 +70,7 @@ import dev.calendarx.app.ui.screens.SearchScreen
 import dev.calendarx.app.ui.screens.SettingsScreen
 import dev.calendarx.app.ui.screens.TasksScreen
 import dev.calendarx.app.ui.screens.WeekScreen
+import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.theme.CalendarXTheme
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
@@ -96,6 +116,9 @@ fun CalendarXApp(
     var lastSyncedMonth by remember { mutableStateOf<YearMonth?>(null) }
     var syncNonce by remember { mutableStateOf(0) }
     var lastSyncNonce by remember { mutableStateOf(-1) }
+    var lastAnchor by remember { mutableStateOf(today0) }
+    var writeBanner by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var deletingDetailUid by remember { mutableStateOf<String?>(null) }
 
     val today = remember(nowMillis) { Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate() }
     val deviceLabel = remember {
@@ -121,6 +144,10 @@ fun CalendarXApp(
         is AppScreen.Day -> s.date
         else -> null
     }
+    LaunchedEffect(activeAnchor) {
+        if (activeAnchor != null) lastAnchor = activeAnchor
+    }
+    val syncAnchor: LocalDate = activeAnchor ?: lastAnchor ?: today
 
     val performSync: suspend (LocalDate) -> Unit = { anchor ->
         if (origin.isNotBlank() && token.isNotBlank() && syncGate.compareAndSet(false, true)) {
@@ -210,7 +237,6 @@ fun CalendarXApp(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val revealEditor: () -> Unit = { notice = Copy.EDITOR_NOT_AVAILABLE }
     val sessionExpired: (String) -> Unit = { message ->
         tokenStore.clear()
         token = ""
@@ -220,6 +246,105 @@ fun CalendarXApp(
         lastSyncedMonth = null
         loginNotice = message
         state.returnToLogin()
+    }
+
+    /**
+     * Runs a write, then refreshes the affected collection's Room snapshot on success.
+     * A failed write returns Failure without touching the cache (no optimistic mutation).
+     */
+    val executeWrite: suspend (calendarKey: String, call: suspend () -> ApiResult<*>) -> WriteOutcome =
+        { calendarKey, call ->
+            when (val result = call()) {
+                is ApiResult.Ok -> {
+                    val now = System.currentTimeMillis()
+                    when (val outcome = engine.syncCollection(origin, token, zone, syncAnchor, calendarKey, now)) {
+                        SyncOutcome.Ok -> {
+                            val fresh = repository.read()
+                            if (fresh != null) snapshot = fresh
+                            syncUi = SyncUi(
+                                initialLoad = false,
+                                syncing = false,
+                                succeeded = true,
+                                error = null,
+                                lastSyncedAt = fresh?.lastSyncedAt ?: now,
+                            )
+                            WriteOutcome.Success
+                        }
+                        SyncOutcome.AuthExpired -> {
+                            sessionExpired(Copy.SESSION_EXPIRED)
+                            WriteOutcome.AuthExpired
+                        }
+                        is SyncOutcome.Failed -> {
+                            // The write landed; only the post-write re-read failed. Keep cache.
+                            syncUi = syncUi.copy(
+                                initialLoad = false,
+                                syncing = false,
+                                error = outcome.error,
+                                lastSyncedAt = snapshot?.lastSyncedAt,
+                            )
+                            WriteOutcome.Success
+                        }
+                    }
+                }
+                is ApiResult.Err -> result.toWriteOutcome()
+            }
+        }
+
+    val openNewEditor: (String, LocalDate?, Int?, Int?, String?) -> Unit =
+        { kind, date, startMinute, durationMinutes, title ->
+            val key = snapshot?.collections?.firstOrNull()?.key
+            state.openEditor(
+                EditorTarget(
+                    kind = kind,
+                    calendarKey = key,
+                    date = date ?: today,
+                    startMinute = startMinute,
+                    durationMinutes = durationMinutes,
+                    prefilledTitle = title,
+                )
+            )
+        }
+
+    val occurrenceIdFor: (String, String, LocalDate?) -> CalTimeDto? = { key, uid, date ->
+        val list = snapshot?.occurrences?.get(key).orEmpty().filter { it.uid == uid }
+        val match: OccurrenceDto? = if (date == null) {
+            list.minByOrNull { it.startUtc }
+        } else {
+            list.firstOrNull { occ ->
+                val day = if (occ.allDay) {
+                    Agenda.parseLocalDate(occ.startLocal)
+                } else {
+                    runCatching {
+                        Instant.parse(occ.startUtc).atZone(zone).toLocalDate()
+                    }.getOrNull()
+                }
+                day == date
+            }
+        }
+        match?.recurrenceId
+    }
+
+    lateinit var toggleTask: (String, String, Boolean) -> Unit
+    toggleTask = { key, uid, complete ->
+        val request = taskCompletionRequest(complete)
+        scope.launch {
+            val outcome = executeWrite(key) {
+                api.updateItem(origin, token, key, uid, request)
+            }
+            if (outcome is WriteOutcome.Failed) {
+                val message = if (outcome.offline) {
+                    "Couldn't save — You're offline. The task is unchanged."
+                } else {
+                    "Couldn't save — ${outcome.message}. The task is unchanged."
+                }
+                writeBanner = message to {
+                    writeBanner = null
+                    toggleTask(key, uid, complete)
+                }
+            } else if (outcome is WriteOutcome.Success) {
+                writeBanner = null
+            }
+        }
     }
 
     val signOutSuspend: suspend () -> Unit = {
@@ -270,10 +395,17 @@ fun CalendarXApp(
         state.onBack()
     }
 
+    LaunchedEffect(state.detail) {
+        if (state.detail == null) deletingDetailUid = null
+    }
+
     // Detail item disappeared from a refreshed snapshot: dismiss + grey notice.
+    // A delete we just ran ourselves is not "gone" — the sheet closes on success.
     LaunchedEffect(state.detail, snapshot) {
         val detail = state.detail
-        if (detail != null && snapshot != null && snapshot?.item(detail.calendarKey, detail.uid) == null && snapshot?.hasAnyRows == true) {
+        if (detail != null && detail.uid != deletingDetailUid &&
+            snapshot != null && snapshot?.item(detail.calendarKey, detail.uid) == null && snapshot?.hasAnyRows == true
+        ) {
             notice = Copy.ITEM_GONE
             state.closeDetail()
         }
@@ -378,8 +510,8 @@ fun CalendarXApp(
                         onSelectTab = { state.selectTab(it) },
                         onOpenDay = { state.openDay(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                        onCreate = revealEditor,
-                        onTaskToggle = { notice = "Task changes arrive in the next update." },
+                        onCreate = { openNewEditor("event", today, null, null, null) },
+                        onTaskToggle = toggleTask,
                     )
                     Tab.MONTH -> MonthScreen(
                         snapshot = snapshot,
@@ -394,7 +526,7 @@ fun CalendarXApp(
                         onSelectTab = { state.selectTab(it) },
                         onOpenDay = { state.openDay(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                        onCreate = revealEditor,
+                        onCreate = { date -> openNewEditor("event", date, null, null, null) },
                     )
                     Tab.WEEK -> WeekScreen(
                         snapshot = snapshot,
@@ -409,7 +541,7 @@ fun CalendarXApp(
                         onSearch = { state.openSearch() },
                         onSelectTab = { state.selectTab(it) },
                         onOpenDay = { state.openDay(it) },
-                        onCreate = revealEditor,
+                        onCreate = { openNewEditor("event", screen.anchor, null, null, null) },
                     )
                     Tab.TASKS -> TasksScreen(
                         snapshot = snapshot,
@@ -421,8 +553,8 @@ fun CalendarXApp(
                         onSettings = { state.openSettings() },
                         onSelectTab = { state.selectTab(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                        onCreate = revealEditor,
-                        onTaskToggle = { notice = "Task changes arrive in the next update." },
+                        onCreate = { openNewEditor("task", today, null, null, null) },
+                        onTaskToggle = toggleTask,
                     )
                 }
                 is AppScreen.Day -> DayScreen(
@@ -439,7 +571,30 @@ fun CalendarXApp(
                     onBack = { state.onBack() },
                     onOpenDay = { state.openDay(it) },
                     onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                    onCreateAt = { _, _ -> revealEditor() },
+                    onCreateAt = { date, minute ->
+                        openNewEditor("event", date, minute, 30, null)
+                    },
+                )
+                is AppScreen.Editor -> EditorScreen(
+                    target = screen.target,
+                    snapshot = snapshot,
+                    zone = zone,
+                    today = today,
+                    onClose = { state.closeEditor() },
+                    onSaved = { state.closeEditor() },
+                    onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
+                    onDelete = { key, uid ->
+                        executeWrite(key) { api.deleteItem(origin, token, key, uid) }
+                    },
+                    onSave = { key, uid, request: ItemWriteRequest ->
+                        executeWrite(key) {
+                            if (uid == null) {
+                                api.createItem(origin, token, key, request)
+                            } else {
+                                api.updateItem(origin, token, key, uid, request)
+                            }
+                        }
+                    },
                 )
                 AppScreen.Search -> SearchScreen(
                     snapshot = snapshot,
@@ -452,7 +607,8 @@ fun CalendarXApp(
                         state.openItem(tab, date, ItemDetailTarget(key, uid, date))
                     },
                     onGoToToday = { state.goToTabs(Tab.AGENDA, today) },
-                    onUnavailable = revealEditor,
+                    onNewEvent = { title -> openNewEditor("event", today, null, null, title) },
+                    onNewTask = { openNewEditor("task", today, null, null, null) },
                 )
                 AppScreen.Settings -> SettingsScreen(
                     origin = origin,
@@ -472,7 +628,7 @@ fun CalendarXApp(
                     onEditConnection = { state.openConnection(true) },
                     onSignOut = signOutSuspend,
                     onChangeServer = changeServerSuspend,
-                    onSessionExpired = sessionExpired,
+                    onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
                 )
             }
 
@@ -486,8 +642,62 @@ fun CalendarXApp(
                     date = detail.date,
                     zone = zone,
                     onDismiss = { state.closeDetail() },
-                    onUnavailable = revealEditor,
+                    onEdit = {
+                        val item = snap.item(detail.calendarKey, detail.uid)
+                        if (item != null) {
+                            val occurrenceStart = if (item.kind == "event" && item.recurrence != null) {
+                                occurrenceIdFor(detail.calendarKey, detail.uid, detail.date)
+                            } else null
+                            state.openEditor(
+                                EditorTarget(
+                                    kind = item.kind,
+                                    calendarKey = detail.calendarKey,
+                                    item = item,
+                                    date = detail.date,
+                                    occurrenceStart = occurrenceStart,
+                                )
+                            )
+                        }
+                    },
+                    onDelete = {
+                        deletingDetailUid = detail.uid
+                        val outcome = executeWrite(detail.calendarKey) {
+                            api.deleteItem(origin, token, detail.calendarKey, detail.uid)
+                        }
+                        if (outcome !is WriteOutcome.Success) deletingDetailUid = null
+                        outcome
+                    },
+                    onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
                 )
+            }
+
+            val taskBanner = writeBanner
+            if (taskBanner != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
+                        .fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .background(LocalCxColors.current.bannerBg, RoundedCornerShape(10.dp)),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            taskBanner.first,
+                            style = CxType.xs,
+                            color = LocalCxColors.current.textSubtle,
+                            modifier = Modifier.weight(1f).padding(start = 12.dp),
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        CxTextAction(Copy.RETRY, taskBanner.second)
+                    }
+                }
             }
 
             val currentNotice = notice

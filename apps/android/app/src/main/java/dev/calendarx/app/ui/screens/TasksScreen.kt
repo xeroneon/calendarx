@@ -78,7 +78,7 @@ fun TasksScreen(
     onSelectTab: (Tab) -> Unit,
     onOpenDetail: (calendarKey: String, uid: String, date: LocalDate?) -> Unit,
     onCreate: () -> Unit,
-    onTaskToggle: () -> Unit,
+    onTaskToggle: (calendarKey: String, uid: String, complete: Boolean) -> Unit,
 ) {
     val c = LocalCxColors.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -208,7 +208,7 @@ fun TasksScreen(
                                 task = task,
                                 today = today,
                                 onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
-                                onToggle = onTaskToggle,
+                                onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
                             )
                         }
                     }
@@ -220,7 +220,7 @@ fun TasksScreen(
                                 task = task,
                                 today = today,
                                 onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
-                                onToggle = onTaskToggle,
+                                onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
                             )
                         }
                     }

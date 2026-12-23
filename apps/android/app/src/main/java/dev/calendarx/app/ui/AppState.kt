@@ -3,6 +3,7 @@ package dev.calendarx.app.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.calendarx.app.domain.EditorTarget
 import java.time.LocalDate
 
 enum class Tab(val label: String) {
@@ -27,6 +28,7 @@ sealed interface AppScreen {
     data class Day(val date: LocalDate) : AppScreen
     data object Search : AppScreen
     data object Settings : AppScreen
+    data class Editor(val target: EditorTarget) : AppScreen
 }
 
 /**
@@ -117,6 +119,17 @@ class AppState(
         detail = target
     }
 
+    /** Full-screen editor route (design §3.1): detail closes first, editor is pushed. */
+    fun openEditor(target: EditorTarget) {
+        detail = null
+        if (screen is AppScreen.Editor) screen = AppScreen.Editor(target) else push(AppScreen.Editor(target))
+    }
+
+    /** Successful save/delete: pop the editor back to its host screen. */
+    fun closeEditor() {
+        popOr(AppScreen.Tabs(Tab.AGENDA, today))
+    }
+
     fun closeDetail() {
         detail = null
     }
@@ -174,6 +187,10 @@ class AppState(
                 true
             }
             AppScreen.Settings -> {
+                popOr(AppScreen.Tabs(Tab.AGENDA, today))
+                true
+            }
+            is AppScreen.Editor -> {
                 popOr(AppScreen.Tabs(Tab.AGENDA, today))
                 true
             }

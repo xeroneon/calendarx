@@ -96,7 +96,7 @@ fun MonthScreen(
     onSelectTab: (Tab) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     onOpenDetail: (calendarKey: String, uid: String, date: LocalDate?) -> Unit,
-    onCreate: () -> Unit,
+    onCreate: (LocalDate) -> Unit,
 ) {
     val c = LocalCxColors.current
     val month = YearMonth.from(anchor)
@@ -202,7 +202,7 @@ fun MonthScreen(
         selectedTab = Tab.MONTH,
         onSelectTab = onSelectTab,
         fabDescription = Copy.NEW_EVENT,
-        onFab = onCreate,
+        onFab = { onCreate(selectedDate) },
         offlineLine1 = if (outside) Copy.OFFLINE_RANGE_BAR else Copy.OFFLINE_SHOWING_SAVED,
         offlineLine2 = if (outside && cachedRange.isNotEmpty()) "Saved offline: $cachedRange" else null,
     ) {
@@ -261,7 +261,7 @@ fun MonthScreen(
                             onOpenDetail = { calendarKey, uid ->
                                 onOpenDetail(calendarKey, uid, selectedDate)
                             },
-                            onCreate = onCreate,
+                            onCreate = { onCreate(selectedDate) },
                         )
                     }
                 }

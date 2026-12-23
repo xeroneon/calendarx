@@ -258,6 +258,53 @@ class SnapshotRepository(private val db: CalendarCacheDatabase) {
         }
     }
 
+    /**
+     * Replaces one collection's cached items/occurrences atomically after a mutation
+     * (XER-868), leaving every other collection's rows untouched. Only called after a
+     * successful server write + successful re-fetch — a failed write never lands here.
+     */
+    suspend fun replaceCollection(
+        calendarKey: String,
+        items: List<CalendarItemDto>,
+        occurrences: List<OccurrenceDto>,
+        syncedAt: Long,
+        now: Long,
+    ) {
+        db.withTransaction {
+            dao.clearItemsFor(calendarKey)
+            dao.clearOccurrencesFor(calendarKey)
+            dao.insertItems(items.map { item ->
+                ItemEntity(
+                    calendarKey = calendarKey,
+                    uid = item.uid,
+                    kind = item.kind,
+                    summary = item.summary,
+                    json = ApiJson.encodeToString(item),
+                )
+            })
+            dao.insertOccurrences(occurrences.map { occ ->
+                OccurrenceEntity(
+                    calendarKey = calendarKey,
+                    uid = occ.uid,
+                    startUtc = occ.startUtc,
+                    endUtc = occ.endUtc,
+                    startLocal = occ.startLocal,
+                    allDay = occ.allDay,
+                    json = ApiJson.encodeToString(occ),
+                )
+            })
+            val previous = dao.syncState()
+            dao.putSyncState(
+                (previous ?: SyncStateEntity(id = 1)).copy(
+                    lastSyncedAt = syncedAt,
+                    status = "ok",
+                    lastError = null,
+                    updatedAt = now,
+                )
+            )
+        }
+    }
+
     suspend fun recordFailure(message: String, offline: Boolean, now: Long) {
         db.withTransaction {
             val previous = dao.syncState()

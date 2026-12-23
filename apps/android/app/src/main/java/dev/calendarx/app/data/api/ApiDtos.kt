@@ -1,6 +1,7 @@
 package dev.calendarx.app.data.api
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Wire DTOs for the CalendarX server JSON. The server (`apps/server`) is the contract:
@@ -249,4 +250,54 @@ data class PushSubscriptionDto(
     val endpoint: String? = null,
     val keys: Map<String, String>? = null,
     val topics: List<String>? = null,
+)
+
+/**
+ * Write-path wire shapes (XER-868). Read from the real route handlers in
+ * `apps/server/src/routes/calendar-and-connections.ts`:
+ *   POST   /api/v1/calendar/:key/items        201 {ok:true,data:{item,etag}}
+ *   PATCH  /api/v1/calendar/:key/items/:uid   200 {ok:true,data:{item,etag}}
+ *          (scope:"this" split adds {scope:"this",replacedOccurrence} and returns the detached item)
+ *   DELETE /api/v1/calendar/:key/items/:uid   200 {ok:true,data:{deleted:uid}}
+ *
+ * Request body fields mirror `CalendarItem` in `packages/calendar/src/types.ts`.
+ * `scope` and `occurrenceStart` are routing instructions the server strips before
+ * merging with the existing item (XER-685); `recurrence`/`completed` ride as
+ * JsonElement so an explicit JSON null can clear a field the server merges over.
+ */
+@Serializable
+data class ItemWriteRequest(
+    val kind: String? = null,
+    val uid: String? = null,
+    val summary: String? = null,
+    val description: String? = null,
+    val location: String? = null,
+    val dtstart: CalTimeDto? = null,
+    val dtend: CalTimeDto? = null,
+    val due: CalTimeDto? = null,
+    val duration: String? = null,
+    val status: String? = null,
+    val percentComplete: Int? = null,
+    val completed: JsonElement? = null,
+    val recurrence: JsonElement? = null,
+    val attendees: List<AttendeeDto>? = null,
+    val alarms: List<AlarmDto>? = null,
+    val categories: List<String>? = null,
+    val url: String? = null,
+    val priority: Int? = null,
+    val scope: String? = null,
+    val occurrenceStart: CalTimeDto? = null,
+)
+
+@Serializable
+data class ItemMutationDto(
+    val item: CalendarItemDto,
+    val etag: String? = null,
+    val scope: String? = null,
+    val replacedOccurrence: CalTimeDto? = null,
+)
+
+@Serializable
+data class DeleteItemDto(
+    val deleted: String,
 )

@@ -16,11 +16,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,10 +41,12 @@ import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.AgendaOccurrence
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.Labels
+import dev.calendarx.app.domain.WriteOutcome
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,11 +57,40 @@ fun CxDetailSheet(
     date: LocalDate?,
     zone: ZoneId = ZoneId.systemDefault(),
     onDismiss: () -> Unit,
-    onUnavailable: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: suspend () -> WriteOutcome,
+    onSessionExpired: () -> Unit,
 ) {
     val c = LocalCxColors.current
     val item = snapshot.item(calendarKey, uid)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    var confirmDelete by remember(uid) { mutableStateOf(false) }
+    var deleting by remember(uid) { mutableStateOf(false) }
+    var deleteError by remember(uid) { mutableStateOf<String?>(null) }
+    val runDelete: () -> Unit = {
+        deleting = true
+        deleteError = null
+        scope.launch {
+            when (val outcome = onDelete()) {
+                WriteOutcome.Success -> {
+                    deleting = false
+                    confirmDelete = false
+                    onDismiss()
+                }
+                is WriteOutcome.Failed -> {
+                    deleting = false
+                    confirmDelete = false
+                    deleteError = "Couldn't delete — ${outcome.message}. The event is still in your calendar."
+                }
+                WriteOutcome.AuthExpired -> {
+                    deleting = false
+                    confirmDelete = false
+                    onSessionExpired()
+                }
+            }
+        }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -142,25 +179,85 @@ fun CxDetailSheet(
                     Text(notes, style = CxType.sm, color = c.text)
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Editing and deleting arrive in the next update.",
-                style = CxType.xs,
-                color = c.textMuted,
-            )
+            val deleteFailure = deleteError
+            if (deleteFailure != null) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(c.bannerBg)
+                        .padding(start = 10.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        deleteFailure,
+                        style = CxType.xs,
+                        color = c.textSubtle,
+                        modifier = Modifier.weight(1f),
+                    )
+                    CxTextAction(Copy.RETRY, runDelete, enabled = !deleting)
+                }
+            }
             Spacer(Modifier.height(8.dp))
             CxDivider()
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CxTextAction(Copy.DELETE, onUnavailable, color = c.dangerText)
+                CxTextAction(
+                    if (deleting) Copy.DELETING else Copy.DELETE,
+                    { if (!deleting) confirmDelete = true },
+                    color = c.dangerText,
+                    enabled = !deleting,
+                )
                 Spacer(Modifier.weight(1f))
                 CxTextAction(Copy.CLOSE, onDismiss)
                 Spacer(Modifier.width(4.dp))
-                CxPrimaryButton(Copy.EDIT, onUnavailable, modifier = Modifier.width(88.dp))
+                CxPrimaryButton(Copy.EDIT, onEdit, modifier = Modifier.width(88.dp))
             }
         }
+    }
+
+    if (confirmDelete) {
+        val itemTitle = item?.summary?.takeIf { it.isNotBlank() }
+            ?: if (item?.kind == "task") Copy.UNTITLED_TASK else Copy.UNTITLED_EVENT
+        val isTask = item?.kind == "task"
+        AlertDialog(
+            onDismissRequest = { if (!deleting) confirmDelete = false },
+            containerColor = c.surfaceRaised,
+            title = {
+                Text(
+                    if (isTask == true) Copy.DELETE_TASK_TITLE else Copy.DELETE_EVENT_TITLE,
+                    style = CxType.lgSemi,
+                    color = c.text,
+                )
+            },
+            text = {
+                Text(
+                    "Delete “$itemTitle”? This removes it from the calendar and the task list.",
+                    style = CxType.sm,
+                    color = c.textMuted,
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = !deleting,
+                    onClick = runDelete,
+                ) {
+                    Text(
+                        if (deleting) Copy.DELETING else Copy.DELETE,
+                        color = if (deleting) c.textFaint else c.dangerText,
+                    )
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = !deleting,
+                    onClick = { confirmDelete = false },
+                ) { Text(Copy.CANCEL, color = c.textMuted) }
+            },
+        )
     }
 }
 

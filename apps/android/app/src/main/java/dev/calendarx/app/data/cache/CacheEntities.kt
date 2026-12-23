@@ -91,6 +91,12 @@ interface CacheDao {
     @Query("DELETE FROM occurrences")
     suspend fun clearOccurrences()
 
+    @Query("DELETE FROM items WHERE calendarKey = :calendarKey")
+    suspend fun clearItemsFor(calendarKey: String)
+
+    @Query("DELETE FROM occurrences WHERE calendarKey = :calendarKey")
+    suspend fun clearOccurrencesFor(calendarKey: String)
+
     @Query("DELETE FROM sync_state")
     suspend fun clearSyncState()
 }

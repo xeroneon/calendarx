@@ -74,7 +74,8 @@ fun SearchScreen(
     onRefresh: () -> Unit,
     onOpenResult: (calendarKey: String, uid: String, isTask: Boolean, date: LocalDate?) -> Unit,
     onGoToToday: () -> Unit,
-    onUnavailable: () -> Unit,
+    onNewEvent: (String?) -> Unit,
+    onNewTask: () -> Unit,
 ) {
     val c = LocalCxColors.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -144,10 +145,10 @@ fun SearchScreen(
             if (query.isBlank()) {
                 item { SearchSectionHeader(Copy.ACTIONS, null) }
                 item {
-                    SearchActionRow(CxIcon.PLUS, Copy.NEW_EVENT, null, onUnavailable)
+                    SearchActionRow(CxIcon.PLUS, Copy.NEW_EVENT, null, { onNewEvent(null) })
                 }
                 item {
-                    SearchActionRow(CxIcon.PLUS, Copy.NEW_TASK, null, onUnavailable)
+                    SearchActionRow(CxIcon.PLUS, Copy.NEW_TASK, null, onNewTask)
                 }
                 item {
                     SearchActionRow(CxIcon.CALENDAR, Copy.GO_TO_TODAY, null, onGoToToday)
@@ -166,7 +167,7 @@ fun SearchScreen(
                         CxIcon.PLUS,
                         Copy.NEW_EVENT_WITH_TITLE,
                         "“$query”",
-                        onUnavailable,
+                        { onNewEvent(query) },
                     )
                 }
             } else {

@@ -128,8 +128,12 @@ object Copy {
     const val UNTITLED_TASK = "Untitled task"
     const val ITEM_GONE = "That event is no longer in this calendar."
 
-    // E19 Editor (P3) strings kept here for the shared deck
+    // E19 Editor (P3)
     const val SAVE = "Save"
+    const val SAVING = "Saving…"
+    const val DELETING = "Deleting…"
+    const val DELETE_EVENT_TITLE = "Delete event?"
+    const val DELETE_TASK_TITLE = "Delete task?"
     const val EDITOR_NOT_AVAILABLE = "The event editor arrives in the next update."
 
     // E21 Tasks

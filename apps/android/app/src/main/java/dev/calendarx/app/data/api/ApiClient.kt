@@ -114,6 +114,51 @@ class ApiClient(
         }
     }
 
+    /** POST /api/v1/calendar/:key/items — creates an item (server assigns a uid if absent). */
+    suspend fun createItem(
+        origin: String,
+        token: String,
+        calendarKey: String,
+        request: ItemWriteRequest,
+    ): ApiResult<ItemMutationDto> = withContext(Dispatchers.IO) {
+        postJson(
+            "$origin/api/v1/calendar/${encodeSegment(calendarKey)}/items",
+            WriteJson.encodeToString(request),
+            token,
+        )
+    }
+
+    /** PATCH /api/v1/calendar/:key/items/:uid — merges the patch over the existing item. */
+    suspend fun updateItem(
+        origin: String,
+        token: String,
+        calendarKey: String,
+        uid: String,
+        request: ItemWriteRequest,
+    ): ApiResult<ItemMutationDto> = withContext(Dispatchers.IO) {
+        patchJson(
+            "$origin/api/v1/calendar/${encodeSegment(calendarKey)}/items/${encodeSegment(uid)}",
+            WriteJson.encodeToString(request),
+            token,
+        )
+    }
+
+    /** DELETE /api/v1/calendar/:key/items/:uid — returns the deleted uid. */
+    suspend fun deleteItem(
+        origin: String,
+        token: String,
+        calendarKey: String,
+        uid: String,
+    ): ApiResult<DeleteItemDto> = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("$origin/api/v1/calendar/${encodeSegment(calendarKey)}/items/${encodeSegment(uid)}")
+            .header("Accept", "application/json")
+            .header("Authorization", "Bearer $token")
+            .delete()
+            .build()
+        execute(request)
+    }
+
     suspend fun listConnections(origin: String, token: String): ApiResult<List<ConnectionDto>> =
         withContext(Dispatchers.IO) {
             when (val result = execute<ConnectionListDto>(
@@ -206,6 +251,19 @@ class ApiClient(
         return execute(builder.build())
     }
 
+    private suspend inline fun <reified T> patchJson(
+        url: String,
+        json: String,
+        token: String,
+    ): ApiResult<T> {
+        val builder = Request.Builder()
+            .url(url)
+            .header("Accept", "application/json")
+            .header("Authorization", "Bearer $token")
+            .patch(json.toRequestBody(JsonMediaType))
+        return execute(builder.build())
+    }
+
     private inline fun <reified T> execute(request: Request): ApiResult<T> {
         return try {
             http.newCall(request).execute().use { response ->
@@ -240,6 +298,7 @@ class ApiClient(
 
     companion object {
         internal val JsonMediaType = "application/json; charset=utf-8".toMediaType()
+
 
         fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)

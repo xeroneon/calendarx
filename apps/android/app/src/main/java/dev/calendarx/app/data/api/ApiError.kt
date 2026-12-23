@@ -19,4 +19,11 @@ internal val ApiJson: Json = Json {
     explicitNulls = false
 }
 
+/** Request encoder: omit unset defaults; an explicit JsonNull still encodes as null. */
+internal val WriteJson: Json = Json {
+    ignoreUnknownKeys = true
+    explicitNulls = false
+    encodeDefaults = false
+}
+
 internal val JsonMediaType: MediaType = "application/json; charset=utf-8".toMediaType()

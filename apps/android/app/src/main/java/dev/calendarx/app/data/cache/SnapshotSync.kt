@@ -79,6 +79,40 @@ class SnapshotSync(
         return SyncOutcome.Ok
     }
 
+    /**
+     * Post-write refresh for the affected collection only (XER-868): re-fetches that
+     * collection's items + expanded occurrences for the same visible window and swaps
+     * its Room rows in one transaction. Any failed fetch leaves the cache untouched.
+     */
+    suspend fun syncCollection(
+        origin: String,
+        token: String,
+        zone: ZoneId,
+        anchor: LocalDate,
+        calendarKey: String,
+        nowMillis: Long,
+    ): SyncOutcome {
+        val (windowStart, windowEnd) = syncWindowFor(anchor)
+        val startIso = Agenda.dayBounds(windowStart, zone).first.toString()
+        val endIso = Agenda.dayBounds(windowEnd, zone).second.toString()
+        val items = when (val result = api.listItems(origin, token, calendarKey)) {
+            is ApiResult.Ok -> result.value
+            is ApiResult.Err -> return failed(result, zone, nowMillis)
+        }
+        val occurrences = when (val result = api.occurrences(origin, token, calendarKey, startIso, endIso)) {
+            is ApiResult.Ok -> result.value
+            is ApiResult.Err -> return failed(result, zone, nowMillis)
+        }
+        repository.replaceCollection(
+            calendarKey = calendarKey,
+            items = items,
+            occurrences = occurrences,
+            syncedAt = nowMillis,
+            now = nowMillis,
+        )
+        return SyncOutcome.Ok
+    }
+
     private suspend fun failed(
         result: ApiResult.Err,
         zone: ZoneId,
