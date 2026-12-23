@@ -388,7 +388,7 @@ private fun DayPanel(
     onCreate: () -> Unit,
 ) {
     val c = LocalCxColors.current
-    val rows = remember(events, tasks) { panelRows(events, tasks, zone, today) }
+    val rows = remember(events, tasks, zone, today) { panelRows(events, tasks, zone, today) }
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier

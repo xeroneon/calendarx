@@ -44,6 +44,8 @@ data class EditorTarget(
     val durationMinutes: Int? = null,
     val occurrenceStart: CalTimeDto? = null,
     val prefilledTitle: String? = null,
+    /** Restores an unsaved draft after a failed optimistic write. */
+    val restoredDraft: EditorDraft? = null,
 ) {
     val isEdit: Boolean get() = item != null
     val uid: String? get() = item?.uid
@@ -372,6 +374,7 @@ object EditorRules {
         today: LocalDate,
         zone: ZoneId,
     ): EditorDraft {
+        target.restoredDraft?.let { return it }
         val item = target.item
         val kind = item?.kind ?: target.kind
         val cal = when {

@@ -56,6 +56,14 @@ data class SyncStateEntity(
     val updatedAt: Long? = null,
 )
 
+@Entity(tableName = "optimistic_backups")
+data class OptimisticBackupEntity(
+    @androidx.room.PrimaryKey val calendarKey: String,
+    val itemsJson: String,
+    val occurrencesJson: String,
+    val createdAt: Long,
+)
+
 @Dao
 interface CacheDao {
     @Query("SELECT * FROM collections ORDER BY displayName COLLATE NOCASE")
@@ -99,6 +107,21 @@ interface CacheDao {
 
     @Query("DELETE FROM sync_state")
     suspend fun clearSyncState()
+
+    @Query("SELECT * FROM optimistic_backups WHERE calendarKey = :calendarKey")
+    suspend fun optimisticBackup(calendarKey: String): OptimisticBackupEntity?
+
+    @Query("SELECT * FROM optimistic_backups")
+    suspend fun optimisticBackups(): List<OptimisticBackupEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putOptimisticBackup(row: OptimisticBackupEntity)
+
+    @Query("DELETE FROM optimistic_backups WHERE calendarKey = :calendarKey")
+    suspend fun clearOptimisticBackup(calendarKey: String)
+
+    @Query("DELETE FROM optimistic_backups")
+    suspend fun clearOptimisticBackups()
 }
 
 @Database(
@@ -107,10 +130,23 @@ interface CacheDao {
         ItemEntity::class,
         OccurrenceEntity::class,
         SyncStateEntity::class,
+        OptimisticBackupEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class CalendarCacheDatabase : RoomDatabase() {
     abstract fun cacheDao(): CacheDao
+
+    companion object {
+        /** v2 adds the optimistic backup table; existing caches upgrade in place. */
+        val MIGRATION_1_2 = androidx.room.migration.Migration(1, 2) {
+            it.execSQL(
+                "CREATE TABLE IF NOT EXISTS `optimistic_backups` (" +
+                    "`calendarKey` TEXT NOT NULL, `itemsJson` TEXT NOT NULL, " +
+                    "`occurrencesJson` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`calendarKey`))",
+            )
+        }
+    }
 }
