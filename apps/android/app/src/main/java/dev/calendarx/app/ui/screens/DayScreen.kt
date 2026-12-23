@@ -297,7 +297,9 @@ private fun DayTimeGrid(
     val c = LocalCxColors.current
     val density = LocalDensity.current
     val scroll = rememberScrollState(
-        initial = with(density) { (SpanModel.DAY_ORIGIN_MINUTES / 60f * SpanModel.DAY_HOUR_DP).dp.roundToPx() },
+        initial = with(density) {
+            SpanModel.originOffsetFor(SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP).dp.roundToPx()
+        },
     )
     var previewStart by remember(date) { mutableStateOf<Int?>(null) }
     var previewRangeEnd by remember(date) { mutableStateOf<Int?>(null) }
@@ -322,7 +324,9 @@ private fun DayTimeGrid(
                             val xDp = offset.x / density.density
                             val yDp = offset.y / density.density
                             val hit = spans.any { span ->
-                                val top = SpanModel.topFor(span.startMinute, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP)
+                                val top = SpanModel.contentTopFor(
+                                    span.startMinute, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP,
+                                )
                                 val h = maxOf(
                                     SpanModel.heightFor(span.endMinute - span.startMinute, SpanModel.DAY_HOUR_DP),
                                     CxDims.spanMinHeight.value,
@@ -332,7 +336,7 @@ private fun DayTimeGrid(
                                 xDp in left..(left + laneWidth) && yDp in top..(top + h)
                             }
                             if (!hit) {
-                                val minute = ((yDp / SpanModel.DAY_HOUR_DP) * 60 + SpanModel.DAY_ORIGIN_MINUTES).toInt()
+                                val minute = ((yDp / SpanModel.DAY_HOUR_DP) * 60).toInt()
                                 val range = SpanModel.tapCreateRange(minute)
                                 val job = scope.launch {
                                     delay(120)
@@ -356,7 +360,9 @@ private fun DayTimeGrid(
             Canvas(Modifier.fillMaxSize()) {
                 val gx = gutter.toPx()
                 for (hour in 0..24) {
-                    val y = hour * SpanModel.DAY_HOUR_DP * density.density
+                    val y = SpanModel.gridLineTopFor(
+                        hour, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP,
+                    ) * density.density
                     drawLine(c.border, Offset(gx, y), Offset(size.width, y), strokeWidth = density.density)
                 }
                 drawLine(c.border, Offset(gx, 0f), Offset(gx, size.height), strokeWidth = density.density)
@@ -372,7 +378,9 @@ private fun DayTimeGrid(
                 }
             }
             spans.forEach { span ->
-                val top = SpanModel.topFor(span.startMinute, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP)
+                val top = SpanModel.contentTopFor(
+                    span.startMinute, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP,
+                )
                 val actual = SpanModel.heightFor(span.endMinute - span.startMinute, SpanModel.DAY_HOUR_DP)
                 val drawn = maxOf(actual, CxDims.spanMinHeight.value)
                 val laneWidth = columnWidth.value / span.lanes
@@ -445,7 +453,9 @@ private fun DayTimeGrid(
                 }
             }
             if (date == today) {
-                val y = SpanModel.topFor(nowMinute, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP)
+                val y = SpanModel.contentTopFor(
+                    nowMinute, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP,
+                )
                 Box(
                     Modifier
                         .offset(x = gutter, y = y.dp)
@@ -464,7 +474,9 @@ private fun DayTimeGrid(
             val preview = previewStart
             if (preview != null) {
                 val end = previewRangeEnd ?: (preview + SpanModel.TAP_CREATE_MINUTES)
-                val top = SpanModel.topFor(preview, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP)
+                val top = SpanModel.contentTopFor(
+                    preview, SpanModel.DAY_ORIGIN_MINUTES, SpanModel.DAY_HOUR_DP,
+                )
                 val height = SpanModel.heightFor(end - preview, SpanModel.DAY_HOUR_DP)
                 Box(
                     modifier = Modifier

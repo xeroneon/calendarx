@@ -6,6 +6,7 @@ import dev.calendarx.app.data.api.CalendarCollectionDto
 import dev.calendarx.app.data.api.CalendarItemDto
 import dev.calendarx.app.data.api.OccurrenceDto
 import dev.calendarx.app.domain.Agenda
+import dev.calendarx.app.domain.MonthGrid
 import dev.calendarx.app.domain.SyncError
 import java.time.LocalDate
 import java.time.YearMonth
@@ -17,11 +18,16 @@ sealed interface SyncOutcome {
     data class Failed(val error: SyncError) : SyncOutcome
 }
 
-/** Window covering the visible month plus a week of slack, and always the agenda's 14 days. */
+/**
+ * Window covering the visible month's full 6-week (42-cell) grid — including the leading and
+ * trailing days the Month screen checks — and always the agenda's 14 days.
+ */
 fun syncWindowFor(anchor: LocalDate): Pair<LocalDate, LocalDate> {
     val month = YearMonth.from(anchor)
-    val from = minOf(month.atDay(1).minusDays(7), anchor.minusDays(7))
-    val to = maxOf(month.atEndOfMonth().plusDays(7), anchor.plusDays(14))
+    val gridStart = MonthGrid.firstCellDate(month, MonthGrid.weekStartsOn())
+    val gridEnd = gridStart.plusDays((MonthGrid.CELLS - 1).toLong())
+    val from = minOf(gridStart, anchor.minusDays(7))
+    val to = maxOf(gridEnd, anchor.plusDays(14))
     return from to to
 }
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,7 +39,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.AgendaOccurrence
@@ -155,7 +158,7 @@ fun WeekScreen(
     ) {
         Column(Modifier.fillMaxSize()) {
             WeekDayHeaders(days, byDay, allDayByDay, today, zone, onOpenDay)
-            WeekAllDayStrip(days, allDayByDay, visible = !cold && !outside)
+            WeekAllDayStrip(days, allDayByDay, visible = !cold && !outside, dark = dark)
             CxDivider()
             when {
                 state is ReadState.Loading -> WeekSkeleton()
@@ -192,6 +195,7 @@ fun WeekScreen(
                     WeekTimeGrid(
                         days = days,
                         byDay = byDay,
+                        zone = zone,
                         today = today,
                         nowMinute = nowMinute,
                         dark = dark,
@@ -262,6 +266,7 @@ private fun WeekAllDayStrip(
     days: List<LocalDate>,
     allDayByDay: Map<LocalDate, List<AgendaOccurrence>>,
     visible: Boolean,
+    dark: Boolean,
 ) {
     val c = LocalCxColors.current
     Row(
@@ -276,18 +281,36 @@ private fun WeekAllDayStrip(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 3.dp, vertical = 3.dp),
+                    .padding(horizontal = 2.dp, vertical = 2.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (visible) {
                     allDayByDay[date].orEmpty().take(2).forEach { occ ->
-                        Box(
-                            Modifier
+                        val color = parseCxColor(occ.calendarColor) ?: c.accent
+                        Row(
+                            modifier = Modifier
                                 .fillMaxWidth()
-                                .height(6.dp)
+                                .height(11.dp)
                                 .clip(RoundedCornerShape(3.dp))
-                                .background(parseCxColor(occ.calendarColor) ?: c.accent),
-                        )
+                                .background(softFill(color, c.surfaceHover, if (dark) 0.18f else 0.14f)),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                Modifier
+                                    .width(2.dp)
+                                    .fillMaxHeight()
+                                    .background(color),
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                occ.summary.ifBlank { "(untitled)" },
+                                style = CxType.inSpanTitle.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                                color = c.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).padding(end = 1.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -299,6 +322,7 @@ private fun WeekAllDayStrip(
 private fun WeekTimeGrid(
     days: List<LocalDate>,
     byDay: Map<LocalDate, List<AgendaOccurrence>>,
+    zone: ZoneId,
     today: LocalDate,
     nowMinute: Int,
     dark: Boolean,
@@ -306,8 +330,9 @@ private fun WeekTimeGrid(
 ) {
     val c = LocalCxColors.current
     val density = LocalDensity.current
+    val originOffset = SpanModel.originOffsetFor(SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP)
     val scroll = rememberScrollState(
-        initial = with(density) { (SpanModel.WEEK_ORIGIN_MINUTES / 60f * SpanModel.WEEK_HOUR_DP).dp.roundToPx() },
+        initial = with(density) { originOffset.dp.roundToPx() },
     )
     BoxWithConstraints(modifier = modifier.verticalScroll(scroll)) {
         val gutter = CxDims.weekGutter
@@ -319,7 +344,9 @@ private fun WeekTimeGrid(
                 val gx = gutter.toPx()
                 val colW = (size.width - gx) / 7f
                 for (hour in 0..24) {
-                    val y = hour * SpanModel.WEEK_HOUR_DP * density.density
+                    val y = SpanModel.gridLineTopFor(
+                        hour, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
+                    ) * density.density
                     drawLine(c.border, Offset(gx, y), Offset(size.width, y), strokeWidth = density.density)
                 }
                 for (i in 0..7) {
@@ -327,10 +354,17 @@ private fun WeekTimeGrid(
                     drawLine(c.border, Offset(x, 0f), Offset(x, size.height), strokeWidth = density.density)
                 }
             }
-            Column(Modifier.width(gutter)) {
+            Box(Modifier.width(gutter).height(totalHeight)) {
                 for (hour in 0..23) {
+                    val y = SpanModel.gridLineTopFor(
+                        hour, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
+                    )
                     Box(
-                        Modifier.fillMaxWidth().height(SpanModel.WEEK_HOUR_DP.dp).padding(end = 6.dp),
+                        Modifier
+                            .offset(y = y.dp)
+                            .width(gutter)
+                            .height(SpanModel.WEEK_HOUR_DP.dp)
+                            .padding(end = 6.dp),
                         contentAlignment = Alignment.TopEnd,
                     ) {
                         Text(
@@ -342,22 +376,24 @@ private fun WeekTimeGrid(
                 }
             }
             days.forEachIndexed { index, date ->
-                val colX = gutter + columnWidth * index
-                val spans = remember(byDay[date]) {
-                    byDay[date].orEmpty().mapNotNull { occ ->
-                        val start = SpanModel.localStartMinute(occ, java.time.ZoneId.systemDefault()) ?: return@mapNotNull null
-                        val duration = SpanModel.durationMinutes(occ)
-                        Triple(occ, start, duration)
-                    }
+                val colX = gutter.value + columnWidth.value * index
+                val spans = remember(byDay[date], zone) {
+                    SpanModel.weekSpans(byDay[date].orEmpty(), zone)
                 }
-                spans.forEach { (occ, start, duration) ->
-                    val top = SpanModel.topFor(start, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP)
-                    val height = SpanModel.weekDrawnHeightFor(duration).coerceAtLeast(8f)
+                spans.forEach { span ->
+                    val occ = span.occurrence
+                    val top = SpanModel.contentTopFor(
+                        span.startMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
+                    )
+                    val height = SpanModel.weekDrawnHeightFor(span.endMinute - span.startMinute)
                     val color = parseCxColor(occ.calendarColor) ?: c.accent
+                    val laneWidth = (columnWidth.value - 3f) / span.lanes
+                    val x = colX + 1.5f + laneWidth * span.lane
+                    val width = if (span.lanes > 1) laneWidth - 1f else laneWidth
                     Box(
                         modifier = Modifier
-                            .offset(x = colX + 1.5.dp, y = top.dp)
-                            .width(columnWidth - 3.dp)
+                            .offset(x = x.dp, y = top.dp)
+                            .width(width.dp)
                             .height(height.dp)
                             .clip(RoundedCornerShape(3.dp))
                             .background(softFill(color, c.surface, if (dark) 0.18f else 0.14f)),
@@ -365,13 +401,39 @@ private fun WeekTimeGrid(
                         Box(
                             Modifier
                                 .width(2.dp)
-                                .height(height.dp)
+                                .fillMaxHeight()
                                 .background(color),
                         )
+                        Column(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(start = 3.dp, end = 1.dp, top = 1.dp),
+                        ) {
+                            if (height >= SpanModel.WEEK_TIME_MIN_HEIGHT_DP) {
+                                Text(
+                                    Agenda.timeLabel(occ, zone).substringBefore(" – "),
+                                    style = CxType.inSpanTime.tabular.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                                    color = c.text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (height >= SpanModel.WEEK_TITLE_MIN_HEIGHT_DP) {
+                                Text(
+                                    occ.summary.ifBlank { "(untitled)" },
+                                    style = CxType.inSpanTitle.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                                    color = c.text,
+                                    maxLines = if (height >= 48f) 2 else 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                     }
                 }
                 if (date == today) {
-                    val y = SpanModel.topFor(nowMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP)
+                    val y = SpanModel.contentTopFor(
+                        nowMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
+                    )
                     Box(
                         Modifier
                             .offset(x = gutter, y = y.dp)
@@ -381,7 +443,7 @@ private fun WeekTimeGrid(
                     )
                     Box(
                         Modifier
-                            .offset(x = colX + columnWidth / 2 - 4.dp, y = y.dp - 3.dp)
+                            .offset(x = colX.dp + columnWidth / 2 - 4.dp, y = y.dp - 3.dp)
                             .size(8.dp)
                             .clip(CircleShape)
                             .background(c.dangerFill),

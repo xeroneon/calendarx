@@ -125,9 +125,9 @@ fun MonthScreen(
     val tasksByDay = remember(filteredTasks) {
         filteredTasks.filter { it.dueDate != null }.groupBy { it.dueDate!! }
     }
-    val monthStart = cells.first().date
-    val monthEnd = cells.last().date
-    val inWindow = snapshot?.windowCovers(monthStart, monthEnd) ?: false
+    // Month's read state is decided over the in-month days only; the 42-cell grid's
+    // leading/trailing days belong to adjacent months and draw no dots here.
+    val inWindow = snapshot?.windowCovers(month.atDay(1), month.atEndOfMonth()) ?: false
     val hasRows = cells.any { it.inMonth && (eventsByDay[it.date]?.isNotEmpty() == true || tasksByDay[it.date]?.isNotEmpty() == true) }
     val state = syncUi.readState(
         hasCachedRows = snapshot?.hasAnyRows == true,

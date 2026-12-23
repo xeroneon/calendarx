@@ -74,12 +74,21 @@ data class DaySpan(
     val lanes: Int = 1,
 )
 
+data class WeekSpan(
+    val id: String,
+    val occurrence: AgendaOccurrence,
+    val startMinute: Int,
+    val endMinute: Int,
+    val lane: Int = 0,
+    val lanes: Int = 1,
+)
+
 data class TaskSpanRange(val startMinute: Int, val endMinute: Int)
 
 /**
  * Time-grid geometry (design §4.3–§4.4 / §10): Day hour = 52 dp, Week hour = 44 dp,
  * Day origin 07:30 (450), Week origin 07:00 (420), tap-create = 30 min snapped to 15,
- * Day spans draw at max(actual, 32 dp) while Week spans have no floor.
+ * Day spans draw at max(actual, 32 dp); Week spans floor at 16 dp so a title line still reads.
  */
 object SpanModel {
     const val DAY_MINUTES = 1440
@@ -88,6 +97,10 @@ object SpanModel {
     const val DAY_ORIGIN_MINUTES = 450
     const val WEEK_ORIGIN_MINUTES = 420
     const val DAY_MIN_SPAN_DP = 32
+    /** Week spans have 45 dp columns but still carry a title: floor short events at one readable line. */
+    const val WEEK_MIN_SPAN_DP = 16
+    const val WEEK_TITLE_MIN_HEIGHT_DP = 14
+    const val WEEK_TIME_MIN_HEIGHT_DP = 28
     const val SNAP_MINUTES = 15
     const val TAP_CREATE_MINUTES = 30
 
@@ -103,7 +116,25 @@ object SpanModel {
     fun topFor(minuteOfDay: Int, originMinutes: Int, hourDp: Int): Float =
         (minuteOfDay - originMinutes) * hourDp / 60f
 
-    fun weekDrawnHeightFor(minutes: Int): Float = heightFor(minutes, WEEK_HOUR_DP)
+    /** Scroll offset that puts the origin hour at the top of a 24-hour grid. */
+    fun originOffsetFor(originMinutes: Int, hourDp: Int): Float =
+        originMinutes * hourDp / 60f
+
+    /**
+     * Content y (dp) for a clock minute on a 24-hour grid whose content starts at 00:00.
+     * `topFor` is the offset from the scrolled origin; adding that scroll offset gives the
+     * coordinate the Canvas and every positioned child share. Spans and grid rules both use
+     * this space so an m-minute span sits on the grid rule of its own clock hour.
+     */
+    fun contentTopFor(minuteOfDay: Int, originMinutes: Int, hourDp: Int): Float =
+        originOffsetFor(originMinutes, hourDp) + topFor(minuteOfDay, originMinutes, hourDp)
+
+    /** Grid rule y (dp) for clock [hour], in the same 24-hour content space as [contentTopFor]. */
+    fun gridLineTopFor(hour: Int, originMinutes: Int, hourDp: Int): Float =
+        contentTopFor(hour * 60, originMinutes, hourDp)
+
+    fun weekDrawnHeightFor(minutes: Int): Float =
+        max(heightFor(minutes, WEEK_HOUR_DP), WEEK_MIN_SPAN_DP.toFloat())
 
     fun snapTo15(minuteOfDay: Int): Int {
         val clamped = minuteOfDay.coerceIn(0, DAY_MINUTES - SNAP_MINUTES)
@@ -166,6 +197,29 @@ object SpanModel {
             clusterStart = end
         }
         return result
+    }
+
+    /** Build Week-view timed spans for one day in the screen's [zone], with overlap lanes. */
+    fun weekSpans(occurrences: List<AgendaOccurrence>, zone: ZoneId): List<WeekSpan> {
+        val timed = occurrences.mapNotNull { occurrence ->
+            if (occurrence.allDay) return@mapNotNull null
+            val start = localStartMinute(occurrence, zone) ?: return@mapNotNull null
+            val duration = durationMinutes(occurrence)
+            val end = (start + duration).coerceAtMost(DAY_MINUTES)
+            WeekSpan(
+                id = "${occurrence.calendarKey}|${occurrence.uid}|${occurrence.startLocal}|${occurrence.startUtc}",
+                occurrence = occurrence,
+                startMinute = start,
+                endMinute = max(end, start + 1),
+            )
+        }
+        val withLanes = stackSpans(timed.map {
+            TimeSpan(it.id, it.startMinute, it.endMinute)
+        }).associateBy { it.id }
+        return timed.map { span ->
+            val lane = withLanes[span.id]
+            span.copy(lane = lane?.lane ?: 0, lanes = lane?.lanes ?: 1)
+        }.sortedWith(compareBy({ it.startMinute }, { it.lane }, { it.occurrence.summary }))
     }
 
     /** Build Day-view spans for a single local date (cross-midnight tails split). */

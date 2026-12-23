@@ -2,6 +2,7 @@ package dev.calendarx.app.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -35,13 +36,17 @@ class SpanGeometryTest {
     }
 
     @Test
-    fun daySpanIsDrawnAtMinimum32DpButWeekHasNoFloor() {
+    fun daySpanFloorsAt32DpAndWeekFloorsAtOneReadableTitleLine() {
         assertEquals(26f, SpanModel.heightFor(30, 52), 0.001f)
         assertEquals(32f, SpanModel.drawnHeightFor(30, 52, 32), 0.001f)
         assertEquals(32f, SpanModel.drawnHeightFor(15, 52, 32), 0.001f)
         assertEquals(78f, SpanModel.drawnHeightFor(90, 52, 32), 0.001f)
         assertEquals(22f, SpanModel.heightFor(30, SpanModel.WEEK_HOUR_DP), 0.001f)
         assertEquals(22f, SpanModel.weekDrawnHeightFor(30), 0.001f)
+        // A 15-min Week span is 11 dp raw; the floor keeps one title line on screen.
+        assertEquals(16f, SpanModel.weekDrawnHeightFor(15), 0.001f)
+        assertEquals(44f, SpanModel.weekDrawnHeightFor(60), 0.001f)
+        assertTrue(SpanModel.WEEK_MIN_SPAN_DP >= SpanModel.WEEK_TITLE_MIN_HEIGHT_DP)
     }
 
     @Test
@@ -49,6 +54,73 @@ class SpanGeometryTest {
         assertEquals(338f, SpanModel.topFor(14 * 60, 450, 52), 0.001f)
         assertEquals(0f, SpanModel.topFor(450, 450, 52), 0.001f)
         assertEquals(0f, SpanModel.topFor(420, 420, 44), 0.001f)
+    }
+
+    @Test
+    fun spanTopMatchesGridLineForSameClockTime() {
+        // Regression: 09:00 in Week was placed on the 02:00 rule because spans used
+        // origin-relative topFor while the grid/labels used absolute hour * hourDp.
+        val weekTop = SpanModel.contentTopFor(9 * 60, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP)
+        assertEquals(9 * 44f, weekTop, 0.001f)
+        assertEquals(SpanModel.gridLineTopFor(9, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP), weekTop, 0.001f)
+        assertNotEquals(SpanModel.gridLineTopFor(2, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP), weekTop)
+
+        for (origin in listOf(SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.DAY_ORIGIN_MINUTES)) {
+            val hourDp = if (origin == SpanModel.WEEK_ORIGIN_MINUTES) SpanModel.WEEK_HOUR_DP else SpanModel.DAY_HOUR_DP
+            for (hour in 0 until 24) {
+                val line = SpanModel.gridLineTopFor(hour, origin, hourDp)
+                assertEquals(hour * hourDp.toFloat(), line, 0.001f)
+                assertEquals(
+                    SpanModel.contentTopFor(SpanModel.minutesOfDay(hour, 0), origin, hourDp),
+                    line,
+                    0.001f,
+                )
+                assertEquals(
+                    line + hourDp / 2f,
+                    SpanModel.contentTopFor(SpanModel.minutesOfDay(hour, 30), origin, hourDp),
+                    0.001f,
+                )
+            }
+            // The initial scroll offset puts the origin minute at the top of the content.
+            assertEquals(
+                SpanModel.contentTopFor(origin, origin, hourDp),
+                SpanModel.originOffsetFor(origin, hourDp),
+                0.001f,
+            )
+        }
+    }
+
+    @Test
+    fun weekSpansUseDeviceZoneForTimedOccurrences() {
+        // 17:00Z is 09:00 in Los Angeles (PST) and 17:00 in UTC.
+        val event = occ(
+            uid = "zone",
+            startUtc = "2026-12-22T17:00:00Z",
+            endUtc = "2026-12-22T18:00:00Z",
+            startLocal = "2026-12-22T9:0",
+        )
+        val inLa = SpanModel.weekSpans(listOf(event), la).single()
+        assertEquals(9 * 60, inLa.startMinute)
+        assertEquals(10 * 60, inLa.endMinute)
+        val inUtc = SpanModel.weekSpans(listOf(event), ZoneId.of("UTC")).single()
+        assertEquals(17 * 60, inUtc.startMinute)
+        assertEquals(18 * 60, inUtc.endMinute)
+    }
+
+    @Test
+    fun weekSpansAssignLanesToOverlappingEventsAndSkipAllDay() {
+        val first = occ("a", "2026-12-22T17:00:00Z", "2026-12-22T18:00:00Z")
+        val second = occ("b", "2026-12-22T17:30:00Z", "2026-12-22T18:30:00Z")
+        val allDay = occ(
+            "holiday", "2026-12-22T08:00:00Z", "2026-12-23T08:00:00Z",
+            startLocal = "2026-12-22", allDay = true,
+        )
+        val spans = SpanModel.weekSpans(listOf(second, allDay, first), la)
+        assertEquals(listOf("a", "b"), spans.map { it.occurrence.uid })
+        assertEquals(listOf(0, 1), spans.map { it.lane })
+        assertTrue(spans.all { it.lanes == 2 })
+        assertEquals(9 * 60, spans[0].startMinute)
+        assertEquals(10 * 60 + 30, spans[1].endMinute)
     }
 
     @Test
