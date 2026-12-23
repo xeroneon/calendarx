@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 // P0 ships a debug APK; the release lane injects -PversionCode / -PversionName
@@ -18,8 +19,8 @@ android {
         applicationId = "dev.calendarx.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = injectedVersionCode ?: 1
-        versionName = injectedVersionName ?: "0.1.0-p0"
+        versionCode = injectedVersionCode ?: 2
+        versionName = injectedVersionName ?: "0.2.0-p2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -34,6 +35,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -61,6 +63,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.security.crypto)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
 }

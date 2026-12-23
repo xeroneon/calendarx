@@ -1,0 +1,211 @@
+package dev.calendarx.app.domain
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+import kotlin.math.max
+
+/** Pure task ordering/filtering ported from the web's `sortTasks` / `filterTasks` (XER-307). */
+object TaskOrder {
+    fun filterTasks(tasks: List<TaskItem>, query: String): List<TaskItem> {
+        val q = query.trim().lowercase(Locale.US)
+        if (q.isEmpty()) return tasks
+        return tasks.filter { it.summary.lowercase(Locale.US).contains(q) }
+    }
+
+    private fun group(task: TaskItem): Int = when {
+        task.cancelled -> 3
+        task.completed -> 2
+        task.dueDate != null -> 0
+        else -> 1
+    }
+
+    private fun dueKey(task: TaskItem): String {
+        val day = task.dueDate ?: return ""
+        return if (task.dueTime == null) "$day|" else "$day|${task.dueTime}"
+    }
+
+    /** Open first (dated by due ascending, then undated), then completed, then cancelled. */
+    fun sortTasks(tasks: List<TaskItem>): List<TaskItem> {
+        return tasks.sortedWith(Comparator { a, b ->
+            val ga = group(a)
+            val gb = group(b)
+            if (ga != gb) return@Comparator ga - gb
+            val da = dueKey(a)
+            val db = dueKey(b)
+            when {
+                da.isNotEmpty() && db.isNotEmpty() -> {
+                    val byDue = da.compareTo(db)
+                    if (byDue != 0) byDue else a.summary.lowercase(Locale.US).compareTo(b.summary.lowercase(Locale.US))
+                }
+                da.isNotEmpty() -> -1
+                db.isNotEmpty() -> 1
+                else -> a.summary.lowercase(Locale.US).compareTo(b.summary.lowercase(Locale.US))
+            }
+        })
+    }
+
+    fun openTasks(tasks: List<TaskItem>): List<TaskItem> = sortTasks(tasks).filter { !it.completed && !it.cancelled }
+
+    fun completedTasks(tasks: List<TaskItem>): List<TaskItem> = sortTasks(tasks).filter { it.completed }
+}
+
+data class TimeSpan(
+    val id: String,
+    val startMinute: Int,
+    val endMinute: Int,
+    val lane: Int = 0,
+    val lanes: Int = 1,
+)
+
+data class DaySpan(
+    val id: String,
+    val uid: String,
+    val calendarKey: String,
+    val summary: String,
+    val location: String?,
+    val color: String?,
+    val startMinute: Int,
+    val endMinute: Int,
+    val startsBeforeDay: Boolean = false,
+    val continuesAfterDay: Boolean = false,
+    val lane: Int = 0,
+    val lanes: Int = 1,
+)
+
+data class TaskSpanRange(val startMinute: Int, val endMinute: Int)
+
+/**
+ * Time-grid geometry (design §4.3–§4.4 / §10): Day hour = 52 dp, Week hour = 44 dp,
+ * Day origin 07:30 (450), Week origin 07:00 (420), tap-create = 30 min snapped to 15,
+ * Day spans draw at max(actual, 32 dp) while Week spans have no floor.
+ */
+object SpanModel {
+    const val DAY_MINUTES = 1440
+    const val DAY_HOUR_DP = 52
+    const val WEEK_HOUR_DP = 44
+    const val DAY_ORIGIN_MINUTES = 450
+    const val WEEK_ORIGIN_MINUTES = 420
+    const val DAY_MIN_SPAN_DP = 32
+    const val SNAP_MINUTES = 15
+    const val TAP_CREATE_MINUTES = 30
+
+    fun minutesOfDay(hour: Int, minute: Int): Int = hour * 60 + minute
+
+    fun heightFor(minutes: Int, hourDp: Int): Float =
+        max(0, minutes) * hourDp / 60f
+
+    /** Day view draws every span at least 32 dp tall (a 15-min event would be 13 dp). */
+    fun drawnHeightFor(minutes: Int, hourDp: Int = DAY_HOUR_DP, minHeightDp: Int = 0): Float =
+        max(heightFor(minutes, hourDp), minHeightDp.toFloat())
+
+    fun topFor(minuteOfDay: Int, originMinutes: Int, hourDp: Int): Float =
+        (minuteOfDay - originMinutes) * hourDp / 60f
+
+    fun weekDrawnHeightFor(minutes: Int): Float = heightFor(minutes, WEEK_HOUR_DP)
+
+    fun snapTo15(minuteOfDay: Int): Int {
+        val clamped = minuteOfDay.coerceIn(0, DAY_MINUTES - SNAP_MINUTES)
+        val rounded = ((clamped + SNAP_MINUTES / 2) / SNAP_MINUTES) * SNAP_MINUTES
+        return rounded.coerceAtMost(DAY_MINUTES - SNAP_MINUTES)
+    }
+
+    fun tapCreateRange(minuteOfDay: Int): TaskSpanRange {
+        val start = snapTo15(minuteOfDay)
+        return TaskSpanRange(start, minOf(DAY_MINUTES, start + TAP_CREATE_MINUTES))
+    }
+
+    /** Local minutes from midnight of an occurrence start, or null when unparseable. */
+    fun localStartMinute(occurrence: AgendaOccurrence, zone: ZoneId): Int? {
+        if (occurrence.allDay) return null
+        val instant = runCatching { Instant.parse(occurrence.startUtc) }.getOrNull()
+            ?: return Agenda.parseLocalTime(occurrence.startLocal)?.let { it.hour * 60 + it.minute }
+        val local = instant.atZone(zone).toLocalTime()
+        return local.hour * 60 + local.minute
+    }
+
+    /** Duration in minutes from an occurrence's UTC pair, defaulting to 60 when missing/invalid. */
+    fun durationMinutes(occurrence: AgendaOccurrence): Int {
+        val start = runCatching { Instant.parse(occurrence.startUtc) }.getOrNull()
+        val end = runCatching { Instant.parse(occurrence.endUtc) }.getOrNull()
+        if (start == null || end == null || !end.isAfter(start)) return 60
+        val minutes = (end.epochSecond - start.epochSecond) / 60
+        return minutes.toInt().coerceAtLeast(1)
+    }
+
+    /**
+     * Lane assignment for overlapping spans (same track), matching web `stackSpans`:
+     * touching spans do not overlap, each span takes the first free lane, and every span in
+     * a connected overlap cluster receives the cluster's lane count.
+     */
+    fun stackSpans(spans: List<TimeSpan>): List<TimeSpan> {
+        if (spans.isEmpty()) return emptyList()
+        val sorted = spans.sortedWith(compareBy({ it.startMinute }, { it.endMinute }, { it.id }))
+        val laneEnds = mutableListOf<Int>()
+        val assigned = sorted.map { span ->
+            val free = laneEnds.indexOfFirst { it <= span.startMinute }
+            val lane = if (free >= 0) free else laneEnds.size
+            if (free >= 0) laneEnds[free] = span.endMinute else laneEnds.add(span.endMinute)
+            span.copy(lane = lane)
+        }
+        // Connected clusters determine the lane count each span reports.
+        val result = assigned.toMutableList()
+        var clusterStart = 0
+        while (clusterStart < result.size) {
+            var clusterEnd = result[clusterStart].endMinute
+            var maxLane = result[clusterStart].lane
+            var end = clusterStart + 1
+            while (end < result.size && result[end].startMinute < clusterEnd) {
+                clusterEnd = max(clusterEnd, result[end].endMinute)
+                maxLane = max(maxLane, result[end].lane)
+                end++
+            }
+            val lanes = maxLane + 1
+            for (i in clusterStart until end) result[i] = result[i].copy(lanes = lanes)
+            clusterStart = end
+        }
+        return result
+    }
+
+    /** Build Day-view spans for a single local date (cross-midnight tails split). */
+    fun daySpans(
+        occurrences: List<AgendaOccurrence>,
+        date: LocalDate,
+        zone: ZoneId,
+    ): List<DaySpan> {
+        val out = mutableListOf<DaySpan>()
+        for (occurrence in occurrences) {
+            if (occurrence.allDay) continue
+            val startInstant = runCatching { Instant.parse(occurrence.startUtc) }.getOrNull() ?: continue
+            val endInstant = runCatching { Instant.parse(occurrence.endUtc) }.getOrNull() ?: startInstant
+            val startLocal = startInstant.atZone(zone)
+            val endLocal = endInstant.atZone(zone)
+            val dayStart = date.atStartOfDay(zone)
+            val dayEnd = date.plusDays(1).atStartOfDay(zone)
+            if (!startLocal.isBefore(dayEnd) || !endLocal.isAfter(dayStart)) continue
+            val startMin = if (startLocal.isBefore(dayStart)) 0 else startLocal.hour * 60 + startLocal.minute
+            val rawEnd = if (!endLocal.isBefore(dayEnd)) DAY_MINUTES else endLocal.hour * 60 + endLocal.minute
+            val endMin = max(rawEnd, startMin + 1).coerceAtMost(DAY_MINUTES)
+            out += DaySpan(
+                id = "${occurrence.calendarKey}|${occurrence.uid}|${occurrence.startLocal}|${occurrence.startUtc}",
+                uid = occurrence.uid,
+                calendarKey = occurrence.calendarKey,
+                summary = occurrence.summary.ifBlank { "(untitled)" },
+                location = occurrence.location,
+                color = occurrence.calendarColor,
+                startMinute = startMin,
+                endMinute = endMin,
+                startsBeforeDay = startLocal.isBefore(dayStart),
+                continuesAfterDay = endLocal.isAfter(dayEnd),
+            )
+        }
+        val withLanes = stackSpans(out.map {
+            TimeSpan(it.id, it.startMinute, it.endMinute)
+        }).associateBy { it.id }
+        return out.map { span ->
+            val lane = withLanes[span.id]
+            span.copy(lane = lane?.lane ?: 0, lanes = lane?.lanes ?: 1)
+        }.sortedWith(compareBy({ it.startMinute }, { it.lane }, { it.summary }))
+    }
+}

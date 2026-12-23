@@ -4,8 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Non-secret UI state: the verified server origin and the last email typed on this device.
- * The session token never lives here — see [TokenStore] (EncryptedSharedPreferences).
+ * Non-secret UI state: the verified server origin, the last email typed on this device,
+ * the device label shown in Settings, and the appearance preference.
+ * The device token never lives here — see [TokenStore] (EncryptedSharedPreferences).
  */
 class AppPrefs(context: Context) {
     private val prefs: SharedPreferences =
@@ -27,9 +28,24 @@ class AppPrefs(context: Context) {
         prefs.edit().remove(KEY_EMAIL).apply()
     }
 
+    fun deviceLabel(): String? = prefs.getString(KEY_LABEL, null)?.takeIf { it.isNotBlank() }
+
+    fun saveDeviceLabel(label: String) {
+        prefs.edit().putString(KEY_LABEL, label).apply()
+    }
+
+    /** "system" (default), "light" or "dark". */
+    fun themeMode(): String = prefs.getString(KEY_THEME, "system") ?: "system"
+
+    fun saveThemeMode(mode: String) {
+        prefs.edit().putString(KEY_THEME, mode).apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "calendarx_prefs"
         const val KEY_ORIGIN = "server_origin"
         const val KEY_EMAIL = "account_email"
+        const val KEY_LABEL = "device_label"
+        const val KEY_THEME = "theme_mode"
     }
 }

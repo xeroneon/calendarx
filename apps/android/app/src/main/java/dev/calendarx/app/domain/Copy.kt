@@ -1,0 +1,167 @@
+package dev.calendarx.app.domain
+
+/** Exact user-facing copy from the CalendarX Android design spec §7 (E1–E23). */
+object Copy {
+    // E1 Agenda empty
+    const val AGENDA_EMPTY_TITLE = "Nothing scheduled in the next two weeks"
+    const val AGENDA_EMPTY_BODY =
+        "Events from your CalDAV server and dated tasks will show up here in order."
+    const val NEW_EVENT = "New event"
+
+    // E2 Tasks empty
+    const val TASKS_EMPTY_TITLE = "No tasks yet"
+    const val TASKS_EMPTY_BODY = "Tasks live in the same collection as your events (VTODO)."
+    const val NEW_TASK = "New task"
+
+    // E3 Error card (read failure)
+    const val ERROR_TITLE = "Can't reach your calendar"
+    const val ERROR_HINT =
+        "The CalDAV server didn't answer. Check the connection in Settings — events already saved on this device stay visible until the next successful sync."
+    const val RETRY = "Retry"
+    const val SETTINGS = "Settings"
+
+    // E4 Error, cache cold
+    const val NOTHING_LOADED_TITLE = "Nothing loaded yet"
+    const val NOTHING_LOADED_BODY =
+        "No events are saved on this device yet, so there is nothing to show offline."
+
+    // E5 Offline bar
+    const val OFFLINE_SHOWING_SAVED = "Offline — showing saved events"
+    const val OFFLINE_RANGE_BAR = "Offline — this month isn't saved"
+
+    // E6 Outside saved range
+    const val OUTSIDE_MONTH_TITLE = "This month isn't saved on this device"
+    const val OUTSIDE_WEEK_TITLE = "This week isn't saved on this device"
+    const val OUTSIDE_DAY_TITLE = "This day isn't saved on this device"
+
+    // E7 Sync row
+    const val NOT_SYNCED_YET = "Not synced yet"
+    const val SYNCING = "Syncing…"
+
+    // E8 Write failure (P3 will use these; kept with the deck so copy lives in one place)
+    const val SAVE_OFFLINE_TITLE = "Couldn't save — You're offline."
+    const val SAVE_KEPT_BODY = "Your changes are still here. Try again when you're back online."
+
+    // E9 Session expired
+    const val SESSION_EXPIRED = "Your session expired. Sign in again."
+
+    // E10 Validation
+    const val EVENT_TITLE_REQUIRED = "Give the event a title before saving."
+    const val TASK_TITLE_REQUIRED = "Give the task a title before saving."
+    const val VALID_DATE_REQUIRED = "Pick a valid date."
+
+    // E12 / E13 confirmations
+    const val SIGN_OUT_TITLE = "Sign out?"
+    const val SIGN_OUT_BODY =
+        "Signing out revokes this device's token and clears the offline copy. You'll need to sign in again."
+    const val SIGN_OUT = "Sign out"
+    const val SIGNING_OUT = "Signing out…"
+    const val CANCEL = "Cancel"
+    const val CHANGE_SERVER_TITLE = "Change server?"
+    const val CHANGE_SERVER_BODY = "You'll be signed out and the offline copy cleared."
+    const val CHANGE = "Change"
+
+    // E14 Onboarding origin
+    const val ORIGIN_H1 = "Connect to your CalendarX server"
+    const val ORIGIN_LEAD = "CalendarX is self-hosted. Enter the address of the server you use."
+    const val SERVER_URL = "Server URL"
+    const val ORIGIN_FOOTNOTE =
+        "The app checks GET /api/health and stores only the server address on this device."
+    const val ORIGIN_CONNECT = "Connect"
+    const val ORIGIN_CHECKING = "Checking server…"
+    const val ORIGIN_CLEARTEXT_WARNING =
+        "This server uses http:// — unencrypted HTTP. Use HTTPS unless it is your own trusted network."
+    const val ORIGIN_PROBE_ERROR =
+        "Couldn't reach a CalendarX server at that address. Check the URL and that the server is running (it answers GET /api/health)."
+
+    // E15 Sign in
+    const val SIGN_IN = "Sign in"
+    const val SIGN_UP = "Create an account"
+    const val SIGN_IN_LEAD = "Use your CalendarX account on this server."
+    const val EMAIL = "Email"
+    const val PASSWORD = "Password"
+    const val SIGNING_IN = "Signing in…"
+    const val MISSING_FIELDS = "Enter your email and password."
+
+    // E16 Connection
+    const val CONNECTION_H1 = "Connect your calendar"
+    const val CONNECTION_LEAD =
+        "Your CalDAV details go to your own CalendarX server and stay there — never on this device."
+    const val CONNECTION_TEST = "Test connection"
+    const val CONNECTION_TESTING = "Testing…"
+    const val CONNECTION_SAVE = "Save & open calendar"
+    const val CONNECTION_SAVED_H1 = "You're connected"
+    const val CONNECTION_OPEN = "Open calendar"
+
+    // E17 Settings
+    const val SETTINGS_TITLE = "Settings"
+    const val ACCOUNT = "Account"
+    const val CONNECTION = "Connection"
+    const val REMINDERS = "Reminders"
+    const val APPEARANCE = "Appearance"
+    const val ABOUT = "About"
+    const val SIGN_OUT_ROW = "Sign out"
+    const val ACTIVE = "Active"
+    const val SERVER = "Server"
+    const val HOME_CALENDAR = "Home Calendar"
+    const val PUSH_NOTIFICATIONS = "Push notifications"
+    const val REMINDERS_OFF = "Reminders off"
+    const val REMINDERS_OFF_SUB =
+        "UnifiedPush via your own server — no Google. Needs a distributor such as ntfy."
+    const val SYSTEM = "System"
+    const val LIGHT = "Light"
+    const val DARK = "Dark"
+    const val APP_NAME = "CalendarX for Android"
+
+    // E18 Detail
+    const val WHEN = "When"
+    const val DUE = "Due"
+    const val REPEATS = "Repeats"
+    const val LOCATION = "Location"
+    const val ATTENDEES = "Attendees"
+    const val NOTES = "NOTES"
+    const val COMPLETED = "Completed"
+    const val DELETE = "Delete"
+    const val CLOSE = "Close"
+    const val EDIT = "Edit"
+    const val UNTITLED_EVENT = "Untitled event"
+    const val UNTITLED_TASK = "Untitled task"
+    const val ITEM_GONE = "That event is no longer in this calendar."
+
+    // E19 Editor (P3) strings kept here for the shared deck
+    const val SAVE = "Save"
+    const val EDITOR_NOT_AVAILABLE = "The event editor arrives in the next update."
+
+    // E21 Tasks
+    const val TASKS = "Tasks"
+    const val FILTER_TASKS = "Filter tasks"
+    const val OPEN = "Open"
+    const val COMPLETED_GROUP = "Completed"
+    const val DUE_TODAY = "Today"
+    const val DUE_TOMORROW = "Tomorrow"
+    const val DUE_YESTERDAY = "Yesterday"
+    const val NO_DATE = "No date"
+    const val CLEAR_FILTER = "Clear filter"
+
+    // E22 Search
+    const val SEARCH_PLACEHOLDER = "Search events and tasks"
+    const val EVENTS = "Events"
+    const val ACTIONS = "Actions"
+    const val GO_TO_TODAY = "Go to today"
+    const val NEW_EVENT_WITH_TITLE = "New event with this title"
+
+    // E23 Month
+    const val TODAY = "Today"
+    const val OPEN_DAY = "Open day"
+    const val NO_CALENDARS = "No calendars"
+
+    // Shared
+    const val ALL_DAY = "All day"
+    const val BACK = "Back"
+    const val CLOSE_CD = "Close"
+    const val REFRESH_CD = "Refresh calendar"
+    const val SEARCH_CD = "Search"
+    const val SETTINGS_CD = "Settings"
+    const val ZERO_COLLECTIONS_BODY =
+        "No calendars were found on your CalDAV server yet. Add a collection on your server, then refresh."
+}

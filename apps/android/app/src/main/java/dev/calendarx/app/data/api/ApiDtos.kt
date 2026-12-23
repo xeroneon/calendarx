@@ -38,7 +38,7 @@ data class AuthUserDto(
     val createdAt: String? = null,
 )
 
-/** `POST /api/auth/login` → `data` (`{user,token}`). */
+/** `POST /api/v1/auth/login|signup` → `data` (`{user,token}`). Token is a device token. */
 @Serializable
 data class AuthSessionDto(
     val user: AuthUserDto,
@@ -49,6 +49,77 @@ data class AuthSessionDto(
 data class LoginRequest(
     val email: String,
     val password: String,
+    val label: String? = null,
+)
+
+@Serializable
+data class SignupRequest(
+    val email: String,
+    val password: String,
+    val label: String? = null,
+)
+
+@Serializable
+data class LogoutDto(
+    val signedOut: Boolean? = null,
+)
+
+@Serializable
+data class MeTokenDto(
+    val label: String? = null,
+    val createdAt: String? = null,
+)
+
+@Serializable
+data class MeDto(
+    val user: AuthUserDto,
+    val token: MeTokenDto? = null,
+)
+
+/** `GET /api/v1/connections` — the signed-in account's connection (secrets stripped). */
+@Serializable
+data class ConnectionDto(
+    val id: String,
+    val name: String,
+    val principalUrl: String,
+    val auth: String? = null,
+    val verified: Boolean? = null,
+    val createdAt: String? = null,
+)
+
+@Serializable
+data class ConnectionListDto(
+    val connections: List<ConnectionDto>,
+)
+
+@Serializable
+data class ConnectionTestRequest(
+    val url: String,
+    val auth: String? = null,
+    val username: String? = null,
+    val password: String? = null,
+)
+
+/** `POST /api/v1/connections/test` → `data` (`CalDavClient.probe()` result). */
+@Serializable
+data class ConnectionTestDto(
+    val ok: Boolean = false,
+    val principal: String? = null,
+    val calendars: List<String>? = null,
+)
+
+@Serializable
+data class SaveConnectionRequest(
+    val name: String,
+    val principalUrl: String,
+    val auth: String,
+    val username: String? = null,
+    val password: String? = null,
+)
+
+@Serializable
+data class SavedConnectionDto(
+    val connection: ConnectionDto,
 )
 
 /** `CalendarCollection` from `packages/calendar/src/types.ts`. */
@@ -110,7 +181,38 @@ data class OccurrenceListDto(
     val occurrences: List<OccurrenceDto>,
 )
 
-/** `CalendarItem` (event or task) — the P0 agenda only reads identity + summary. */
+@Serializable
+data class AttendeeDto(
+    val uri: String,
+    val cn: String? = null,
+    val role: String? = null,
+    val partstat: String? = null,
+    val rsvp: Boolean? = null,
+)
+
+@Serializable
+data class AlarmDto(
+    val action: String? = null,
+    val trigger: String? = null,
+    val description: String? = null,
+)
+
+@Serializable
+data class ByDayDto(
+    val weekday: String,
+    val ord: Int? = null,
+)
+
+@Serializable
+data class RecurrenceDto(
+    val freq: String,
+    val interval: Int? = null,
+    val count: Int? = null,
+    val until: CalTimeDto? = null,
+    val byday: List<ByDayDto>? = null,
+)
+
+/** `CalendarItem` (event or task) with the fields the read surfaces display. */
 @Serializable
 data class CalendarItemDto(
     val uid: String,
@@ -123,10 +225,27 @@ data class CalendarItemDto(
     val dtend: CalTimeDto? = null,
     val due: CalTimeDto? = null,
     val duration: String? = null,
+    val completed: CalTimeDto? = null,
+    val percentComplete: Int? = null,
+    val priority: Int? = null,
+    val recurrence: RecurrenceDto? = null,
+    val recurrenceId: CalTimeDto? = null,
+    val attendees: List<AttendeeDto>? = null,
+    val alarms: List<AlarmDto>? = null,
+    val categories: List<String>? = null,
+    val url: String? = null,
 )
 
 @Serializable
 data class ItemListDto(
     val calendar: String,
     val items: List<CalendarItemDto>,
+)
+
+/** `GET/PUT/DELETE /api/v1/push/subscription` (P4 uses this; the shape is defined server-side). */
+@Serializable
+data class PushSubscriptionDto(
+    val endpoint: String? = null,
+    val keys: Map<String, String>? = null,
+    val topics: List<String>? = null,
 )

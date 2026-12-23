@@ -1,25 +1,50 @@
 package dev.calendarx.app.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.text.TextStyle
 
-/** Plain P0 chrome; the design lane owns final visual tokens in P2. */
-private val CalendarXColors = darkColorScheme(
-    primary = Color(0xFF8AB4F8),
-    onPrimary = Color(0xFF0B1F3A),
-    background = Color(0xFF111318),
-    onBackground = Color(0xFFE2E2E6),
-    surface = Color(0xFF1A1D24),
-    onSurface = Color(0xFFE2E2E6),
-    surfaceVariant = Color(0xFF232833),
-    onSurfaceVariant = Color(0xFFB6BCC8),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-)
+/** Appearance preference (design §4.10 / D2): System default, Light, Dark. */
+enum class ThemeMode(val pref: String) {
+    SYSTEM("system"),
+    LIGHT("light"),
+    DARK("dark");
+
+    companion object {
+        fun fromPref(value: String?): ThemeMode =
+            entries.firstOrNull { it.pref == value } ?: SYSTEM
+    }
+}
 
 @Composable
-fun CalendarXTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = CalendarXColors, content = content)
+fun resolveDark(mode: ThemeMode, systemDark: Boolean = isSystemInDarkTheme()): Boolean = when (mode) {
+    ThemeMode.SYSTEM -> systemDark
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
 }
+
+@Composable
+fun CalendarXTheme(
+    mode: ThemeMode = ThemeMode.SYSTEM,
+    content: @Composable () -> Unit,
+) {
+    val dark = resolveDark(mode)
+    val colors = if (dark) CxDark else CxLight
+    val scheme = cxMaterialScheme(colors, dark)
+    CompositionLocalProvider(
+        LocalCxColors provides colors,
+        LocalCxDark provides dark,
+    ) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = cxTypography(),
+            content = content,
+        )
+    }
+}
+
+/** Tabular numerals helper used for times and counts (design §2.2). */
+val TextStyle.tabular: TextStyle
+    get() = copy(fontFeatureSettings = "tnum")

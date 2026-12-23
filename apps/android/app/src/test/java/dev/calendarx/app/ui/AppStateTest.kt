@@ -2,50 +2,128 @@ package dev.calendarx.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class AppStateTest {
 
+    private val today = LocalDate.of(2026, 12, 22)
+
     @Test
     fun startsAtOriginByDefault() {
-        val state = AppState()
+        val state = AppState(AppScreen.Origin, today)
         assertEquals(AppScreen.Origin, state.screen)
     }
 
     @Test
-    fun happyPathMovesOriginToLoginToAgenda() {
-        val state = AppState()
+    fun happyPathMovesOriginToLoginToTabsOrConnection() {
+        val state = AppState(AppScreen.Origin, today)
         state.onOriginVerified()
         assertEquals(AppScreen.Login, state.screen)
-        state.onLoggedIn()
-        assertEquals(AppScreen.Agenda, state.screen)
+        state.onLoggedIn(hasConnection = false, today = today)
+        assertEquals(AppScreen.Connection(fromSettings = false), state.screen)
+        state.onConnectionSaved(today)
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screen)
+
+        val connected = AppState(AppScreen.Origin, today)
+        connected.onOriginVerified()
+        connected.onLoggedIn(hasConnection = true, today = today)
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), connected.screen)
     }
 
     @Test
     fun backFromLoginReturnsToOriginAndIsConsumed() {
-        val state = AppState(AppScreen.Login)
+        val state = AppState(AppScreen.Login, today)
         assertTrue(state.onBack())
         assertEquals(AppScreen.Origin, state.screen)
     }
 
     @Test
     fun backAtOriginIsNotConsumed() {
-        val state = AppState(AppScreen.Origin)
+        val state = AppState(AppScreen.Origin, today)
         assertFalse(state.onBack())
         assertEquals(AppScreen.Origin, state.screen)
     }
 
     @Test
     fun backAtAgendaIsNotConsumedSoAndroidLeavesTheApp() {
-        val state = AppState(AppScreen.Agenda)
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, today), today)
         assertFalse(state.onBack())
-        assertEquals(AppScreen.Agenda, state.screen)
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screen)
     }
 
     @Test
-    fun returnToLoginFromAgendaOnSignOutOrExpiredSession() {
-        val state = AppState(AppScreen.Agenda)
+    fun backOnOtherTabsSwitchesToAgendaKeepingAnchor() {
+        for (tab in listOf(Tab.MONTH, Tab.WEEK, Tab.TASKS)) {
+            val state = AppState(AppScreen.Tabs(tab, today), today)
+            assertTrue(state.onBack())
+            assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screen)
+        }
+    }
+
+    @Test
+    fun dayIsPushedAndBackReturnsToTheOpeningTab() {
+        val state = AppState(AppScreen.Tabs(Tab.WEEK, today), today)
+        state.openDay(today.plusDays(1))
+        assertEquals(AppScreen.Day(today.plusDays(1)), state.screen)
+        assertTrue(state.onBack())
+        assertEquals(AppScreen.Tabs(Tab.WEEK, today), state.screen)
+    }
+
+    @Test
+    fun dayPrevNextReplacesTheDayWithoutGrowingTheBackStack() {
+        val state = AppState(AppScreen.Tabs(Tab.MONTH, today), today)
+        state.openDay(today)
+        state.openDay(today.plusDays(1))
+        state.openDay(today.plusDays(2))
+        assertEquals(AppScreen.Day(today.plusDays(2)), state.screen)
+        assertTrue(state.onBack())
+        assertEquals(AppScreen.Tabs(Tab.MONTH, today), state.screen)
+    }
+
+    @Test
+    fun detailSheetClosesBeforeAnyRouteBack() {
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, today), today)
+        state.openDetail(ItemDetailTarget("work", "uid-1", today))
+        assertTrue(state.onBack())
+        assertNull(state.detail)
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screen)
+        assertFalse(state.onBack())
+    }
+
+    @Test
+    fun settingsAndSearchPopToTheirHostTab() {
+        val state = AppState(AppScreen.Tabs(Tab.TASKS, today), today)
+        state.openSettings()
+        assertEquals(AppScreen.Settings, state.screen)
+        assertTrue(state.onBack())
+        assertEquals(AppScreen.Tabs(Tab.TASKS, today), state.screen)
+
+        state.openSearch()
+        assertEquals(AppScreen.Search, state.screen)
+        assertTrue(state.onBack())
+        assertEquals(AppScreen.Tabs(Tab.TASKS, today), state.screen)
+    }
+
+    @Test
+    fun connectionFromSettingsPopsToSettingsAndFirstRunBackGoesToLogin() {
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, today), today)
+        state.openSettings()
+        state.openConnection(fromSettings = true)
+        assertEquals(AppScreen.Connection(true), state.screen)
+        assertTrue(state.onBack())
+        assertEquals(AppScreen.Settings, state.screen)
+
+        val firstRun = AppState(AppScreen.Connection(false), today)
+        assertTrue(firstRun.onBack())
+        assertEquals(AppScreen.Login, firstRun.screen)
+    }
+
+    @Test
+    fun returnToLoginFromTabsOnSignOutOrExpiredSession() {
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, today), today)
         state.returnToLogin()
         assertEquals(AppScreen.Login, state.screen)
         assertTrue(state.onBack())
@@ -54,11 +132,35 @@ class AppStateTest {
 
     @Test
     fun initialScreenUsesSavedOriginAndToken() {
-        assertEquals(AppScreen.Origin, AppState.initialScreen(null, null))
-        assertEquals(AppScreen.Origin, AppState.initialScreen("", "token"))
-        assertEquals(AppScreen.Origin, AppState.initialScreen(null, "token"))
-        assertEquals(AppScreen.Login, AppState.initialScreen("https://calendar.example.com", null))
-        assertEquals(AppScreen.Login, AppState.initialScreen("https://calendar.example.com", ""))
-        assertEquals(AppScreen.Agenda, AppState.initialScreen("https://calendar.example.com", "token"))
+        assertEquals(AppScreen.Origin, AppState.initialScreen(null, null, today))
+        assertEquals(AppScreen.Origin, AppState.initialScreen("", "token", today))
+        assertEquals(AppScreen.Origin, AppState.initialScreen(null, "token", today))
+        assertEquals(AppScreen.Login, AppState.initialScreen("https://calendar.example.com", null, today))
+        assertEquals(AppScreen.Login, AppState.initialScreen("https://calendar.example.com", "", today))
+        assertEquals(
+            AppScreen.Tabs(Tab.AGENDA, today),
+            AppState.initialScreen("https://calendar.example.com", "token", today),
+        )
+    }
+
+    @Test
+    fun bottomBarOnDaySwitchesToThatTabAnchoredAtTheDay() {
+        val state = AppState(AppScreen.Tabs(Tab.WEEK, today), today)
+        state.openDay(today.plusDays(1))
+        state.selectTab(Tab.TASKS)
+        assertEquals(AppScreen.Tabs(Tab.TASKS, today.plusDays(1)), state.screen)
+        assertFalse(state.onBack().not()) // root tab back is consumed only off Agenda
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today.plusDays(1)), state.screen)
+    }
+
+    @Test
+    fun openItemSwitchesTabMovesAnchorAndOpensDetail() {
+        val state = AppState(AppScreen.Search, today)
+        val date = LocalDate.of(2026, 11, 3)
+        state.openItem(Tab.TASKS, date, ItemDetailTarget("work", "t1", date))
+        assertEquals(AppScreen.Tabs(Tab.TASKS, date), state.screen)
+        assertEquals(ItemDetailTarget("work", "t1", date), state.detail)
+        assertTrue(state.onBack())
+        assertNull(state.detail)
     }
 }

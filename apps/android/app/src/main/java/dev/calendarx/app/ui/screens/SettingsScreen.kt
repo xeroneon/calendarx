@@ -1,0 +1,342 @@
+package dev.calendarx.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import dev.calendarx.app.BuildConfig
+import dev.calendarx.app.data.api.ApiClient
+import dev.calendarx.app.data.api.ApiResult
+import dev.calendarx.app.data.api.ConnectionDto
+import dev.calendarx.app.data.cache.CachedSnapshot
+import dev.calendarx.app.domain.Copy
+import dev.calendarx.app.domain.SyncLabels
+import dev.calendarx.app.ui.components.CxDivider
+import dev.calendarx.app.ui.components.CxIcon
+import dev.calendarx.app.ui.components.CxIconView
+import dev.calendarx.app.ui.components.CxSegmented
+import dev.calendarx.app.ui.components.CxTextAction
+import dev.calendarx.app.ui.components.CxTopBar
+import dev.calendarx.app.ui.theme.CxType
+import dev.calendarx.app.ui.theme.LocalCxColors
+import dev.calendarx.app.ui.theme.ThemeMode
+import kotlinx.coroutines.launch
+import java.time.ZoneId
+
+@Composable
+fun SettingsScreen(
+    origin: String,
+    email: String,
+    deviceLabel: String,
+    themeMode: ThemeMode,
+    snapshot: CachedSnapshot?,
+    now: Long,
+    zone: ZoneId,
+    api: ApiClient,
+    token: String,
+    onBack: () -> Unit,
+    onThemeMode: (ThemeMode) -> Unit,
+    onEditConnection: () -> Unit,
+    onSignOut: suspend () -> Unit,
+    onChangeServer: suspend () -> Unit,
+    onSessionExpired: (String) -> Unit,
+) {
+    val c = LocalCxColors.current
+    val scope = rememberCoroutineScope()
+    var connections by remember { mutableStateOf<List<ConnectionDto>?>(null) }
+    var confirmSignOut by remember { mutableStateOf(false) }
+    var confirmChangeServer by remember { mutableStateOf(false) }
+    var signingOut by remember { mutableStateOf(false) }
+    var changingServer by remember { mutableStateOf(false) }
+
+    LaunchedEffect(origin, token) {
+        if (token.isNotBlank()) {
+            when (val result = api.listConnections(origin, token)) {
+                is ApiResult.Ok -> connections = result.value
+                is ApiResult.Err -> {
+                    if (result.httpStatus == 401 || result.code == "auth_required") {
+                        onSessionExpired(Copy.SESSION_EXPIRED)
+                    } else {
+                        connections = emptyList()
+                    }
+                }
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(c.surface),
+    ) {
+        CxTopBar(
+            title = Copy.SETTINGS_TITLE,
+            navigationIcon = CxIcon.ARROW_LEFT,
+            navigationDescription = Copy.BACK,
+            onNavigation = onBack,
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp),
+        ) {
+            SectionTitle(Copy.ACCOUNT)
+            SettingsCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(email.ifBlank { "Signed in" }, style = CxType.mdMedium, color = c.text)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "Signed in · $deviceLabel",
+                            style = CxType.xs,
+                            color = c.textMuted,
+                        )
+                    }
+                }
+                CxDivider()
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        Copy.SIGN_OUT_ROW,
+                        style = CxType.md,
+                        color = c.dangerText,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clickable(role = Role.Button) { confirmSignOut = true }
+                            .semantics { contentDescription = Copy.SIGN_OUT_ROW }
+                            .padding(vertical = 12.dp),
+                    )
+                }
+            }
+
+            SectionTitle(Copy.CONNECTION)
+            SettingsCard {
+                val connection = connections?.firstOrNull()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                connection?.name ?: Copy.HOME_CALENDAR,
+                                style = CxType.mdMedium,
+                                color = c.text,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(c.accentSoft)
+                                    .padding(horizontal = 6.dp, vertical = 1.dp),
+                            ) {
+                                Text(Copy.ACTIVE, style = CxType.xsSemi, color = c.accentOnSoft)
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            connection?.principalUrl ?: origin,
+                            style = CxType.mono,
+                            color = c.textMuted,
+                            maxLines = 1,
+                        )
+                    }
+                    CxTextAction(Copy.EDIT, onEditConnection)
+                }
+                CxDivider()
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Copy.SERVER, style = CxType.mdMedium, color = c.text)
+                        Text(origin, style = CxType.mono, color = c.textMuted, maxLines = 1)
+                    }
+                    CxTextAction(Copy.CHANGE, { confirmChangeServer = true })
+                }
+            }
+
+            SectionTitle(Copy.REMINDERS)
+            SettingsCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Copy.PUSH_NOTIFICATIONS, style = CxType.mdMedium, color = c.text)
+                        Spacer(Modifier.height(2.dp))
+                        Text(Copy.REMINDERS_OFF, style = CxType.xs, color = c.textMuted)
+                        Spacer(Modifier.height(4.dp))
+                        Text(Copy.REMINDERS_OFF_SUB, style = CxType.xs, color = c.textMuted)
+                    }
+                }
+            }
+
+            SectionTitle(Copy.APPEARANCE)
+            CxSegmented(
+                options = listOf(Copy.SYSTEM, Copy.LIGHT, Copy.DARK),
+                selectedIndex = themeMode.ordinal,
+                onSelect = { index -> onThemeMode(ThemeMode.entries[index]) },
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+
+            SectionTitle(Copy.ABOUT)
+            SettingsCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(Copy.APP_NAME, style = CxType.mdMedium, color = c.text)
+                        Spacer(Modifier.height(2.dp))
+                        val sync = SyncLabels.label(snapshot?.lastSyncedAt, now, zone)
+                        Text(
+                            "Version ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}) · $sync",
+                            style = CxType.xs,
+                            color = c.textMuted,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    if (confirmSignOut) {
+        AlertDialog(
+            onDismissRequest = { if (!signingOut) confirmSignOut = false },
+            containerColor = c.surfaceRaised,
+            titleContentColor = c.text,
+            textContentColor = c.textMuted,
+            title = { Text(Copy.SIGN_OUT_TITLE, style = CxType.lgSemi, color = c.text) },
+            text = { Text(Copy.SIGN_OUT_BODY, style = CxType.sm, color = c.textMuted) },
+            confirmButton = {
+                CxDangerButton(
+                    label = if (signingOut) Copy.SIGNING_OUT else Copy.SIGN_OUT,
+                    enabled = !signingOut,
+                    onClick = {
+                        signingOut = true
+                        scope.launch {
+                            onSignOut()
+                            signingOut = false
+                            confirmSignOut = false
+                        }
+                    },
+                )
+            },
+            dismissButton = {
+                CxTextAction(Copy.CANCEL, { confirmSignOut = false }, enabled = !signingOut, color = c.text)
+            },
+        )
+    }
+    if (confirmChangeServer) {
+        AlertDialog(
+            onDismissRequest = { if (!changingServer) confirmChangeServer = false },
+            containerColor = c.surfaceRaised,
+            title = { Text(Copy.CHANGE_SERVER_TITLE, style = CxType.lgSemi, color = c.text) },
+            text = { Text(Copy.CHANGE_SERVER_BODY, style = CxType.sm, color = c.textMuted) },
+            confirmButton = {
+                CxDangerButton(
+                    label = if (changingServer) Copy.SIGNING_OUT else Copy.CHANGE,
+                    enabled = !changingServer,
+                    onClick = {
+                        changingServer = true
+                        scope.launch {
+                            onChangeServer()
+                            changingServer = false
+                            confirmChangeServer = false
+                        }
+                    },
+                )
+            },
+            dismissButton = {
+                CxTextAction(Copy.CANCEL, { confirmChangeServer = false }, enabled = !changingServer, color = c.text)
+            },
+        )
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String) {
+    val c = LocalCxColors.current
+    Text(
+        title.uppercase(),
+        style = CxType.overline,
+        color = c.textMuted,
+        modifier = Modifier
+            .padding(top = 18.dp, bottom = 6.dp)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    val c = LocalCxColors.current
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .border(1.dp, c.border, shape)
+            .padding(horizontal = 16.dp),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun CxDangerButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = LocalCxColors.current
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (enabled) c.dangerFill else c.surfaceActive)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = CxType.mdSemi, color = if (enabled) c.textInverse else c.textMuted, textAlign = TextAlign.Center)
+    }
+}
