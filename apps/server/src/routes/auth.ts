@@ -16,17 +16,17 @@ import { authStore, SESSION_COOKIE, sessionCookieOptions, isSecureRequest, curre
 export const authRouter = Router()
 
 /** Master switch for public registration. Lock it after bootstrapping your account. Read at request time so it is testable. */
-const signupEnabled = () => (process.env.CALENDARX_ALLOW_SIGNUP ?? 'true').toLowerCase() !== 'false'
+export const signupEnabled = () => (process.env.CALENDARX_ALLOW_SIGNUP ?? 'true').toLowerCase() !== 'false'
 
 interface AuthBody {
   email?: string
   password?: string
 }
 
-function validPassword(p: unknown): p is string {
+export function validPassword(p: unknown): p is string {
   return typeof p === 'string' && p.length >= 8 && p.length <= 256
 }
-function validEmail(e: unknown): e is string {
+export function validEmail(e: unknown): e is string {
   return typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
 }
 

@@ -181,6 +181,10 @@ class AuthStore {
     return this.byEmail.get(email.trim().toLowerCase()) ?? null
   }
 
+  findById(userId: string): User | null {
+    return this.users.get(userId) ?? null
+  }
+
   toAuthUser(user: User): AuthUser {
     return { id: user.id, email: user.email, createdAt: user.createdAt }
   }

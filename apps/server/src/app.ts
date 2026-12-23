@@ -6,7 +6,10 @@ import cors from 'cors'
 import { pino } from 'pino'
 import { pinoHttp } from 'pino-http'
 import { authRouter } from './routes/auth.js'
+import { authV1Router, meV1Router } from './routes/auth-v1.js'
+import { tokensRouter } from './routes/tokens.js'
 import { authMiddleware, requireAuth } from './auth.js'
+import { bearerAuthMiddleware } from './bearer-auth.js'
 import { connectionRouter, calendarRouter, sweepAllSubscribedUsers } from './routes/calendar-and-connections.js'
 import { pushRouter } from './routes/push.js'
 
@@ -15,25 +18,46 @@ const VERSION = '0.1.0'
 function buildApp(silent = false): Express {
   const app = express()
   app.disable('x-powered-by')
-  const requestLogger = silent ? pino({ enabled: false }) : pino()
+  const requestLogger = silent
+    ? pino({ enabled: false })
+    : pino({
+        // Never log credentials: bearer tokens, cookie session tokens, or
+        // response Set-Cookie headers (plan §10 risk 4).
+        redact: {
+          paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+          censor: '[redacted]',
+        },
+      })
   app.use(pinoHttp({ logger: requestLogger }))
   app.use(cors())
   app.use(express.json({ limit: '10mb' }))
 
   // Public health + info.
-  app.get('/api/health', (_req: Request, res: Response) => {
+  const health = (_req: Request, res: Response): void => {
     res.json({
       ok: true,
       data: { service: 'server', name: 'calendarx', version: VERSION, status: 'ok' },
     })
-  })
+  }
+  app.get('/api/health', health)
+  app.get('/api/v1/health', health)
 
-  // Account gate: /api/auth is public (signup/login), everything else gated.
-  app.use('/api', authMiddleware)
-  app.use('/api/auth', authRouter)
-  app.use('/api/connections', requireAuth, connectionRouter)
-  app.use('/api/calendar', requireAuth, calendarRouter)
-  app.use('/api/push', requireAuth, pushRouter)
+  // Bearer-token /api/v1 surface for the native client (XER-860 / plan §2).
+  // Only `Authorization: Bearer <token>` is parsed here; cookies are never
+  // consulted. The existing routers are reused verbatim under the new prefix.
+  app.use('/api/v1/auth', authV1Router)
+  app.use('/api/v1/me', meV1Router)
+  app.use('/api/v1/connections', bearerAuthMiddleware, requireAuth, connectionRouter)
+  app.use('/api/v1/calendar', bearerAuthMiddleware, requireAuth, calendarRouter)
+  app.use('/api/v1/push', bearerAuthMiddleware, requireAuth, pushRouter)
+
+  // Cookie /api/* surface — unchanged byte-for-byte for the web/PWA. Cookie
+  // auth is mounted per route so it can never apply to /api/v1.
+  app.use('/api/auth', authMiddleware, authRouter)
+  app.use('/api/tokens', authMiddleware, requireAuth, tokensRouter)
+  app.use('/api/connections', authMiddleware, requireAuth, connectionRouter)
+  app.use('/api/calendar', authMiddleware, requireAuth, calendarRouter)
+  app.use('/api/push', authMiddleware, requireAuth, pushRouter)
 
   // Central error handler — respond 500 JSON, never leak a stack.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -51,6 +75,8 @@ export async function startServer(): Promise<void> {
   // (all survive restarts).
   const { authStore } = await import('./auth.js')
   await authStore.load()
+  const { apiTokenStore } = await import('./api-tokens.js')
+  await apiTokenStore.load()
   const { connectionStore } = await import('./routes/calendar-and-connections.js')
   await connectionStore.load()
   const { pushSubscriptionStore } = await import('./push/registry.js')
