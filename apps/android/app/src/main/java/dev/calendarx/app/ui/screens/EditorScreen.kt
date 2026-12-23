@@ -97,14 +97,14 @@ fun EditorScreen(
     onClose: () -> Unit,
     onSaved: () -> Unit,
     onSessionExpired: () -> Unit,
-    onDelete: suspend (calendarKey: String, uid: String) -> WriteOutcome,
-    onSave: suspend (calendarKey: String, uid: String?, request: ItemWriteRequest) -> WriteOutcome,
+    onDelete: suspend (calendarKey: String, uid: String, draft: EditorDraft) -> WriteOutcome,
+    onSave: suspend (calendarKey: String, uid: String?, request: ItemWriteRequest, draft: EditorDraft) -> WriteOutcome,
 ) {
     val c = LocalCxColors.current
     val scope = rememberCoroutineScope()
     val collections = remember(snapshot?.collections) { snapshot?.collections.orEmpty() }
     val initial = remember(target, collections) {
-        EditorRules.initialDraft(target, collections.map { it.key }, today, zone)
+        target.restoredDraft ?: EditorRules.initialDraft(target, collections.map { it.key }, today, zone)
     }
     var session by remember(target, collections) {
         mutableStateOf(EditorSession(draft = initial, initialDraft = initial))
@@ -139,7 +139,7 @@ fun EditorScreen(
         if (errors.hasErrors) return@save
         val request = EditorRules.buildWriteFields(session.draft, zone).toWriteRequest()
         scope.launch {
-            when (val outcome = onSave(key, session.draft.existingUid, request)) {
+            when (val outcome = onSave(key, session.draft.existingUid, request, session.draft)) {
                 WriteOutcome.Success -> {
                     session = EditorRules.afterSaveSuccess(session)
                     onSaved()
@@ -555,7 +555,7 @@ fun EditorScreen(
                         }
                         session = session.copy(deleting = true, deleteError = null)
                         scope.launch {
-                            when (val outcome = onDelete(key, uid)) {
+                            when (val outcome = onDelete(key, uid, draft)) {
                                 WriteOutcome.Success -> {
                                     session = session.copy(deleting = false, deleteTarget = false)
                                     onSaved()

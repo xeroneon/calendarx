@@ -9,6 +9,8 @@ import dev.calendarx.app.data.api.CalendarItemDto
 import dev.calendarx.app.data.api.OccurrenceDto
 import dev.calendarx.app.domain.AgendaOccurrence
 import dev.calendarx.app.domain.TaskItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import java.time.Instant
 import java.time.LocalDate
@@ -170,8 +172,8 @@ data class CachedSnapshot(
 class SnapshotRepository(private val db: CalendarCacheDatabase) {
     private val dao = db.cacheDao()
 
-    suspend fun read(): CachedSnapshot? {
-        val state = dao.syncState() ?: return null
+    suspend fun read(): CachedSnapshot? = withContext(Dispatchers.Default) {
+        val state = dao.syncState() ?: return@withContext null
         val collections = dao.collections().map {
             CalendarCollectionDto(it.key, it.displayName, it.color, it.description)
         }
@@ -190,9 +192,9 @@ class SnapshotRepository(private val db: CalendarCacheDatabase) {
             occurrences.getOrPut(row.calendarKey) { mutableListOf() } += dto
         }
         if (collections.isEmpty() && items.isEmpty() && occurrences.isEmpty() && state.lastSyncedAt == null) {
-            return null
+            return@withContext null
         }
-        return CachedSnapshot(
+        CachedSnapshot(
             collections = collections,
             items = items,
             occurrences = occurrences,
@@ -200,6 +202,98 @@ class SnapshotRepository(private val db: CalendarCacheDatabase) {
             windowEnd = state.windowEnd?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             lastSyncedAt = state.lastSyncedAt,
         )
+    }
+
+    /**
+     * Writes the optimistic visible rows for one collection, keeping a backup of the last
+     * confirmed rows the first time that collection has a pending write. A process death
+     * before confirmation is recovered by [recoverOptimistic], so the cache never keeps
+     * an unconfirmed optimistic change as if it were server truth.
+     */
+    suspend fun writeOptimisticCollection(
+        calendarKey: String,
+        confirmedItems: List<CalendarItemDto>,
+        confirmedOccurrences: List<OccurrenceDto>,
+        items: List<CalendarItemDto>,
+        occurrences: List<OccurrenceDto>,
+        hasPending: Boolean,
+        now: Long,
+    ) {
+        db.withTransaction {
+            if (hasPending) {
+                if (dao.optimisticBackup(calendarKey) == null) {
+                    dao.putOptimisticBackup(
+                        OptimisticBackupEntity(
+                            calendarKey = calendarKey,
+                            itemsJson = ApiJson.encodeToString(confirmedItems),
+                            occurrencesJson = ApiJson.encodeToString(confirmedOccurrences),
+                            createdAt = now,
+                        )
+                    )
+                }
+            } else {
+                dao.clearOptimisticBackup(calendarKey)
+            }
+            dao.clearItemsFor(calendarKey)
+            dao.clearOccurrencesFor(calendarKey)
+            dao.insertItems(items.map { item ->
+                ItemEntity(
+                    calendarKey = calendarKey,
+                    uid = item.uid,
+                    kind = item.kind,
+                    summary = item.summary,
+                    json = ApiJson.encodeToString(item),
+                )
+            })
+            dao.insertOccurrences(occurrences.map { occ ->
+                OccurrenceEntity(
+                    calendarKey = calendarKey,
+                    uid = occ.uid,
+                    startUtc = occ.startUtc,
+                    endUtc = occ.endUtc,
+                    startLocal = occ.startLocal,
+                    allDay = occ.allDay,
+                    json = ApiJson.encodeToString(occ),
+                )
+            })
+        }
+    }
+
+    /** Cold-start recovery: restore confirmed rows for any collection left mid-write. */
+    suspend fun recoverOptimistic() {
+        db.withTransaction {
+            for (backup in dao.optimisticBackups()) {
+                val items = runCatching {
+                    ApiJson.decodeFromString<List<CalendarItemDto>>(backup.itemsJson)
+                }.getOrDefault(emptyList())
+                val occurrences = runCatching {
+                    ApiJson.decodeFromString<List<OccurrenceDto>>(backup.occurrencesJson)
+                }.getOrDefault(emptyList())
+                dao.clearItemsFor(backup.calendarKey)
+                dao.clearOccurrencesFor(backup.calendarKey)
+                dao.insertItems(items.map { item ->
+                    ItemEntity(
+                        calendarKey = backup.calendarKey,
+                        uid = item.uid,
+                        kind = item.kind,
+                        summary = item.summary,
+                        json = ApiJson.encodeToString(item),
+                    )
+                })
+                dao.insertOccurrences(occurrences.map { occ ->
+                    OccurrenceEntity(
+                        calendarKey = backup.calendarKey,
+                        uid = occ.uid,
+                        startUtc = occ.startUtc,
+                        endUtc = occ.endUtc,
+                        startLocal = occ.startLocal,
+                        allDay = occ.allDay,
+                        json = ApiJson.encodeToString(occ),
+                    )
+                })
+                dao.clearOptimisticBackup(backup.calendarKey)
+            }
+        }
     }
 
     suspend fun replace(
@@ -212,6 +306,7 @@ class SnapshotRepository(private val db: CalendarCacheDatabase) {
         now: Long,
     ) {
         db.withTransaction {
+            dao.clearOptimisticBackups()
             dao.clearCollections()
             dao.clearItems()
             dao.clearOccurrences()
@@ -320,6 +415,7 @@ class SnapshotRepository(private val db: CalendarCacheDatabase) {
 
     suspend fun clear() {
         db.withTransaction {
+            dao.clearOptimisticBackups()
             dao.clearCollections()
             dao.clearItems()
             dao.clearOccurrences()

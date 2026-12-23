@@ -48,18 +48,27 @@ import dev.calendarx.app.auth.TokenStore
 import dev.calendarx.app.data.api.ApiClient
 import dev.calendarx.app.data.api.ApiResult
 import dev.calendarx.app.data.api.CalTimeDto
+import dev.calendarx.app.data.api.DeleteItemDto
+import dev.calendarx.app.data.api.ItemMutationDto
 import dev.calendarx.app.data.api.ItemWriteRequest
 import dev.calendarx.app.data.api.OccurrenceDto
 import dev.calendarx.app.data.api.taskCompletionRequest
+import dev.calendarx.app.data.api.toWriteRequest
 import dev.calendarx.app.domain.toWriteOutcome
 import dev.calendarx.app.data.cache.CalendarCacheDatabase
 import dev.calendarx.app.data.cache.CachedSnapshot
+import dev.calendarx.app.data.cache.CollectionSyncOutcome
 import dev.calendarx.app.data.cache.SnapshotRepository
 import dev.calendarx.app.data.cache.SnapshotSync
 import dev.calendarx.app.data.cache.SyncOutcome
 import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.Copy
+import dev.calendarx.app.domain.EditorDraft
+import dev.calendarx.app.domain.EditorRules
 import dev.calendarx.app.domain.EditorTarget
+import dev.calendarx.app.domain.OptimisticWriteMachine
+import dev.calendarx.app.domain.ServerWriteResult
+import dev.calendarx.app.domain.WriteAction
 import dev.calendarx.app.domain.WriteOutcome
 import dev.calendarx.app.ui.AppScreen
 import dev.calendarx.app.ui.AppState
@@ -84,6 +93,7 @@ import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.theme.CalendarXTheme
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -91,6 +101,12 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicBoolean
+
+private data class WriteBanner(
+    val id: Long,
+    val message: String,
+    val retry: () -> Unit,
+)
 
 /**
  * Single-Activity Compose root: origin → login → connection (first run) → four tabs,
@@ -113,6 +129,7 @@ fun CalendarXApp(
     }
     val repository = remember(cacheDb) { SnapshotRepository(cacheDb) }
     val engine = remember(api, repository) { SnapshotSync(api, repository) }
+    val machine = remember(zone) { OptimisticWriteMachine(zone) }
     val scope = rememberCoroutineScope()
     val syncGate = remember { AtomicBoolean(false) }
     val context = LocalContext.current
@@ -121,7 +138,10 @@ fun CalendarXApp(
     var themeMode by remember { mutableStateOf(ThemeMode.fromPref(prefs.themeMode())) }
     var origin by remember { mutableStateOf(prefs.origin().orEmpty()) }
     var token by remember { mutableStateOf(tokenStore.readToken().orEmpty()) }
-    var snapshot by remember { mutableStateOf<CachedSnapshot?>(null) }
+    var optimistic by remember { mutableStateOf(machine.start(null)) }
+    val snapshot = optimistic.visible
+    val persistQueue = remember { Channel<String>(Channel.UNLIMITED) }
+    val persistKey: (String) -> Unit = remember(persistQueue) { { key -> persistQueue.trySend(key) } }
     var syncUi by remember { mutableStateOf(SyncUi()) }
     var loginNotice by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -132,7 +152,8 @@ fun CalendarXApp(
     var syncNonce by remember { mutableStateOf(0) }
     var lastSyncNonce by remember { mutableStateOf(-1) }
     var lastAnchor by remember { mutableStateOf(today0) }
-    var writeBanner by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    var writeBanner by remember { mutableStateOf<WriteBanner?>(null) }
+    var nextWriteBannerId by remember { mutableStateOf(1L) }
     var deletingDetailUid by remember { mutableStateOf<String?>(null) }
     var pushRefresh by remember { mutableStateOf(0) }
     var pushUi by remember { mutableStateOf(PushRegistrar.readState(context)) }
@@ -167,6 +188,31 @@ fun CalendarXApp(
             notice = null
         }
     }
+    LaunchedEffect(writeBanner?.id) {
+        val id = writeBanner?.id ?: return@LaunchedEffect
+        delay(9000)
+        if (writeBanner?.id == id) writeBanner = null
+    }
+
+    // Writes Room rows in transition order from the latest visible snapshot. Optimistic
+    // rows carry a backup of confirmed rows until their action confirms or rolls back.
+    LaunchedEffect(Unit) {
+        for (key in persistQueue) {
+            val state = optimistic
+            val visible = state.visible ?: continue
+            val confirmed = state.confirmed
+            val hasPending = state.pending.any { it.action.calendarKey == key }
+            repository.writeOptimisticCollection(
+                calendarKey = key,
+                confirmedItems = confirmed?.items?.get(key).orEmpty(),
+                confirmedOccurrences = confirmed?.occurrences?.get(key).orEmpty(),
+                items = visible.items?.get(key).orEmpty(),
+                occurrences = visible.occurrences?.get(key).orEmpty(),
+                hasPending = hasPending,
+                now = System.currentTimeMillis(),
+            )
+        }
+    }
 
     val activeAnchor: LocalDate? = when (val s = state.screen) {
         is AppScreen.Tabs -> s.anchor
@@ -181,11 +227,16 @@ fun CalendarXApp(
     val performSync: suspend (LocalDate) -> Unit = { anchor ->
         if (origin.isNotBlank() && token.isNotBlank() && syncGate.compareAndSet(false, true)) {
             try {
+                val startedSeq = optimistic.seq
                 syncUi = syncUi.copy(syncing = true)
                 when (val outcome = engine.sync(origin, token, zone, anchor, System.currentTimeMillis())) {
                     SyncOutcome.Ok -> {
                         val fresh = repository.read()
-                        if (fresh != null) snapshot = fresh
+                        if (fresh != null) {
+                            optimistic = machine.applyPull(optimistic, fresh, startedSeq)
+                            val preserved = optimistic.collectionSeq.filterValues { it > startedSeq }.keys
+                            (preserved + machine.pendingCollections(optimistic)).forEach { persistKey(it) }
+                        }
                         syncUi = SyncUi(
                             initialLoad = false,
                             syncing = false,
@@ -197,7 +248,7 @@ fun CalendarXApp(
                     SyncOutcome.AuthExpired -> {
                         tokenStore.clear()
                         token = ""
-                        snapshot = null
+                        optimistic = machine.start(null)
                         syncUi = SyncUi()
                         lastSyncToken = null
                         lastSyncedMonth = null
@@ -205,13 +256,15 @@ fun CalendarXApp(
                         state.returnToLogin()
                     }
                     is SyncOutcome.Failed -> {
-                        val cached = repository.read() ?: snapshot
-                        snapshot = cached
+                        if (optimistic.confirmed == null) {
+                            val cached = repository.read()
+                            if (cached != null) optimistic = machine.adopt(optimistic, cached)
+                        }
                         syncUi = syncUi.copy(
                             initialLoad = false,
                             syncing = false,
                             error = outcome.error,
-                            lastSyncedAt = cached?.lastSyncedAt,
+                            lastSyncedAt = optimistic.confirmed?.lastSyncedAt,
                         )
                     }
                 }
@@ -225,9 +278,10 @@ fun CalendarXApp(
     LaunchedEffect(activeAnchor, token, origin, syncNonce) {
         if (!cacheLoaded && activeAnchor != null) {
             cacheLoaded = true
+            repository.recoverOptimistic()
             val cached = repository.read()
             if (cached != null) {
-                snapshot = cached
+                optimistic = machine.adopt(optimistic, cached)
                 syncUi = SyncUi(
                     initialLoad = false,
                     syncing = false,
@@ -288,7 +342,7 @@ fun CalendarXApp(
     val sessionExpired: (String) -> Unit = { message ->
         tokenStore.clear()
         token = ""
-        snapshot = null
+        optimistic = machine.start(null)
         syncUi = SyncUi()
         lastSyncToken = null
         lastSyncedMonth = null
@@ -296,47 +350,137 @@ fun CalendarXApp(
         state.returnToLogin()
     }
 
-    /**
-     * Runs a write, then refreshes the affected collection's Room snapshot on success.
-     * A failed write returns Failure without touching the cache (no optimistic mutation).
-     */
-    val executeWrite: suspend (calendarKey: String, call: suspend () -> ApiResult<*>) -> WriteOutcome =
-        { calendarKey, call ->
-            when (val result = call()) {
-                is ApiResult.Ok -> {
-                    val now = System.currentTimeMillis()
-                    when (val outcome = engine.syncCollection(origin, token, zone, syncAnchor, calendarKey, now)) {
-                        SyncOutcome.Ok -> {
-                            val fresh = repository.read()
-                            if (fresh != null) snapshot = fresh
-                            syncUi = SyncUi(
-                                initialLoad = false,
-                                syncing = false,
-                                succeeded = true,
-                                error = null,
-                                lastSyncedAt = fresh?.lastSyncedAt ?: now,
-                            )
-                            WriteOutcome.Success
-                        }
-                        SyncOutcome.AuthExpired -> {
-                            sessionExpired(Copy.SESSION_EXPIRED)
-                            WriteOutcome.AuthExpired
-                        }
-                        is SyncOutcome.Failed -> {
-                            // The write landed; only the post-write re-read failed. Keep cache.
-                            syncUi = syncUi.copy(
-                                initialLoad = false,
-                                syncing = false,
-                                error = outcome.error,
-                                lastSyncedAt = snapshot?.lastSyncedAt,
-                            )
-                            WriteOutcome.Success
-                        }
-                    }
+    fun refreshCollection(calendarKey: String) {
+        if (origin.isBlank() || token.isBlank()) return
+        val startedSeq = optimistic.seq
+        val anchor = syncAnchor
+        scope.launch {
+            when (val outcome = engine.syncCollection(origin, token, zone, anchor, calendarKey, System.currentTimeMillis())) {
+                is CollectionSyncOutcome.Ok -> {
+                    optimistic = machine.applyCollection(
+                        state = optimistic,
+                        calendarKey = calendarKey,
+                        startedSeq = startedSeq,
+                        items = outcome.items,
+                        occurrences = outcome.occurrences,
+                        syncedAt = outcome.syncedAt,
+                    )
+                    persistKey(calendarKey)
+                    syncUi = syncUi.copy(
+                        initialLoad = false,
+                        succeeded = true,
+                        error = null,
+                        lastSyncedAt = outcome.syncedAt,
+                    )
                 }
-                is ApiResult.Err -> result.toWriteOutcome()
+                CollectionSyncOutcome.AuthExpired -> sessionExpired(Copy.SESSION_EXPIRED)
+                is CollectionSyncOutcome.Failed -> {
+                    syncUi = syncUi.copy(
+                        initialLoad = false,
+                        error = outcome.error,
+                        lastSyncedAt = optimistic.visible?.lastSyncedAt,
+                    )
+                }
             }
         }
+    }
+
+    /**
+     * Optimistic write entry point: applies the action to the visible Room-backed snapshot
+     * synchronously, persists it, then runs the API call in the background. Success
+     * reconciles the returned server item; failure rolls the action back and shows a
+     * Retry banner (reopening the editor with its draft for editor saves/deletes).
+     */
+    fun submitWrite(
+        action: WriteAction,
+        restoreTarget: EditorTarget? = null,
+        restoreDraft: EditorDraft? = null,
+    ) {
+        val now = System.currentTimeMillis()
+        val begin = machine.begin(optimistic, action, now)
+        optimistic = begin.state
+        val id = begin.id
+        val calendarKey = action.calendarKey
+        persistKey(calendarKey)
+        scope.launch {
+            val result: ApiResult<*> = when (action) {
+                is WriteAction.Create -> api.createItem(
+                    origin,
+                    token,
+                    calendarKey,
+                    EditorRules.buildWriteFields(action.draft, zone).toWriteRequest(),
+                )
+                is WriteAction.Edit -> api.updateItem(
+                    origin,
+                    token,
+                    calendarKey,
+                    action.uid,
+                    EditorRules.buildWriteFields(action.draft, zone).toWriteRequest(),
+                )
+                is WriteAction.Delete -> api.deleteItem(origin, token, calendarKey, action.uid)
+                is WriteAction.ToggleTask -> api.updateItem(
+                    origin,
+                    token,
+                    calendarKey,
+                    action.uid,
+                    taskCompletionRequest(action.complete),
+                )
+            }
+            when (result) {
+                is ApiResult.Ok -> {
+                    val confirmed = when (action) {
+                        is WriteAction.Delete -> {
+                            val deleted = (result.value as? DeleteItemDto)?.deleted ?: action.uid
+                            ServerWriteResult.Deleted(deleted)
+                        }
+                        else -> {
+                            val mutated = result.value as ItemMutationDto
+                            ServerWriteResult.Upsert(
+                                item = mutated.item,
+                                etag = mutated.etag,
+                                scope = mutated.scope,
+                                replacedOccurrence = mutated.replacedOccurrence,
+                            )
+                        }
+                    }
+                    optimistic = machine.confirm(optimistic, id, confirmed)
+                    persistKey(calendarKey)
+                    refreshCollection(calendarKey)
+                }
+                is ApiResult.Err -> when (val outcome = result.toWriteOutcome()) {
+                    WriteOutcome.AuthExpired -> {
+                        optimistic = machine.rollback(optimistic, id)
+                        persistKey(calendarKey)
+                        sessionExpired(Copy.SESSION_EXPIRED)
+                    }
+                    is WriteOutcome.Failed -> {
+                        optimistic = machine.rollback(optimistic, id)
+                        persistKey(calendarKey)
+                        val verb = if (action is WriteAction.Delete) "delete" else "save"
+                        val unchanged = when (action) {
+                            is WriteAction.ToggleTask -> Copy.TASK_UNCHANGED
+                            is WriteAction.Delete -> Copy.ITEM_RESTORED
+                            else -> Copy.CHANGE_UNDONE
+                        }
+                        val bannerId = nextWriteBannerId++
+                        writeBanner = WriteBanner(
+                            id = bannerId,
+                            message = Copy.writeFailureBanner(verb, outcome.message, outcome.offline, unchanged),
+                            retry = {
+                                if (writeBanner?.id == bannerId) writeBanner = null
+                                if (state.screen is AppScreen.Editor) state.closeEditor()
+                                submitWrite(action, restoreTarget, restoreDraft)
+                            },
+                        )
+                        if (restoreTarget != null && restoreDraft != null) {
+                            state.openEditor(restoreTarget.copy(restoredDraft = restoreDraft))
+                        }
+                    }
+                    WriteOutcome.Success -> Unit
+                }
+            }
+        }
+    }
 
     val openNewEditor: (String, LocalDate?, Int?, Int?, String?) -> Unit =
         { kind, date, startMinute, durationMinutes, title ->
@@ -372,27 +516,8 @@ fun CalendarXApp(
         match?.recurrenceId
     }
 
-    lateinit var toggleTask: (String, String, Boolean) -> Unit
-    toggleTask = { key, uid, complete ->
-        val request = taskCompletionRequest(complete)
-        scope.launch {
-            val outcome = executeWrite(key) {
-                api.updateItem(origin, token, key, uid, request)
-            }
-            if (outcome is WriteOutcome.Failed) {
-                val message = if (outcome.offline) {
-                    "Couldn't save — You're offline. The task is unchanged."
-                } else {
-                    "Couldn't save — ${outcome.message}. The task is unchanged."
-                }
-                writeBanner = message to {
-                    writeBanner = null
-                    toggleTask(key, uid, complete)
-                }
-            } else if (outcome is WriteOutcome.Success) {
-                writeBanner = null
-            }
-        }
+    val toggleTask: (String, String, Boolean) -> Unit = { key, uid, complete ->
+        submitWrite(WriteAction.ToggleTask(key, uid, complete))
     }
 
     val signOutSuspend: suspend () -> Unit = {
@@ -402,7 +527,7 @@ fun CalendarXApp(
         }
         tokenStore.clear()
         token = ""
-        snapshot = null
+        optimistic = machine.start(null)
         syncUi = SyncUi()
         cacheLoaded = false
         lastSyncToken = null
@@ -420,7 +545,7 @@ fun CalendarXApp(
         }
         tokenStore.clear()
         token = ""
-        snapshot = null
+        optimistic = machine.start(null)
         syncUi = SyncUi()
         cacheLoaded = false
         lastSyncToken = null
@@ -494,7 +619,7 @@ fun CalendarXApp(
         if (current is AppScreen.Connection && !current.fromSettings) {
             tokenStore.clear()
             token = ""
-            snapshot = null
+            optimistic = machine.start(null)
             syncUi = SyncUi()
             scope.launch { repository.clear() }
         }
@@ -542,7 +667,7 @@ fun CalendarXApp(
                             prefs.clearEmail()
                             tokenStore.clear()
                             token = ""
-                            snapshot = null
+                            optimistic = machine.start(null)
                             syncUi = SyncUi()
                             cacheLoaded = false
                             lastSyncToken = null
@@ -587,7 +712,7 @@ fun CalendarXApp(
                         if (!screen.fromSettings) {
                             tokenStore.clear()
                             token = ""
-                            snapshot = null
+                            optimistic = machine.start(null)
                             syncUi = SyncUi()
                             cacheLoaded = false
                             lastSyncToken = null
@@ -689,23 +814,28 @@ fun CalendarXApp(
                     onClose = { state.closeEditor() },
                     onSaved = { state.closeEditor() },
                     onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
-                    onDelete = { key, uid ->
-                        executeWrite(key) { api.deleteItem(origin, token, key, uid) }
+                    onDelete = { key, uid, draft ->
+                        submitWrite(
+                            WriteAction.Delete(key, uid),
+                            restoreTarget = (state.screen as? AppScreen.Editor)?.target,
+                            restoreDraft = draft,
+                        )
+                        WriteOutcome.Success
                     },
-                    onSave = { key, uid, request: ItemWriteRequest ->
-                        val outcome = executeWrite(key) {
-                            if (uid == null) {
-                                api.createItem(origin, token, key, request)
-                            } else {
-                                api.updateItem(origin, token, key, uid, request)
-                            }
+                    onSave = { key, uid, request: ItemWriteRequest, draft: EditorDraft ->
+                        val target = (state.screen as? AppScreen.Editor)?.target
+                        val action = if (uid == null) {
+                            WriteAction.Create(key, draft)
+                        } else {
+                            WriteAction.Edit(key, uid, draft)
                         }
+                        submitWrite(action, restoreTarget = target, restoreDraft = draft)
                         // First reminder-capable moment: saving an event that has a
                         // reminder while reminders are enabled asks for POST_NOTIFICATIONS.
-                        if (outcome is WriteOutcome.Success && !request.alarms.isNullOrEmpty() && pushUi.local.enabled) {
+                        if (!request.alarms.isNullOrEmpty() && pushUi.local.enabled) {
                             askNotificationPermissionIfNeeded()
                         }
-                        outcome
+                        WriteOutcome.Success
                     },
                 )
                 AppScreen.Search -> SearchScreen(
@@ -779,11 +909,8 @@ fun CalendarXApp(
                     },
                     onDelete = {
                         deletingDetailUid = detail.uid
-                        val outcome = executeWrite(detail.calendarKey) {
-                            api.deleteItem(origin, token, detail.calendarKey, detail.uid)
-                        }
-                        if (outcome !is WriteOutcome.Success) deletingDetailUid = null
-                        outcome
+                        submitWrite(WriteAction.Delete(detail.calendarKey, detail.uid))
+                        WriteOutcome.Success
                     },
                     onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
                 )
@@ -806,14 +933,14 @@ fun CalendarXApp(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            taskBanner.first,
+                            taskBanner.message,
                             style = CxType.xs,
                             color = LocalCxColors.current.textSubtle,
                             modifier = Modifier.weight(1f).padding(start = 12.dp),
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        CxTextAction(Copy.RETRY, taskBanner.second)
+                        CxTextAction(Copy.RETRY, taskBanner.retry)
                     }
                 }
             }

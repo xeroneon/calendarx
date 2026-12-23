@@ -79,7 +79,7 @@ fun AgendaScreen(
     val c = LocalCxColors.current
     val occurrences = remember(snapshot) { snapshot?.agendaOccurrences().orEmpty() }
     val tasks = remember(snapshot, zone) { snapshot?.tasks(zone).orEmpty() }
-    val agenda = remember(occurrences, tasks, today) {
+    val agenda = remember(occurrences, tasks, today, zone) {
         Agenda.buildAgenda(occurrences, tasks, zone, today)
     }
     val hasRows = agenda.total > 0 || agenda.undated.isNotEmpty()

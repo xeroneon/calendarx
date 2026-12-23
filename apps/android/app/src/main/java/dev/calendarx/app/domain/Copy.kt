@@ -42,6 +42,19 @@ object Copy {
     const val SAVE_OFFLINE_TITLE = "Couldn't save — You're offline."
     const val SAVE_KEPT_BODY = "Your changes are still here. Try again when you're back online."
 
+    /**
+     * Optimistic-write failure banner: says what failed, the reason, and that the
+     * optimistic change was undone (or the task is unchanged), matching E8's tone.
+     */
+    fun writeFailureBanner(verb: String, message: String?, offline: Boolean, unchanged: String): String {
+        val reason = if (offline || message.isNullOrBlank()) "You're offline." else message
+        return "Couldn't $verb — $reason $unchanged"
+    }
+
+    const val CHANGE_UNDONE = "Your change was undone."
+    const val TASK_UNCHANGED = "The task is unchanged."
+    const val ITEM_RESTORED = "It's still in your calendar."
+
     // E9 Session expired
     const val SESSION_EXPIRED = "Your session expired. Sign in again."
 

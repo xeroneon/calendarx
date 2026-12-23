@@ -42,7 +42,9 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             CalendarCacheDatabase::class.java,
             "calendarx-cache.db",
-        ).build()
+        )
+            .addMigrations(CalendarCacheDatabase.MIGRATION_1_2)
+            .build()
         setContent {
             CalendarXApp(
                 api = api,
