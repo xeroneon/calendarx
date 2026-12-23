@@ -123,8 +123,12 @@ class ApiDtosTest {
 
     @Test
     fun itemListEnvelope_parsesSummaryForAgendaLookup() {
+        // Shape emitted by GET /api/calendar/:key:
+        // res.json({ ok: true, data: { calendar: toCollection(href, href), items: filtered } })
+        // toCollection returns {key: encodeURIComponent(href), displayName: href, color?};
+        // JSON.stringify drops undefined `color`/`description`, so none appear here.
         val raw = """
-            {"ok":true,"data":{"calendar":"/calendars/owner/work/","items":[
+            {"ok":true,"data":{"calendar":{"key":"%2Fcalendars%2Fowner%2Fwork%2F","displayName":"/calendars/owner/work/"},"items":[
               {"uid":"standup-1","kind":"event","summary":"Daily standup","location":"Room 3",
                "dtstart":{"kind":"zoned","tzid":"America/Los_Angeles",
                           "date":{"year":2026,"month":12,"day":22},
@@ -135,7 +139,12 @@ class ApiDtosTest {
             ]}}
         """.trimIndent()
         val envelope = json.decodeFromString<ApiEnvelope<ItemListDto>>(raw)
-        val items = envelope.data?.items.orEmpty()
+        val data = envelope.data
+        assertNotNull(data)
+        assertEquals("%2Fcalendars%2Fowner%2Fwork%2F", data?.calendar?.key)
+        assertEquals("/calendars/owner/work/", data?.calendar?.displayName)
+        assertNull(data?.calendar?.color)
+        val items = data?.items.orEmpty()
         assertEquals(2, items.size)
         assertEquals("Daily standup", items[0].summary)
         assertEquals("event", items[0].kind)

@@ -125,8 +125,9 @@ data class CalendarItemDto(
     val duration: String? = null,
 )
 
+/** `GET /api/calendar/:key` → `data` (`{calendar: toCollection(href, href), items}`). */
 @Serializable
 data class ItemListDto(
-    val calendar: String,
+    val calendar: CalendarCollectionDto,
     val items: List<CalendarItemDto>,
 )
