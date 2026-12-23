@@ -17,7 +17,7 @@ scratch.
 
 - **pnpm + Turborepo** monorepo, TypeScript end-to-end
 - **TanStack Start** (Router + Query) web app + PWA
-- **Capacitor** hybrid wrapper → signed **Android APK** → Obtainium
+- **Native Android** (Kotlin + Jetpack Compose, `apps/android`) → signed **APK** → Obtainium
 - RFC 5545 engine (`@calendarx/calendar`) + **CalDAV client** (`@calendarx/caldav`)
 
 ## Layout
@@ -25,9 +25,8 @@ scratch.
 ```
 apps/web       TanStack Start web + PWA (calendar/tasks UI + CalDAV connection)
 apps/server    thin API: stores the CalDAV connection + proxies to the upstream
-apps/mobile    Capacitor Android wrapper (from @calendarx/mobile-wrapper)
-packages/      calendar (RFC5545 engine) · caldav (client) · ui · sdk · types ·
-               mobile-wrapper (Capacitor generator)
+apps/android   native Android app (Kotlin + Compose, Room cache, UnifiedPush)
+packages/      calendar (RFC5545 engine) · caldav (client) · ui · sdk · types
 ```
 
 ## Quick start — self-host with Docker
@@ -67,15 +66,25 @@ connection). See [CONTRIBUTING.md](CONTRIBUTING.md) for the full dev workflow.
 
 ## Android
 
-`@calendarx/mobile-wrapper` (XER-104) generates the Capacitor wrapper + signed
-release CI. Pre-baked `calendarx` config:
+The Android app is **native** (Kotlin + Jetpack Compose in `apps/android`) — no
+Capacitor/WebView wrapper. It talks to a CalendarX server's bearer-token
+`/api/v1` API and gives you Agenda, Month, Week, Day and Tasks, create/edit/delete,
+recurring events, an offline Room cache, and UnifiedPush reminders.
 
-```bash
-pnpm --filter @calendarx/mobile-wrapper exec xeroneon-mobile-wrap --example calendarx
+Signed releases are published to the public channel
+[`xeroneon/calendarx-releases`](https://git.xeroneon.dev/xeroneon/calendarx-releases):
+
+- Release tag `android-v<semver>` (e.g. `android-v1.0.0`)
+- Asset `calendarx-native-v<semver>.apk`
+
+**Obtainium** source URL:
+
+```
+https://git.xeroneon.dev/xeroneon/calendarx-releases
 ```
 
-Build and sign the APK for your own server (keystore + `CALENDARX_ANDROID_ORIGIN`
-override, local or via GitHub Actions): **[docs/build-apk.md](docs/build-apk.md)**.
+Build and sign the APK yourself (JDK 21, Android SDK 36, keystore env names,
+release contract): **[docs/build-apk.md](docs/build-apk.md)**.
 
 ## License
 

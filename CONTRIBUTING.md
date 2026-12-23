@@ -9,9 +9,8 @@ you from clone to a green test run.
 ```
 apps/web       TanStack Start web + PWA (calendar/tasks UI + CalDAV connection)
 apps/server    thin Express API: per-account connection storage + CalDAV proxy
-apps/mobile    Capacitor Android wrapper (from @calendarx/mobile-wrapper)
-packages/      calendar (RFC 5545 engine) · caldav (client) · sdk · ui · types ·
-               mobile-wrapper (Capacitor generator)
+apps/android   native Android app (Kotlin + Jetpack Compose)
+packages/      calendar (RFC 5545 engine) · caldav (client) · sdk · ui · types
 docs/          self-hoster / operator docs
 ```
 
@@ -58,8 +57,9 @@ feature logic in the pure helpers.
 
 ## Android / APK
 
-See [docs/build-apk.md](docs/build-apk.md) for building and signing the APK
-yourself, and `apps/mobile/README.md` for the Capacitor wrapper layout.
+See [docs/build-apk.md](docs/build-apk.md) for building and signing the native
+Android app yourself, and the release/Obtainium channel contract
+(`xeroneon/calendarx-releases`).
 
 ## Pull requests
 

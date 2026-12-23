@@ -1,88 +1,172 @@
-# Building the CalendarX APK yourself
+# Building the CalendarX native Android APK yourself
 
-The Android app is a **Capacitor wrapper** (`apps/mobile`) around the web build,
-with a native first-run shell that lets any user point it at **their own**
-CalendarX server. You can build and sign it yourself — either locally or by
-forking the repo and using the GitHub Actions workflow.
+The Android app is **native** (`apps/android`): Kotlin + Jetpack Compose, a Room
+snapshot cache for offline reads, and a native UnifiedPush connector for
+reminders. There is no Capacitor/WebView wrapper. The app talks to a CalendarX
+server over the bearer-token **`/api/v1`** API (the reference server is live at
+`https://calendar.xeroneon.dev`).
+
+On first launch the app asks for your server URL, checks it, then lets you sign
+in or create an account. Agenda / Month / Week / Day / Tasks, create/edit/delete,
+recurring events, offline cache, and UnifiedPush reminders all live in the
+native UI.
 
 ## Prerequisites
 
-- Node 22+, pnpm 9
-- Android SDK with **platform 36 + build-tools 36** (for the Capacitor 8.5.x /
-  AGP 8 layout), or rely on CI which provisions it
-- JDK 21 (AGP 8 requires 17+; the workflow uses 21)
-- A Java **JKS keystore** containing your Android signing key
+- **JDK 21** (AGP 8.13 / Kotlin 2.0.21; `java -version` should report 21)
+- **Android SDK** with **platform 36** and **build-tools 36.0.0**
+  - `ANDROID_HOME` pointing at it (e.g. `~/android-sdk`)
+  - SDK path: `~/android-sdk/platforms/android-36`,
+    `~/android-sdk/build-tools/36.0.0`
+- A Java **JKS keystore** containing your Android signing key. The repo's
+  existing keystore is gitignored at `~/calendarx/.keystore/calendarx.keystore`
+  (alias `calendarx`, certificate SHA-256 `5B:EA:7C:E9:…`). **Never regenerate
+  it** for an existing applicationId (`dev.calendarx.app`) or existing installs
+  can no longer update in place.
+- `flock` (used to serialize local Gradle builds)
 
-## 1. Point the wrapper at YOUR server
+The Gradle wrapper (`apps/android/gradlew`, Gradle 8.14.3) downloads/caches the
+distribution itself.
 
-The baked live origin defaults to `https://calendar.xeroneon.dev`. Override it
-with the `CALENDARX_ANDROID_ORIGIN` env var before `cap sync` — it bakes into
-`capacitor.config.ts` and sets the **prefilled** origin in the app's first-run
-setup screen (users can still type any server):
+## 1. Signing configuration
+
+`apps/android/app/build.gradle.kts` defines `signingConfigs.create("release")`
+and reads the keystore values at build time only — from Gradle `-P` properties
+or the environment. Nothing is hardcoded, logged, or committed.
+
+| Gradle `-P` property | Environment variable | Meaning |
+|---|---|---|
+| `signingStoreFile` | `CALENDARX_KEYSTORE_PATH` | Path to the JKS keystore |
+| `signingStorePassword` | `CALENDARX_KEYSTORE_PASSWORD` | Keystore password |
+| `signingKeyAlias` | `CALENDARX_KEY_ALIAS` | Key alias (`calendarx`) |
+| `signingKeyPassword` | `CALENDARX_KEY_PASSWORD` | Key password |
+
+Local credentials live outside the repo in
+`~/.secrets/xeroneon-calendarx-android-signing.env` (chmod 600, keys
+`ANDROID_SIGNING_KEYSTORE_PASSWORD`, `ANDROID_SIGNING_KEY_ALIAS`,
+`ANDROID_SIGNING_KEY_PASSWORD`). Never put these values in a Gradle file, the
+repo, docs, or a build log. Prefer the environment form so passwords are not on
+the process command line.
+
+## 2. Version gate
+
+Version identity is injected at build time with `-PversionCode` /
+`-PversionName` (do not hardcode a bump in the build file):
+
+- `versionName` = semantic version (`1.0.0`)
+- `versionCode` = `major*10000 + minor*100 + patch` (`1.0.0` → `10000`)
 
 ```bash
-cd apps/mobile
-CALENDARX_ANDROID_ORIGIN=https://calendar.example.com pnpm exec cap sync android
+cd apps/android
+./gradlew --no-daemon :app:assembleRelease :app:testDebugUnitTest \
+  -PversionCode=10000 -PversionName=1.0.0
 ```
 
-## 2. Generate a signing keystore (once)
+The signed APK lands at:
+
+```
+apps/android/app/build/outputs/apk/release/app-release.apk
+```
+
+## 3. Reproducible release build (local)
 
 ```bash
-mkdir -p ~/calendarx/.keystore         # gitignored — never commit
-keytool -genkeypair \
-  -keystore .keystore/calendarx.keystore \
-  -alias calendarx -storepass <storepass> -keypass <keypass> \
-  -dname "CN=CalendarX,O=You" -validity 10950 -storetype jks
+set -euo pipefail
+set -a; . ~/.secrets/xeroneon-calendarx-android-signing.env; set +a
+export ANDROID_HOME="$HOME/android-sdk"
+export CALENDARX_KEYSTORE_PATH="$HOME/calendarx/.keystore/calendarx.keystore"
+export CALENDARX_KEYSTORE_PASSWORD="$ANDROID_SIGNING_KEYSTORE_PASSWORD"
+export CALENDARX_KEY_ALIAS="$ANDROID_SIGNING_KEY_ALIAS"
+export CALENDARX_KEY_PASSWORD="$ANDROID_SIGNING_KEY_PASSWORD"
+
+cd apps/android
+flock /tmp/orb-gradle.lock bash -c \
+  './gradlew --no-daemon :app:assembleRelease :app:testDebugUnitTest \
+    -PversionCode=10000 -PversionName=1.0.0'
 ```
 
-`.keystore/` and `local.properties` are already gitignored.
-
-## 3a. Build locally (signed)
+The unit-test suite (154 JVM tests) lives in `apps/android/app/src/test`; it must
+stay green. A release is not delivered until the signed artifact has been
+verified with both `aapt2` and `apksigner`:
 
 ```bash
-cd apps/mobile/android
-./gradlew \
-  -PversionName=0.5.0 -PversionCode=500 \
-  -PsigningStoreFile="$PWD/../../.keystore/calendarx.keystore" \
-  -PsigningStorePassword="$STORE_PASS" \
-  -PsigningKeyAlias=calendarx \
-  -PsigningKeyPassword="$KEY_PASS" \
-  assembleRelease
-# → app/build/outputs/apk/release/app-release.apk
+APK=apps/android/app/build/outputs/apk/release/app-release.apk
+~/android-sdk/build-tools/36.0.0/aapt2 dump badging "$APK" | head -4
+~/android-sdk/build-tools/36.0.0/apksigner verify --print-certs "$APK"
+sha256sum "$APK"
 ```
 
-For CI (GitHub Actions) the shorthand is a dry compile check:
-`./gradlew :app:compileDebugKotlin` (no SDK install needed for Kotlin compile).
+`aapt2 dump badging` must show `package: name='dev.calendarx.app'
+versionCode='10000' versionName='1.0.0'`, `minSdkVersion:'26'`,
+`targetSdkVersion:'36'`; `apksigner` must show the release certificate
+(`5bea7ce9d2f9cc631b74d5e46c93b84dc12001dfbd90908649113166dc93d4c9`), not the
+debug certificate.
 
-## 3b. Build via GitHub Actions (fork the repo)
+## 4. Release channel and publishing
 
-Fork `xeroneon/calendarx`, then in **Settings → Secrets → Actions** add:
+Public downloads live in the **`xeroneon/calendarx-releases`** repository on
+`git.xeroneon.dev` (code stays in `xeroneon/calendarx`). The contract is:
 
-| Secret | Value |
-|---|---|
-| `ANDROID_SIGNING_KEYSTORE_BASE64` | `base64 -w0 .keystore/calendarx.keystore` |
-| `ANDROID_SIGNING_KEYSTORE_PASSWORD` | keystore storepass |
-| `ANDROID_SIGNING_KEY_ALIAS` | `calendarx` |
-| `ANDROID_SIGNING_KEY_PASSWORD` | keystore keypass |
-| `CALENDARX_ANDROID_ORIGIN` | your server origin (e.g. `https://calendar.example.com`) |
-| `RELEASE_REPO_PAT` | (optional) a classic PAT with `repo` scope if you also publish to a public `calendarx-releases` channel |
+- Tag: `android-v<semver>` — e.g. `android-v1.0.0`
+- Release title: `CalendarX Native v<semver>`
+- Asset name: `calendarx-native-v<semver>.apk`
+- Published **non-draft** and **non-prerelease**
 
-Push a `v*` tag (e.g. `v0.5.0`) and
-[release-android.yml](../.github/workflows/release-android.yml) builds the signed
-APK, attaches it to a GitHub Release, and optionally mirrors it to your public
-Obtainium channel (default `xeroneon/calendarx-releases`).
+Publishing uses the Forgejo API with a token that has write access to that
+repository (kept outside the repo; e.g. the credential in the `origin` remote
+on the build host):
 
-## Installing the APK
+```bash
+API=https://git.xeroneon.dev/api/v1/repos/xeroneon/calendarx-releases
+TOKEN=... # never echo or commit
 
-With **Obtainium**, add a source pointing at either the GitHub Release tag page
-of your fork or the stable public channel. Otherwise download the `.apk` from
-the release and sideload it (`Install unknown apps` on Android).
+# 1. Create the release
+curl -sS -X POST "$API/releases" \
+  -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"tag_name":"android-v1.0.0","name":"CalendarX Native v1.0.0","body":"<release notes>","draft":false,"prerelease":false}'
 
-## Notes
+# 2. Upload the APK as a RAW request body (not multipart: multipart stores the
+#    boundary bytes inside the asset and breaks the download)
+RELEASE_ID=<id from step 1>
+curl -sS -X POST "$API/releases/$RELEASE_ID/assets?name=calendarx-native-v1.0.0.apk" \
+  -H "Authorization: token $TOKEN" \
+  -H 'Content-Type: application/octet-stream' \
+  --data-binary @apps/android/app/build/outputs/apk/release/app-release.apk
+```
 
-- `apps/mobile/android/app/src/main/assets/capacitor.config.json` and
-  `local.properties` are generated/ignored — edit `capacitor.config.ts`, not the
-  committed/ignored artifacts.
-- The app never hardcodes *your* user's data — the first-run screen persists the
-  server origin (encrypted) and each account's CalDAV server is configured
-  in-app via the Connection screen.
+Release notes must state what the app does, the server requirement (`/api/v1`,
+live on `calendar.xeroneon.dev`), the upgrade note (this build is signed with
+the release key — installing over the old debug/wrapper build needs one
+uninstall first; after that Obtainium updates in place), and the APK's SHA-256.
+
+### Verification like a recipient (anonymous)
+
+```bash
+curl -sS https://git.xeroneon.dev/api/v1/repos/xeroneon/calendarx-releases/releases
+curl -sS -o /tmp/calendarx-native-v1.0.0.apk \
+  https://git.xeroneon.dev/xeroneon/calendarx-releases/releases/download/android-v1.0.0/calendarx-native-v1.0.0.apk
+sha256sum /tmp/calendarx-native-v1.0.0.apk
+```
+
+The anonymous listing must show `android-v1.0.0`, the asset, `draft: false`,
+`prerelease: false`; the downloaded APK's SHA-256 must match the local build.
+Also scan the APK entries/dex strings for secrets (provider keys, bearer
+tokens, keystore passwords, CalDAV credentials) before publishing.
+
+## 5. Installing / Obtainium
+
+Add the public channel as an Obtainium source:
+
+```
+https://git.xeroneon.dev/xeroneon/calendarx-releases
+```
+
+Obtainium reads the releases API and updates the app in place. Installing
+`calendarx-native-v1.0.0.apk` over an older build signed with a different key
+(the Capacitor/debug wrapper) requires **one uninstall first**; once the native
+release-key build is installed, updates are in place. You can also sideload the
+APK directly (enable "Install unknown apps" for your file manager/browser).
+
+The legacy GitHub `v*` releases on `xeroneon/calendarx` are left untouched as a
+rollback path; the old Capacitor wrapper and its `v*` release workflow have been
+retired from this repo.

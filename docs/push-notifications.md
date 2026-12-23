@@ -19,7 +19,7 @@ Google-free, self-hosted push protocol.
 - The Android app talks to a **UnifiedPush distributor** on the phone (the ntfy
   app can be one) and gets back a per-device **push endpoint**.
 - The app sends that endpoint to your CalendarX server
-  (`PUT /api/push/subscription`, behind the normal account login).
+  (`PUT /api/v1/push/subscription`, using the device's signed-in bearer token).
 - CalendarX computes reminder fire times (`event start − alarm trigger`) from
   the user's CalDAV data and, at each fire time, **POSTs the reminder JSON** to
   that endpoint.
@@ -123,7 +123,7 @@ That's it — no Google keys, no firebase config, nothing to whitelist.
 1. User installs CalendarX on Android + a UP distributor (ntfy).
 2. CalendarX app asks the distributor for its UnifiedPush endpoint.
 3. App logs into the CalendarX account and registers the endpoint:
-   `PUT /api/push/subscription  { "transport": "unifiedpush", "endpoint": "https://your-host/<topic>" }`.
+   `PUT /api/v1/push/subscription  { "transport": "unifiedpush", "endpoint": "https://your-host/<topic>" }`.
 4. CalendarX server stores the endpoint keyed to the user (registry survives
    restarts, in `push-subscriptions.json` under the data dir).
 5. When the user's CalDAV data materializes (calendar loads / event edited),
@@ -135,7 +135,7 @@ That's it — no Google keys, no firebase config, nothing to whitelist.
 7. The distributor forwards it to the phone with as much on-time guaratee as
    the OS allows — no Google.
 
-If a device is removed (or the user logs out), `DELETE /api/push/subscription`
+If a device is removed (or the user logs out), `DELETE /api/v1/push/subscription`
 unregisters it and the server cancels its pending deliveries.
 
 ---
@@ -155,18 +155,21 @@ This is the client side (Card C, XER-335). On the phone:
   points you at installing one.
 - **Endpoint → your server:** when the chosen distributor hands the app a
   per-device endpoint, the app stores it and — because it is signed into your
-  account in-app — automatically calls `PUT /api/push/subscription` with it. The
+  account in-app — automatically calls `PUT /api/v1/push/subscription` with it. The
   server now holds your device's endpoint and can push to it.
-- **What you see, day to day:** the **Connection** (settings) screen shows a
-  native-only **"Push notifications"** status row: `Reminders on this device`,
-  `Registering…`, or `Reminders off`, plus a reminder to install a distributor.
-  Recalling a reminder is a normal Android notification titled with the event
-  summary, on the **"Event reminders"** channel — tapping it opens the calendar.
+- **What you see, day to day:** **Settings → Reminders → Push notifications**
+  shows the native-only status: `Reminders off` / `Turn on` (off),
+  `Reminders on this device` / `Turn off` (registered),
+  `Registering…` (in progress), or `No UnifiedPush distributor found` with an
+  `Open distributor settings` action plus a reminder to install one. Recalling
+  a reminder is a normal Android notification titled with the event summary, on
+  the **"Event reminders"** channel (`event-reminders`); tapping it opens the
+  calendar surface that owns the event.
   (Tap-to-open scrolls to the event only when the deep link is implemented;
   today it opens the calendar surface.)
 - **Unregistering:** removing the device, clearing app data, or the user
   unregistering in a placed notification stops it — the stored endpoint is cleared
-  and the server's copy is removed via `DELETE /api/push/subscription`.
+  and the server's copy is removed via `DELETE /api/v1/push/subscription`.
 
 ### Self-hoster checklist (first phone)
 
@@ -175,17 +178,18 @@ This is the client side (Card C, XER-335). On the phone:
    reminders.
 2. **Install a UP distributor on the phone** — the ntfy app (F-Droid) is the
    reference; enable its "UnifiedPush" option. Keep it running (don't force-stop).
-3. **Install CalendarX** (the Obtainium/APK build) and connect it to your server
-   + log in.
+3. **Install CalendarX** (the Obtainium/APK build), enter your server URL on
+   first launch (it must expose `/api/v1`), sign in, then enable reminders in
+   **Settings → Reminders → Push notifications**.
 4. The app registers with the distributor (silent if you have one, picker if
    several / none) and the server starts receiving the endpoint. You're done —
    reminders push to the phone on time.
 
-> **Gotcha:** on-device push delivery lives in the **Android** app (the native
-> shell + connector). The plain web app (a browser) does not connect to a
-> distributor, so those reminders only surface on the phone. On the web, the
-> same `event-reminders` design applies if you run it with its own push channel;
-> the common setup is Android-only (sections (b) + (d)).
+> **Gotcha:** on-device push delivery lives in the **native Android** app
+> (`apps/android` + UnifiedPush connector). The plain web app (a browser) does
+> not connect to a distributor, so those reminders only surface on the phone.
+> On the web, the same `event-reminders` design applies if you run it with its
+> own push channel; the common setup is Android-only (sections (b) + (d)).
 
 ---
 

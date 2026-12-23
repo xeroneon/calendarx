@@ -11,6 +11,20 @@ plugins {
 val injectedVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull()
 val injectedVersionName = project.findProperty("versionName") as String?
 
+// Release signing comes from Gradle -P properties or CALENDARX_* environment
+// variables supplied at build time (never committed). Values are read in-process
+// and never logged.
+fun signingValue(property: String, env: String): String? =
+    (project.findProperty(property) as String?)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("signingStoreFile", "CALENDARX_KEYSTORE_PATH")
+val releaseStorePassword = signingValue("signingStorePassword", "CALENDARX_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("signingKeyAlias", "CALENDARX_KEY_ALIAS")
+val releaseKeyPassword = signingValue("signingKeyPassword", "CALENDARX_KEY_PASSWORD")
+val hasReleaseSigning = listOf(releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+    .all { !it.isNullOrBlank() }
+
 android {
     namespace = "dev.calendarx.app"
     compileSdk = 36
@@ -24,12 +38,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Release signing config: keystore path/passwords/alias come from the
+        // build environment or -P properties; the repo never stores secrets.
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
         }
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
