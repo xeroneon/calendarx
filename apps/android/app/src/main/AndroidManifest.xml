@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+ runtime notification permission, requested natively at the first
+         reminder-capable moment (enabling reminders / saving an event with a reminder),
+         never on install. No SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM: reminders are
+         scheduled server-side and delivered over UnifiedPush. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Self-hosters may run a LAN CalendarX server on plain http://; the origin screen warns when
          the entered URL is cleartext. P0 only talks to the user's own CalendarX server. -->
@@ -18,12 +23,24 @@
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- UnifiedPush connector endpoint (P4 / plan §4): the connector's own
+             (exported) MessagingReceiverImpl forwards NEW_ENDPOINT / MESSAGE /
+             REGISTRATION_FAILED / UNREGISTERED to this non-exported service. -->
+        <service
+            android:name=".push.UnifiedPushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

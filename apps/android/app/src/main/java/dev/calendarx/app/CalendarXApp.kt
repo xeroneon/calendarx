@@ -1,6 +1,8 @@
 package dev.calendarx.app
 
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,8 +14,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import dev.calendarx.app.push.NotificationChannels
+import dev.calendarx.app.push.PushDeepLinks
+import dev.calendarx.app.push.PushIntents
+import dev.calendarx.app.push.PushRegistrar
+import dev.calendarx.app.push.PushRules
+import dev.calendarx.app.push.PushTapResolution
+import dev.calendarx.app.push.findActivity
 import dev.calendarx.app.ui.theme.CxType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -93,6 +103,9 @@ fun CalendarXApp(
     tokenStore: TokenStore,
     cacheDb: CalendarCacheDatabase,
     zone: ZoneId = ZoneId.systemDefault(),
+    pendingEventKey: String? = null,
+    onPendingEventKeyConsumed: () -> Unit = {},
+    pushTick: Int = 0,
 ) {
     val today0 = remember { LocalDate.now(zone) }
     val state = remember {
@@ -102,6 +115,8 @@ fun CalendarXApp(
     val engine = remember(api, repository) { SnapshotSync(api, repository) }
     val scope = rememberCoroutineScope()
     val syncGate = remember { AtomicBoolean(false) }
+    val context = LocalContext.current
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     var themeMode by remember { mutableStateOf(ThemeMode.fromPref(prefs.themeMode())) }
     var origin by remember { mutableStateOf(prefs.origin().orEmpty()) }
@@ -119,6 +134,20 @@ fun CalendarXApp(
     var lastAnchor by remember { mutableStateOf(today0) }
     var writeBanner by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var deletingDetailUid by remember { mutableStateOf<String?>(null) }
+    var pushRefresh by remember { mutableStateOf(0) }
+    var pushUi by remember { mutableStateOf(PushRegistrar.readState(context)) }
+    var tapRefreshKey by remember { mutableStateOf<String?>(null) }
+    var tapBaseline by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(pushRefresh, pushTick) {
+        pushUi = PushRegistrar.readState(context)
+    }
+    DisposableEffect(Unit) {
+        val unsubscribe = PushRegistrar.addListener {
+            mainHandler.post { pushRefresh += 1 }
+        }
+        onDispose { unsubscribe() }
+    }
 
     val today = remember(nowMillis) { Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate() }
     val deviceLabel = remember {
@@ -228,10 +257,29 @@ fun CalendarXApp(
     }
     val latestRefresh by rememberUpdatedState(refreshNow)
 
+    val reconcilePush: () -> Unit = {
+        pushRefresh += 1
+        if (token.isNotBlank() && origin.isNotBlank()) {
+            PushRegistrar.onResume(context, origin, token)
+        }
+    }
+    val latestReconcilePush by rememberUpdatedState(reconcilePush)
+    var pushStartToken by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(token, origin) {
+        if (token.isNotBlank() && origin.isNotBlank() && pushStartToken != token) {
+            pushStartToken = token
+            PushRegistrar.onAppStart(context, origin, token)
+            pushRefresh += 1
+        }
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) latestRefresh()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                latestRefresh()
+                latestReconcilePush()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -349,6 +397,7 @@ fun CalendarXApp(
 
     val signOutSuspend: suspend () -> Unit = {
         if (token.isNotBlank() && origin.isNotBlank()) {
+            runCatching { PushRegistrar.unregisterForSession(context, origin, token) }
             runCatching { api.logout(origin, token) }
         }
         tokenStore.clear()
@@ -362,9 +411,11 @@ fun CalendarXApp(
         prefs.clearEmail()
         loginNotice = null
         state.returnToLogin()
+        pushRefresh += 1
     }
     val changeServerSuspend: suspend () -> Unit = {
         if (token.isNotBlank() && origin.isNotBlank()) {
+            runCatching { PushRegistrar.unregisterForSession(context, origin, token) }
             runCatching { api.logout(origin, token) }
         }
         tokenStore.clear()
@@ -376,6 +427,61 @@ fun CalendarXApp(
         lastSyncedMonth = null
         repository.clear()
         state.switchServer()
+        pushRefresh += 1
+    }
+
+    val askNotificationPermissionIfNeeded: () -> Unit = {
+        val activity = context.findActivity()
+        if (activity != null) {
+            NotificationChannels.ensureChannel(activity)
+            if (!NotificationChannels.hasNotificationPermission(activity)) {
+                NotificationChannels.requestNotificationPermission(activity)
+            }
+        }
+    }
+    val pushEnable: () -> Unit = {
+        askNotificationPermissionIfNeeded()
+        PushRegistrar.enable(context)
+        pushRefresh += 1
+    }
+    val pushDisable: () -> Unit = {
+        PushRegistrar.disable(context)
+        pushRefresh += 1
+    }
+
+    // Notification tap deep link: once signed in with a snapshot, resolve the event
+    // key to its collection + nearest occurrence and open the detail sheet; if the
+    // item is not in the snapshot, sync once and then show the gone notice.
+    LaunchedEffect(pendingEventKey, token, origin, snapshot, syncUi.lastSyncedAt, syncUi.syncing, syncUi.error, state.screen) {
+        val key = pendingEventKey ?: return@LaunchedEffect
+        if (token.isBlank() || origin.isBlank()) return@LaunchedEffect
+        val screen = state.screen
+        if (screen is AppScreen.Origin || screen is AppScreen.Login) return@LaunchedEffect
+        val snap = snapshot ?: return@LaunchedEffect
+        when (val resolved = PushDeepLinks.resolve(snap, key, nowMillis, zone)) {
+            is PushTapResolution.Found -> {
+                val tab = if (resolved.kind == "task") Tab.TASKS else Tab.AGENDA
+                state.openItem(tab, resolved.date, ItemDetailTarget(resolved.calendarKey, resolved.uid, resolved.date))
+                tapRefreshKey = null
+                tapBaseline = null
+                onPendingEventKeyConsumed()
+            }
+            PushTapResolution.NeedData -> Unit
+            PushTapResolution.Missing -> {
+                if (tapRefreshKey != key) {
+                    tapRefreshKey = key
+                    tapBaseline = syncUi.lastSyncedAt
+                    syncNonce += 1
+                } else if (!syncUi.syncing && syncUi.error == null &&
+                    syncUi.lastSyncedAt != null && syncUi.lastSyncedAt != tapBaseline
+                ) {
+                    notice = Copy.ITEM_GONE
+                    tapRefreshKey = null
+                    tapBaseline = null
+                    onPendingEventKeyConsumed()
+                }
+            }
+        }
     }
 
     val backNeeded = state.detail != null || when (val s = state.screen) {
@@ -587,13 +693,19 @@ fun CalendarXApp(
                         executeWrite(key) { api.deleteItem(origin, token, key, uid) }
                     },
                     onSave = { key, uid, request: ItemWriteRequest ->
-                        executeWrite(key) {
+                        val outcome = executeWrite(key) {
                             if (uid == null) {
                                 api.createItem(origin, token, key, request)
                             } else {
                                 api.updateItem(origin, token, key, uid, request)
                             }
                         }
+                        // First reminder-capable moment: saving an event that has a
+                        // reminder while reminders are enabled asks for POST_NOTIFICATIONS.
+                        if (outcome is WriteOutcome.Success && !request.alarms.isNullOrEmpty() && pushUi.local.enabled) {
+                            askNotificationPermissionIfNeeded()
+                        }
+                        outcome
                     },
                 )
                 AppScreen.Search -> SearchScreen(
@@ -620,6 +732,8 @@ fun CalendarXApp(
                     zone = zone,
                     api = api,
                     token = token,
+                    pushStatus = PushRules.status(pushUi),
+                    pushEnabled = pushUi.local.enabled,
                     onBack = { state.onBack() },
                     onThemeMode = { mode ->
                         themeMode = mode
@@ -629,6 +743,10 @@ fun CalendarXApp(
                     onSignOut = signOutSuspend,
                     onChangeServer = changeServerSuspend,
                     onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
+                    onPushEnable = pushEnable,
+                    onPushDisable = pushDisable,
+                    onOpenNotificationSettings = { PushIntents.openNotificationSettings(context) },
+                    onOpenDistributorSettings = { PushIntents.openDistributorSettings(context) },
                 )
             }
 

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CalendarX</string>
+    <!-- Notification channel (P4): id `event-reminders`, IMPORTANCE_HIGH. -->
+    <string name="notification_channel_event_reminders">Event reminders</string>
+    <string name="notification_channel_event_reminders_desc">Alerts for upcoming events and reminders on your calendars.</string>
 </resources>

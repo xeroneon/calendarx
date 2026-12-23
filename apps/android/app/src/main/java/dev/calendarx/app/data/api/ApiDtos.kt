@@ -244,12 +244,32 @@ data class ItemListDto(
     val items: List<CalendarItemDto>,
 )
 
-/** `GET/PUT/DELETE /api/v1/push/subscription` (P4 uses this; the shape is defined server-side). */
+/** `PUT /api/v1/push/subscription` body (`routes/push.ts:30-53`). No defaults: the server
+ *  requires an explicit `transport:"unifiedpush"` and rejects anything else. */
+@Serializable
+data class PushSubscriptionRequest(
+    val transport: String,
+    val endpoint: String,
+)
+
+/** `PushSubscription` persisted server-side (`routes/push.ts` + `push/registry.ts:20-27`). */
 @Serializable
 data class PushSubscriptionDto(
+    val transport: String? = null,
     val endpoint: String? = null,
-    val keys: Map<String, String>? = null,
-    val topics: List<String>? = null,
+    val updatedAt: String? = null,
+)
+
+/** `GET/PUT /api/v1/push/subscription` → `{subscription: PushSubscription|null}`. */
+@Serializable
+data class PushSubscriptionDataDto(
+    val subscription: PushSubscriptionDto? = null,
+)
+
+/** `DELETE /api/v1/push/subscription` → `{removed}`. */
+@Serializable
+data class PushRemovedDto(
+    val removed: Boolean = false,
 )
 
 /**

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.calendarx.app.BuildConfig
@@ -43,6 +44,9 @@ import dev.calendarx.app.data.api.ConnectionDto
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.SyncLabels
+import dev.calendarx.app.push.ReminderActionKind
+import dev.calendarx.app.push.ReminderStatus
+import dev.calendarx.app.push.copy
 import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.components.CxIcon
 import dev.calendarx.app.ui.components.CxIconView
@@ -66,12 +70,18 @@ fun SettingsScreen(
     zone: ZoneId,
     api: ApiClient,
     token: String,
+    pushStatus: ReminderStatus,
+    pushEnabled: Boolean,
     onBack: () -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
     onEditConnection: () -> Unit,
     onSignOut: suspend () -> Unit,
     onChangeServer: suspend () -> Unit,
     onSessionExpired: (String) -> Unit,
+    onPushEnable: () -> Unit,
+    onPushDisable: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
+    onOpenDistributorSettings: () -> Unit,
 ) {
     val c = LocalCxColors.current
     val scope = rememberCoroutineScope()
@@ -197,17 +207,51 @@ fun SettingsScreen(
             }
 
             SectionTitle(Copy.REMINDERS)
+            val reminderRow = pushStatus.copy(pushEnabled)
             SettingsCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.Top,
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 4.dp),
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(Copy.PUSH_NOTIFICATIONS, style = CxType.mdMedium, color = c.text)
-                        Spacer(Modifier.height(2.dp))
-                        Text(Copy.REMINDERS_OFF, style = CxType.xs, color = c.textMuted)
-                        Spacer(Modifier.height(4.dp))
-                        Text(Copy.REMINDERS_OFF_SUB, style = CxType.xs, color = c.textMuted)
+                        Spacer(Modifier.width(8.dp))
+                        Row(
+                            modifier = Modifier.semantics { stateDescription = reminderRow.badge },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (reminderRow.success) {
+                                CxIconView(CxIcon.CHECK, size = 14.dp, tint = c.successText)
+                                Spacer(Modifier.width(4.dp))
+                            }
+                            Text(
+                                reminderRow.badge,
+                                style = CxType.xsSemi,
+                                color = if (reminderRow.success) c.successText else c.textMuted,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(reminderRow.sub, style = CxType.xs, color = c.textMuted)
+                    if (reminderRow.actions.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            reminderRow.actions.forEach { action ->
+                                val onClick = when (action.kind) {
+                                    ReminderActionKind.TURN_ON -> onPushEnable
+                                    ReminderActionKind.TURN_OFF -> onPushDisable
+                                    ReminderActionKind.OPEN_NOTIFICATION_SETTINGS -> onOpenNotificationSettings
+                                    ReminderActionKind.OPEN_DISTRIBUTOR_SETTINGS -> onOpenDistributorSettings
+                                }
+                                CxTextAction(action.label, onClick)
+                            }
+                        }
                     }
                 }
             }

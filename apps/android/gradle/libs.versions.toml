@@ -12,6 +12,7 @@ securityCrypto = "1.1.0-alpha06"
 junit = "4.13.2"
 room = "2.7.2"
 ksp = "2.0.21-1.0.28"
+unifiedpush = "3.1.2"
 
 [libraries]
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "composeBom" }
@@ -28,6 +29,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+unifiedpush-connector = { module = "org.unifiedpush.android:connector", version.ref = "unifiedpush" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

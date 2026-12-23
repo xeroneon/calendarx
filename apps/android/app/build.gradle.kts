@@ -52,6 +52,19 @@ android {
     }
 }
 
+// Build guardrails from the wrapper's proven UnifiedPush config (XER-335 / plan §4):
+// the connector is compiled with a newer Kotlin than our 2.0.21 toolchain, so pin the
+// stdlib it drags in to 2.0.21; it also pulls JVM `com.google.crypto.tink:tink`, which
+// collides with `tink-android` used by androidx.security:security-crypto — force the
+// single Android tink 1.18.0 (excluded `tink` on the connector dependency below).
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
+        force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21")
+        force("com.google.crypto.tink:tink-android:1.18.0")
+    }
+}
+
 dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
@@ -66,6 +79,11 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+    // UnifiedPush connector 3.1.2 (no Google/FCM): distributor-first registration,
+    // NEW_ENDPOINT/MESSAGE intents. 3.3.x requires compileSdk 37; ours is 36.
+    implementation(libs.unifiedpush.connector) {
+        exclude(group = "com.google.crypto.tink", module = "tink")
+    }
 
     testImplementation(libs.junit)
 }

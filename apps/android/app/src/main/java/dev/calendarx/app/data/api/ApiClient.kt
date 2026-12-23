@@ -200,26 +200,38 @@ class ApiClient(
         )
     }
 
-    suspend fun getPushSubscription(origin: String, token: String): ApiResult<PushSubscriptionDto> =
+    /** `GET /api/v1/push/subscription` → `data.subscription` (or null). */
+    suspend fun getPushSubscription(origin: String, token: String): ApiResult<PushSubscriptionDto?> =
         withContext(Dispatchers.IO) {
-            execute<PushSubscriptionDto>(authorized("$origin/api/v1/push/subscription", token))
+            when (val result = execute<PushSubscriptionDataDto>(
+                authorized("$origin/api/v1/push/subscription", token)
+            )) {
+                is ApiResult.Ok -> ApiResult.Ok(result.value.subscription)
+                is ApiResult.Err -> result
+            }
         }
 
+    /** `PUT /api/v1/push/subscription` with `{transport:"unifiedpush", endpoint}` → 201 `{subscription}`. */
     suspend fun putPushSubscription(
         origin: String,
         token: String,
-        subscription: PushSubscriptionDto,
+        endpoint: String,
     ): ApiResult<PushSubscriptionDto> = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url("$origin/api/v1/push/subscription")
             .header("Accept", "application/json")
             .header("Authorization", "Bearer $token")
-            .put(ApiJson.encodeToString(subscription).toRequestBody(JsonMediaType))
+            .put(ApiJson.encodeToString(PushSubscriptionRequest("unifiedpush", endpoint)).toRequestBody(JsonMediaType))
             .build()
-        execute<PushSubscriptionDto>(request)
+        when (val result = execute<PushSubscriptionDataDto>(request)) {
+            is ApiResult.Ok -> result.value.subscription?.let { ApiResult.Ok(it) }
+                ?: ApiResult.Err("Server returned no push subscription.", code = "invalid_response")
+            is ApiResult.Err -> result
+        }
     }
 
-    suspend fun deletePushSubscription(origin: String, token: String): ApiResult<PushSubscriptionDto> =
+    /** `DELETE /api/v1/push/subscription` → `{removed}`. */
+    suspend fun deletePushSubscription(origin: String, token: String): ApiResult<Boolean> =
         withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url("$origin/api/v1/push/subscription")
@@ -227,7 +239,10 @@ class ApiClient(
                 .header("Authorization", "Bearer $token")
                 .delete()
                 .build()
-            execute<PushSubscriptionDto>(request)
+            when (val result = execute<PushRemovedDto>(request)) {
+                is ApiResult.Ok -> ApiResult.Ok(result.value.removed)
+                is ApiResult.Err -> result
+            }
         }
 
     private fun authorized(url: String, token: String): Request =

@@ -108,6 +108,20 @@ object Copy {
     const val REMINDERS_OFF = "Reminders off"
     const val REMINDERS_OFF_SUB =
         "UnifiedPush via your own server — no Google. Needs a distributor such as ntfy."
+    // P4 Settings reminders row (design §4.10 / E17; mapped in ReminderStatus.copy()).
+    const val REMINDERS_ON = "Reminders on this device"
+    const val REMINDERS_NO_DISTRIBUTOR = "No UnifiedPush distributor found"
+    const val REMINDERS_REGISTERING = "Registering…"
+    const val REMINDERS_SUB =
+        "UnifiedPush via your own server — no Google. Needs a distributor such as ntfy."
+    const val REMINDERS_NO_DISTRIBUTOR_SUB =
+        "Install a UnifiedPush distributor (for example ntfy with UnifiedPush enabled) to receive reminders."
+    const val REMINDERS_BLOCKED_SUB =
+        "Notifications are blocked for CalendarX — allow them in Android settings."
+    const val REMINDERS_TURN_ON = "Turn on"
+    const val REMINDERS_TURN_OFF = "Turn off"
+    const val REMINDERS_OPEN_DISTRIBUTOR = "Open distributor settings"
+    const val REMINDERS_OPEN_SETTINGS = "Open settings"
     const val SYSTEM = "System"
     const val LIGHT = "Light"
     const val DARK = "Dark"
