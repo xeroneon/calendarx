@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,8 +71,11 @@ class ApiV1DtosTest {
 
     @Test
     fun itemParsesAttendeesAlarmsRecurrenceAndTaskFields() {
+        // Shape emitted by GET /api/calendar/:key (mounted at /api/v1):
+        // res.json({ ok: true, data: { calendar: toCollection(href, href), items: filtered } })
+        // JSON.stringify drops undefined `color`/`description`.
         val raw = """
-            {"ok":true,"data":{"calendar":"/calendars/owner/work/","items":[
+            {"ok":true,"data":{"calendar":{"key":"%2Fcalendars%2Fowner%2Fwork%2F","displayName":"/calendars/owner/work/"},"items":[
               {"uid":"evt1","kind":"event","summary":"Design review","location":"Room 2",
                "description":"Bring notes","attendees":[{"uri":"mailto:alice@example.com","cn":"Alice"}],
                "alarms":[{"action":"DISPLAY","trigger":"-PT15M"}],
@@ -83,7 +87,12 @@ class ApiV1DtosTest {
             ]}}
         """.trimIndent()
         val parsed = json.decodeFromString<ApiEnvelope<ItemListDto>>(raw)
-        val items = parsed.data?.items.orEmpty()
+        val data = parsed.data
+        assertNotNull(data)
+        assertEquals("%2Fcalendars%2Fowner%2Fwork%2F", data?.calendar?.key)
+        assertEquals("/calendars/owner/work/", data?.calendar?.displayName)
+        assertNull(data?.calendar?.color)
+        val items = data?.items.orEmpty()
         assertEquals(2, items.size)
         val event = items[0]
         assertEquals("Design review", event.summary)
