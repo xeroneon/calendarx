@@ -110,7 +110,7 @@ fun EditorScreen(
         mutableStateOf(EditorSession(draft = initial, initialDraft = initial))
     }
     val draft = session.draft
-    var showReminders by remember { mutableStateOf(false) }
+    var showNotifications by remember { mutableStateOf(false) }
     var showRepeats by remember { mutableStateOf(false) }
     var showDuration by remember { mutableStateOf(false) }
     var showCalendar by remember { mutableStateOf(false) }
@@ -153,9 +153,9 @@ fun EditorScreen(
     }
 
     val titleText = when {
-        draft.isEdit && draft.isTask -> "Edit task"
+        draft.isEdit && draft.isTask -> "Edit reminder"
         draft.isEdit -> "Edit event"
-        draft.isTask -> "New task"
+        draft.isTask -> "New reminder"
         else -> "New event"
     }
     val is24 = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
@@ -189,7 +189,7 @@ fun EditorScreen(
                         role = Role.Button,
                         onClick = doSave,
                     )
-                    .semantics { contentDescription = if (draft.isTask) "Save task" else "Save event" },
+                    .semantics { contentDescription = if (draft.isTask) "Save reminder" else "Save event" },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -420,9 +420,9 @@ fun EditorScreen(
             if (!draft.isTask && !draft.allDay) {
                 val labels = draft.alarms.sorted().map { EditorRules.alarmLabelFor(it) }
                 InlineRow(
-                    label = Copy.REMINDERS,
+                    label = Copy.NOTIFICATIONS,
                     value = if (labels.isEmpty()) "Off" else labels.joinToString(", "),
-                    onClick = { showReminders = true },
+                    onClick = { showNotifications = true },
                 )
             }
 
@@ -452,7 +452,7 @@ fun EditorScreen(
                     CxIconView(CxIcon.TRASH, tint = c.dangerText, size = 20.dp)
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (draft.isTask) "Delete task" else "Delete event",
+                        if (draft.isTask) "Delete reminder" else "Delete event",
                         style = CxType.mdSemi,
                         color = c.dangerText,
                     )
@@ -482,12 +482,12 @@ fun EditorScreen(
             },
         )
     }
-    if (showReminders) {
-        RemindersSheet(
+    if (showNotifications) {
+        NotificationsSheet(
             selected = draft.alarms,
-            onDismiss = { showReminders = false },
+            onDismiss = { showNotifications = false },
             onDone = { picked ->
-                showReminders = false
+                showNotifications = false
                 update { it.copy(alarms = picked) }
             },
         )
@@ -532,7 +532,7 @@ fun EditorScreen(
             text = {
                 Column {
                     Text(
-                        "Delete “$displayTitle”? This removes it from the calendar and the task list.",
+                        "Delete “$displayTitle”? This removes it from the calendar and the reminder list.",
                         style = CxType.sm,
                         color = c.textMuted,
                     )
@@ -781,7 +781,7 @@ private fun WeekdayToggles(selected: Set<String>, onToggle: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RemindersSheet(
+private fun NotificationsSheet(
     selected: Set<Int>,
     onDismiss: () -> Unit,
     onDone: (Set<Int>) -> Unit,
@@ -803,7 +803,7 @@ private fun RemindersSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Text("Reminders", style = CxType.lgSemi, color = c.text)
+            Text("Notifications", style = CxType.lgSemi, color = c.text)
             Text("When should CalendarX notify you?", style = CxType.xs, color = c.textMuted)
             Spacer(Modifier.height(8.dp))
             EditorRules.ALARM_PRESETS.forEach { preset ->

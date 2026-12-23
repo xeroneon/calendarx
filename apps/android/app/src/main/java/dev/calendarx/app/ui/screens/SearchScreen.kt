@@ -156,7 +156,7 @@ fun SearchScreen(
             } else if (hits.isEmpty()) {
                 item {
                     Text(
-                        "No events or tasks match “$query”",
+                        "No events or reminders match “$query”",
                         style = CxType.sm,
                         color = c.textMuted,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),

@@ -10,7 +10,7 @@ enum class Tab(val label: String) {
     AGENDA("Agenda"),
     MONTH("Month"),
     WEEK("Week"),
-    TASKS("Tasks"),
+    TASKS("Reminders"),
 }
 
 /** Detail sheet is transient state on the hosting tab, not a route (design §3.1). */

@@ -165,7 +165,7 @@ class PushRulesTest {
     @Test
     fun copyForOnShowsSuccessBadgeAndTurnOff() {
         val row = ReminderStatus.ON.copy(enabled = true)
-        assertEquals("Reminders on this device", row.badge)
+        assertEquals("Notifications on this device", row.badge)
         assertTrue(row.success)
         assertEquals("UnifiedPush via your own server — no Google. Needs a distributor such as ntfy.", row.sub)
         assertEquals(listOf(ReminderActionKind.TURN_OFF), row.actions.map { it.kind })
@@ -175,7 +175,7 @@ class PushRulesTest {
     @Test
     fun copyForOffShowsMutedBadgeAndTurnOn() {
         val row = ReminderStatus.OFF.copy(enabled = false)
-        assertEquals("Reminders off", row.badge)
+        assertEquals("Notifications off", row.badge)
         assertFalse(row.success)
         assertEquals("UnifiedPush via your own server — no Google. Needs a distributor such as ntfy.", row.sub)
         assertEquals(listOf(ReminderActionKind.TURN_ON), row.actions.map { it.kind })
@@ -188,7 +188,7 @@ class PushRulesTest {
         assertEquals("No UnifiedPush distributor found", row.badge)
         assertFalse(row.success)
         assertEquals(
-            "Install a UnifiedPush distributor (for example ntfy with UnifiedPush enabled) to receive reminders.",
+            "Install a UnifiedPush distributor (for example ntfy with UnifiedPush enabled) to receive notifications.",
             row.sub,
         )
         assertEquals(
@@ -208,7 +208,7 @@ class PushRulesTest {
     @Test
     fun copyForBlockedShowsBlockedSubAndSystemSettingsAction() {
         val row = ReminderStatus.BLOCKED.copy(enabled = true)
-        assertEquals("Reminders off", row.badge)
+        assertEquals("Notifications off", row.badge)
         assertFalse(row.success)
         assertEquals("Notifications are blocked for CalendarX — allow them in Android settings.", row.sub)
         assertEquals(
@@ -262,17 +262,17 @@ class PushRulesTest {
     fun reminderPayloadFallsBackForMissingOrMalformedFields() {
         val empty = PushRules.parseReminderPayload("{}")
         assertEquals("CalendarX", empty.title)
-        assertEquals("Calendar reminder", empty.body)
+        assertEquals("Calendar notification", empty.body)
         assertNull(empty.eventKey)
 
         val blank = PushRules.parseReminderPayload("""{"title":"  ","body":"","eventKey":"   "}""")
         assertEquals("CalendarX", blank.title)
-        assertEquals("Calendar reminder", blank.body)
+        assertEquals("Calendar notification", blank.body)
         assertNull(blank.eventKey)
 
         val malformed = PushRules.parseReminderPayload("not json at all")
         assertEquals("CalendarX", malformed.title)
-        assertEquals("Calendar reminder", malformed.body)
+        assertEquals("Calendar notification", malformed.body)
         assertNull(malformed.eventKey)
 
         val notString = PushRules.parseReminderPayload("""{"title":"Standup","eventKey":42}""")

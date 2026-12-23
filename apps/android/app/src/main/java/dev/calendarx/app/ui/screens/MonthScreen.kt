@@ -545,7 +545,7 @@ private fun PanelRow(row: AgendaRow, onClick: () -> Unit) {
             )
             if (isTask) {
                 Spacer(Modifier.width(6.dp))
-                Text("TASK", style = CxType.taskTag, color = c.accent)
+                Text("REMINDER", style = CxType.taskTag, color = c.accent)
             }
         }
         CxDivider()

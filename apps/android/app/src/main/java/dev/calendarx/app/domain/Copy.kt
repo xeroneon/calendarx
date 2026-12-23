@@ -5,13 +5,13 @@ object Copy {
     // E1 Agenda empty
     const val AGENDA_EMPTY_TITLE = "Nothing scheduled in the next two weeks"
     const val AGENDA_EMPTY_BODY =
-        "Events from your CalDAV server and dated tasks will show up here in order."
+        "Events from your CalDAV server and dated reminders will show up here in order."
     const val NEW_EVENT = "New event"
 
-    // E2 Tasks empty
-    const val TASKS_EMPTY_TITLE = "No tasks yet"
-    const val TASKS_EMPTY_BODY = "Tasks live in the same collection as your events (VTODO)."
-    const val NEW_TASK = "New task"
+    // E2 Reminders empty
+    const val TASKS_EMPTY_TITLE = "No reminders yet"
+    const val TASKS_EMPTY_BODY = "Reminders live in the same collection as your events (VTODO)."
+    const val NEW_TASK = "New reminder"
 
     // E3 Error card (read failure)
     const val ERROR_TITLE = "Can't reach your calendar"
@@ -44,7 +44,7 @@ object Copy {
 
     /**
      * Optimistic-write failure banner: says what failed, the reason, and that the
-     * optimistic change was undone (or the task is unchanged), matching E8's tone.
+     * optimistic change was undone (or the reminder is unchanged), matching E8's tone.
      */
     fun writeFailureBanner(verb: String, message: String?, offline: Boolean, unchanged: String): String {
         val reason = if (offline || message.isNullOrBlank()) "You're offline." else message
@@ -52,7 +52,7 @@ object Copy {
     }
 
     const val CHANGE_UNDONE = "Your change was undone."
-    const val TASK_UNCHANGED = "The task is unchanged."
+    const val TASK_UNCHANGED = "The reminder is unchanged."
     const val ITEM_RESTORED = "It's still in your calendar."
 
     // E9 Session expired
@@ -60,7 +60,7 @@ object Copy {
 
     // E10 Validation
     const val EVENT_TITLE_REQUIRED = "Give the event a title before saving."
-    const val TASK_TITLE_REQUIRED = "Give the task a title before saving."
+    const val TASK_TITLE_REQUIRED = "Give the reminder a title before saving."
     const val VALID_DATE_REQUIRED = "Pick a valid date."
 
     // E12 / E13 confirmations
@@ -110,7 +110,7 @@ object Copy {
     const val SETTINGS_TITLE = "Settings"
     const val ACCOUNT = "Account"
     const val CONNECTION = "Connection"
-    const val REMINDERS = "Reminders"
+    const val NOTIFICATIONS = "Notifications"
     const val APPEARANCE = "Appearance"
     const val ABOUT = "About"
     const val SIGN_OUT_ROW = "Sign out"
@@ -118,23 +118,23 @@ object Copy {
     const val SERVER = "Server"
     const val HOME_CALENDAR = "Home Calendar"
     const val PUSH_NOTIFICATIONS = "Push notifications"
-    const val REMINDERS_OFF = "Reminders off"
-    const val REMINDERS_OFF_SUB =
+    const val NOTIFICATIONS_OFF = "Notifications off"
+    const val NOTIFICATIONS_OFF_SUB =
         "UnifiedPush via your own server — no Google. Needs a distributor such as ntfy."
-    // P4 Settings reminders row (design §4.10 / E17; mapped in ReminderStatus.copy()).
-    const val REMINDERS_ON = "Reminders on this device"
-    const val REMINDERS_NO_DISTRIBUTOR = "No UnifiedPush distributor found"
-    const val REMINDERS_REGISTERING = "Registering…"
-    const val REMINDERS_SUB =
+    // P4 Settings notifications row (design §4.10 / E17; mapped in ReminderStatus.copy()).
+    const val NOTIFICATIONS_ON = "Notifications on this device"
+    const val NOTIFICATIONS_NO_DISTRIBUTOR = "No UnifiedPush distributor found"
+    const val NOTIFICATIONS_REGISTERING = "Registering…"
+    const val NOTIFICATIONS_SUB =
         "UnifiedPush via your own server — no Google. Needs a distributor such as ntfy."
-    const val REMINDERS_NO_DISTRIBUTOR_SUB =
-        "Install a UnifiedPush distributor (for example ntfy with UnifiedPush enabled) to receive reminders."
-    const val REMINDERS_BLOCKED_SUB =
+    const val NOTIFICATIONS_NO_DISTRIBUTOR_SUB =
+        "Install a UnifiedPush distributor (for example ntfy with UnifiedPush enabled) to receive notifications."
+    const val NOTIFICATIONS_BLOCKED_SUB =
         "Notifications are blocked for CalendarX — allow them in Android settings."
-    const val REMINDERS_TURN_ON = "Turn on"
-    const val REMINDERS_TURN_OFF = "Turn off"
-    const val REMINDERS_OPEN_DISTRIBUTOR = "Open distributor settings"
-    const val REMINDERS_OPEN_SETTINGS = "Open settings"
+    const val NOTIFICATIONS_TURN_ON = "Turn on"
+    const val NOTIFICATIONS_TURN_OFF = "Turn off"
+    const val NOTIFICATIONS_OPEN_DISTRIBUTOR = "Open distributor settings"
+    const val NOTIFICATIONS_OPEN_SETTINGS = "Open settings"
     const val SYSTEM = "System"
     const val LIGHT = "Light"
     const val DARK = "Dark"
@@ -152,7 +152,7 @@ object Copy {
     const val CLOSE = "Close"
     const val EDIT = "Edit"
     const val UNTITLED_EVENT = "Untitled event"
-    const val UNTITLED_TASK = "Untitled task"
+    const val UNTITLED_TASK = "Untitled reminder"
     const val ITEM_GONE = "That event is no longer in this calendar."
 
     // E19 Editor (P3)
@@ -160,12 +160,12 @@ object Copy {
     const val SAVING = "Saving…"
     const val DELETING = "Deleting…"
     const val DELETE_EVENT_TITLE = "Delete event?"
-    const val DELETE_TASK_TITLE = "Delete task?"
+    const val DELETE_TASK_TITLE = "Delete reminder?"
     const val EDITOR_NOT_AVAILABLE = "The event editor arrives in the next update."
 
-    // E21 Tasks
-    const val TASKS = "Tasks"
-    const val FILTER_TASKS = "Filter tasks"
+    // E21 Reminders
+    const val TASKS = "Reminders"
+    const val FILTER_TASKS = "Filter reminders"
     const val OPEN = "Open"
     const val COMPLETED_GROUP = "Completed"
     const val DUE_TODAY = "Today"
@@ -175,7 +175,7 @@ object Copy {
     const val CLEAR_FILTER = "Clear filter"
 
     // E22 Search
-    const val SEARCH_PLACEHOLDER = "Search events and tasks"
+    const val SEARCH_PLACEHOLDER = "Search events and reminders"
     const val EVENTS = "Events"
     const val ACTIONS = "Actions"
     const val GO_TO_TODAY = "Go to today"

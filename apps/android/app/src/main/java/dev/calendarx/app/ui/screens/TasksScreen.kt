@@ -98,7 +98,7 @@ fun TasksScreen(
         topBar = {
             CxTopBar(
                 title = Copy.TASKS,
-                subtitle = "${tasks.size} tasks",
+                subtitle = "${tasks.size} reminders",
                 actions = {
                     CxIconButton(CxIcon.SETTINGS, Copy.SETTINGS_CD, onSettings, tint = c.textMuted, iconSize = 22)
                 },
@@ -268,7 +268,7 @@ private fun NoMatchLine(query: String, onClear: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "No tasks match “$query”",
+            "No reminders match “$query”",
             style = CxType.sm,
             color = c.textMuted,
             modifier = Modifier.weight(1f),

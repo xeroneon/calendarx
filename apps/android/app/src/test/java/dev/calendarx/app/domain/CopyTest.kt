@@ -8,13 +8,17 @@ class CopyTest {
     fun emptyStatesMatchTheCopyDeck() {
         assertEquals("Nothing scheduled in the next two weeks", Copy.AGENDA_EMPTY_TITLE)
         assertEquals(
-            "Events from your CalDAV server and dated tasks will show up here in order.",
+            "Events from your CalDAV server and dated reminders will show up here in order.",
             Copy.AGENDA_EMPTY_BODY,
         )
         assertEquals("New event", Copy.NEW_EVENT)
-        assertEquals("No tasks yet", Copy.TASKS_EMPTY_TITLE)
-        assertEquals("Tasks live in the same collection as your events (VTODO).", Copy.TASKS_EMPTY_BODY)
-        assertEquals("New task", Copy.NEW_TASK)
+        assertEquals("No reminders yet", Copy.TASKS_EMPTY_TITLE)
+        assertEquals("Reminders live in the same collection as your events (VTODO).", Copy.TASKS_EMPTY_BODY)
+        assertEquals("New reminder", Copy.NEW_TASK)
+        assertEquals("Reminders", Copy.TASKS)
+        assertEquals("Delete reminder?", Copy.DELETE_TASK_TITLE)
+        assertEquals("Give the reminder a title before saving.", Copy.TASK_TITLE_REQUIRED)
+        assertEquals("The reminder is unchanged.", Copy.TASK_UNCHANGED)
     }
 
     @Test
@@ -71,9 +75,17 @@ class CopyTest {
         )
         assertEquals("You'll be signed out and the offline copy cleared.", Copy.CHANGE_SERVER_BODY)
         assertEquals("CalendarX for Android", Copy.APP_NAME)
+        assertEquals("Notifications", Copy.NOTIFICATIONS)
+        assertEquals("Notifications off", Copy.NOTIFICATIONS_OFF)
+        assertEquals("Notifications on this device", Copy.NOTIFICATIONS_ON)
+        assertEquals("No UnifiedPush distributor found", Copy.NOTIFICATIONS_NO_DISTRIBUTOR)
+        assertEquals(
+            "Install a UnifiedPush distributor (for example ntfy with UnifiedPush enabled) to receive notifications.",
+            Copy.NOTIFICATIONS_NO_DISTRIBUTOR_SUB,
+        )
         assertEquals(
             "UnifiedPush via your own server — no Google. Needs a distributor such as ntfy.",
-            Copy.REMINDERS_OFF_SUB,
+            Copy.NOTIFICATIONS_OFF_SUB,
         )
     }
 
@@ -87,12 +99,12 @@ class CopyTest {
         assertEquals("NOTES", Copy.NOTES)
         assertEquals("Completed", Copy.COMPLETED)
         assertEquals("Untitled event", Copy.UNTITLED_EVENT)
-        assertEquals("Untitled task", Copy.UNTITLED_TASK)
+        assertEquals("Untitled reminder", Copy.UNTITLED_TASK)
         assertEquals("That event is no longer in this calendar.", Copy.ITEM_GONE)
-        assertEquals("Filter tasks", Copy.FILTER_TASKS)
+        assertEquals("Filter reminders", Copy.FILTER_TASKS)
         assertEquals("No date", Copy.NO_DATE)
         assertEquals("Clear filter", Copy.CLEAR_FILTER)
-        assertEquals("Search events and tasks", Copy.SEARCH_PLACEHOLDER)
+        assertEquals("Search events and reminders", Copy.SEARCH_PLACEHOLDER)
         assertEquals("Go to today", Copy.GO_TO_TODAY)
         assertEquals("Today", Copy.TODAY)
         assertEquals("Open day", Copy.OPEN_DAY)

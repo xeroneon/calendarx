@@ -84,7 +84,7 @@ object PushRules {
     const val CHANNEL_ID = "event-reminders"
     const val ICON_NAME = "ic_stat_calendar"
     const val DEFAULT_TITLE = "CalendarX"
-    const val DEFAULT_BODY = "Calendar reminder"
+    const val DEFAULT_BODY = "Calendar notification"
 
     /**
      * Distributor-first selection, mirroring the verified Capacitor wrapper logic
@@ -103,7 +103,7 @@ object PushRules {
         }
     }
 
-    /** Settings reminders row state machine (design §4.10 five states). */
+    /** Settings notifications row state machine (design §4.10 five states). */
     fun status(ui: PushUiState): ReminderStatus {
         val local = ui.local
         if (!local.enabled) return ReminderStatus.OFF
@@ -152,40 +152,40 @@ object PushRules {
  */
 fun ReminderStatus.copy(enabled: Boolean = true): ReminderRowCopy = when (this) {
     ReminderStatus.ON -> ReminderRowCopy(
-        badge = Copy.REMINDERS_ON,
+        badge = Copy.NOTIFICATIONS_ON,
         success = true,
-        sub = Copy.REMINDERS_SUB,
-        actions = listOf(ReminderAction(ReminderActionKind.TURN_OFF, Copy.REMINDERS_TURN_OFF)),
+        sub = Copy.NOTIFICATIONS_SUB,
+        actions = listOf(ReminderAction(ReminderActionKind.TURN_OFF, Copy.NOTIFICATIONS_TURN_OFF)),
     )
     ReminderStatus.OFF -> ReminderRowCopy(
-        badge = Copy.REMINDERS_OFF,
+        badge = Copy.NOTIFICATIONS_OFF,
         success = false,
-        sub = Copy.REMINDERS_SUB,
-        actions = listOf(ReminderAction(ReminderActionKind.TURN_ON, Copy.REMINDERS_TURN_ON)),
+        sub = Copy.NOTIFICATIONS_SUB,
+        actions = listOf(ReminderAction(ReminderActionKind.TURN_ON, Copy.NOTIFICATIONS_TURN_ON)),
     )
     ReminderStatus.NO_DISTRIBUTOR -> ReminderRowCopy(
-        badge = Copy.REMINDERS_NO_DISTRIBUTOR,
+        badge = Copy.NOTIFICATIONS_NO_DISTRIBUTOR,
         success = false,
-        sub = Copy.REMINDERS_NO_DISTRIBUTOR_SUB,
+        sub = Copy.NOTIFICATIONS_NO_DISTRIBUTOR_SUB,
         actions = buildList {
-            add(ReminderAction(ReminderActionKind.OPEN_DISTRIBUTOR_SETTINGS, Copy.REMINDERS_OPEN_DISTRIBUTOR))
-            if (enabled) add(ReminderAction(ReminderActionKind.TURN_OFF, Copy.REMINDERS_TURN_OFF))
+            add(ReminderAction(ReminderActionKind.OPEN_DISTRIBUTOR_SETTINGS, Copy.NOTIFICATIONS_OPEN_DISTRIBUTOR))
+            if (enabled) add(ReminderAction(ReminderActionKind.TURN_OFF, Copy.NOTIFICATIONS_TURN_OFF))
         },
     )
     ReminderStatus.BLOCKED -> ReminderRowCopy(
-        badge = Copy.REMINDERS_OFF,
+        badge = Copy.NOTIFICATIONS_OFF,
         success = false,
-        sub = Copy.REMINDERS_BLOCKED_SUB,
+        sub = Copy.NOTIFICATIONS_BLOCKED_SUB,
         actions = buildList {
-            add(ReminderAction(ReminderActionKind.OPEN_NOTIFICATION_SETTINGS, Copy.REMINDERS_OPEN_SETTINGS))
-            if (enabled) add(ReminderAction(ReminderActionKind.TURN_OFF, Copy.REMINDERS_TURN_OFF))
+            add(ReminderAction(ReminderActionKind.OPEN_NOTIFICATION_SETTINGS, Copy.NOTIFICATIONS_OPEN_SETTINGS))
+            if (enabled) add(ReminderAction(ReminderActionKind.TURN_OFF, Copy.NOTIFICATIONS_TURN_OFF))
         },
     )
     ReminderStatus.REGISTERING -> ReminderRowCopy(
-        badge = Copy.REMINDERS_REGISTERING,
+        badge = Copy.NOTIFICATIONS_REGISTERING,
         success = false,
-        sub = Copy.REMINDERS_SUB,
-        actions = listOf(ReminderAction(ReminderActionKind.TURN_OFF, Copy.REMINDERS_TURN_OFF)),
+        sub = Copy.NOTIFICATIONS_SUB,
+        actions = listOf(ReminderAction(ReminderActionKind.TURN_OFF, Copy.NOTIFICATIONS_TURN_OFF)),
     )
 }
 

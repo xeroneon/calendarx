@@ -121,7 +121,7 @@ fun CxDetailSheet(
         }
         val isTask = item.kind == "task"
         val title = item.summary?.takeIf { it.isNotBlank() } ?: if (isTask) Copy.UNTITLED_TASK else Copy.UNTITLED_EVENT
-        val kindLabel = if (isTask) "Task" else "Event"
+        val kindLabel = if (isTask) "Reminder" else "Event"
         val calendarName = snapshot.collectionName(calendarKey)
         val dotColor = parseCxColor(snapshot.collectionColor(calendarKey)) ?: c.accent
         val occurrence = findOccurrence(snapshot, item, calendarKey, date, zone)
@@ -171,7 +171,7 @@ fun CxDetailSheet(
             if (repeatsLabel != null) DetailRow(Copy.REPEATS, repeatsLabel)
             if (location != null) DetailRow(Copy.LOCATION, location)
             if (attendees.isNotBlank()) DetailRow(Copy.ATTENDEES, attendees)
-            if (reminders.isNotBlank()) DetailRow(Copy.REMINDERS, reminders)
+            if (reminders.isNotBlank()) DetailRow(Copy.NOTIFICATIONS, reminders)
             if (notes != null) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
                     Text(Copy.NOTES, style = CxType.overline, color = c.textMuted)
@@ -235,7 +235,7 @@ fun CxDetailSheet(
             },
             text = {
                 Text(
-                    "Delete “$itemTitle”? This removes it from the calendar and the task list.",
+                    "Delete “$itemTitle”? This removes it from the calendar and the reminder list.",
                     style = CxType.sm,
                     color = c.textMuted,
                 )

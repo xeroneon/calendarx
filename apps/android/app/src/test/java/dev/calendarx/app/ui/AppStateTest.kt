@@ -12,6 +12,14 @@ class AppStateTest {
     private val today = LocalDate.of(2026, 12, 22)
 
     @Test
+    fun tabLabelsNameTheRemindersTab() {
+        assertEquals(
+            listOf("Agenda", "Month", "Week", "Reminders"),
+            Tab.entries.map { it.label },
+        )
+    }
+
+    @Test
     fun startsAtOriginByDefault() {
         val state = AppState(AppScreen.Origin, today)
         assertEquals(AppScreen.Origin, state.screen)

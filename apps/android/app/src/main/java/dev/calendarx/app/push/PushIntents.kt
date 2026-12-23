@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 
-/** Intents fired by the Settings reminders row actions (design §4.10). */
+/** Intents fired by the Settings notifications row actions (design §4.10). */
 object PushIntents {
 
     /** System notification settings for CalendarX (blocked-permission state). */

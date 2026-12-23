@@ -206,8 +206,8 @@ fun SettingsScreen(
                 }
             }
 
-            SectionTitle(Copy.REMINDERS)
-            val reminderRow = pushStatus.copy(pushEnabled)
+            SectionTitle(Copy.NOTIFICATIONS)
+            val notificationRow = pushStatus.copy(pushEnabled)
             SettingsCard {
                 Column(
                     modifier = Modifier
@@ -221,28 +221,28 @@ fun SettingsScreen(
                         Text(Copy.PUSH_NOTIFICATIONS, style = CxType.mdMedium, color = c.text)
                         Spacer(Modifier.width(8.dp))
                         Row(
-                            modifier = Modifier.semantics { stateDescription = reminderRow.badge },
+                            modifier = Modifier.semantics { stateDescription = notificationRow.badge },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (reminderRow.success) {
+                            if (notificationRow.success) {
                                 CxIconView(CxIcon.CHECK, size = 14.dp, tint = c.successText)
                                 Spacer(Modifier.width(4.dp))
                             }
                             Text(
-                                reminderRow.badge,
+                                notificationRow.badge,
                                 style = CxType.xsSemi,
-                                color = if (reminderRow.success) c.successText else c.textMuted,
+                                color = if (notificationRow.success) c.successText else c.textMuted,
                             )
                         }
                     }
                     Spacer(Modifier.height(2.dp))
-                    Text(reminderRow.sub, style = CxType.xs, color = c.textMuted)
-                    if (reminderRow.actions.isNotEmpty()) {
+                    Text(notificationRow.sub, style = CxType.xs, color = c.textMuted)
+                    if (notificationRow.actions.isNotEmpty()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            reminderRow.actions.forEach { action ->
+                            notificationRow.actions.forEach { action ->
                                 val onClick = when (action.kind) {
                                     ReminderActionKind.TURN_ON -> onPushEnable
                                     ReminderActionKind.TURN_OFF -> onPushDisable

@@ -169,7 +169,7 @@ fun AgendaScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    "No date · ${agenda.undated.size} tasks",
+                                    "No date · ${agenda.undated.size} reminders",
                                     style = CxType.smSemi,
                                     color = c.text,
                                     modifier = Modifier.semantics { heading() },
@@ -246,7 +246,7 @@ fun AgendaListRow(
                         append(row.timeLabel)
                         append(", ")
                         append(row.summary)
-                        if (isTask) append(", task") else append(", Event")
+                        if (isTask) append(", reminder") else append(", Event")
                     }
                 },
             verticalAlignment = Alignment.CenterVertically,
@@ -315,7 +315,7 @@ fun AgendaListRow(
             if (isTask) {
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "TASK",
+                    "REMINDER",
                     style = CxType.taskTag,
                     color = if (row.completed) c.textMuted else c.accent,
                 )
