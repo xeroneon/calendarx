@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- P0 walking-skeleton chrome. Visual design is owned by the design lane; P0 keeps a plain
+         dark shell so the server → login → agenda loop is readable on the phone. -->
+    <style name="Theme.CalendarX" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/calendarx_window</item>
+        <item name="android:statusBarColor">@color/calendarx_window</item>
+        <item name="android:navigationBarColor">@color/calendarx_window</item>
+    </style>
+
+    <color name="calendarx_window">#FF111318</color>
+    <color name="ic_launcher_background">#FF1A73E8</color>
+</resources>
