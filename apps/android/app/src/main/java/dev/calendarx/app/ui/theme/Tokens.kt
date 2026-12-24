@@ -259,11 +259,6 @@ object CxType {
     val detailValue = md
 
     // XER-910 Agenda day view
-    val pillLabel = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Medium,
-        fontSize = 11.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum",
-    )
-    val pillLabelSelected = pillLabel.copy(fontWeight = FontWeight.SemiBold)
     val agendaCaption = TextStyle(
         fontFamily = InterFamily, fontWeight = FontWeight.Normal,
         fontSize = 13.sp, lineHeight = 18.sp,
@@ -322,13 +317,16 @@ object CxDims {
     val screenGutter = 16.dp
     val sheetPeek = 468.dp
 
-    // XER-910 Agenda day view (design addendum §7)
+    // XER-910 Agenda day view (design addendum §7; day switcher rev 4)
     val daySwitcherRow = 52.dp
-    val dayPill = 264.dp
-    val dayPillHeight = 36.dp
-    val dayPillSegment = 30.dp
-    val dayPillPad = 3.dp
-    val dayPillSegPad = 5.dp
+    val daySwitcherArrow = 40.dp
+    val daySwitcherPillW = 240.dp
+    val daySwitcherPillH = 40.dp
+    val daySwitcherPillR = 20.dp
+    val daySwitcherPillPad = 20.dp
+    val daySwitcherGap = 4.dp
+    val daySwitcherGlyph = 16.dp
+    val daySwitcherLabelMax = 180.dp
     val agendaStrip = 28.dp
     val agendaChipH = 20.dp
     val agendaChipRadius = 4.dp

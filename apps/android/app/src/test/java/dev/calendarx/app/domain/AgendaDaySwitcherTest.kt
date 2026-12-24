@@ -1,7 +1,6 @@
 package dev.calendarx.app.domain
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 import java.util.Locale
@@ -10,41 +9,75 @@ class AgendaDaySwitcherTest {
     private val today = LocalDate.of(2026, 12, 22)
 
     @Test
-    fun selectedSegmentRelativeToToday() {
-        assertEquals(1, DayAgenda.selectedSegment(today.minusDays(1), today))
-        assertEquals(2, DayAgenda.selectedSegment(today, today))
-        assertEquals(3, DayAgenda.selectedSegment(today.plusDays(1), today))
-        assertEquals(4, DayAgenda.selectedSegment(LocalDate.of(2026, 12, 26), today))
-        assertEquals(4, DayAgenda.selectedSegment(LocalDate.of(2027, 2, 6), today))
-        assertEquals(4, DayAgenda.selectedSegment(LocalDate.of(2026, 12, 20), today))
+    fun daySwitcherLabelIsRelativeOnlyOnThoseExactDays() {
+        assertEquals("Yesterday", DayAgenda.daySwitcherLabel(today.minusDays(1), today, Locale.US))
+        assertEquals("Today", DayAgenda.daySwitcherLabel(today, today, Locale.US))
+        assertEquals("Tomorrow", DayAgenda.daySwitcherLabel(today.plusDays(1), today, Locale.US))
     }
 
     @Test
-    fun pillDateLabelUsesShortWeekdayDayMonth() {
+    fun daySwitcherLabelUsesShortDateForOtherDays() {
+        assertEquals("Thu 24 Dec", DayAgenda.daySwitcherLabel(today.plusDays(2), today, Locale.US))
+        assertEquals("Sun 20 Dec", DayAgenda.daySwitcherLabel(today.minusDays(2), today, Locale.US))
+        assertEquals("Fri 25 Dec", DayAgenda.daySwitcherLabel(LocalDate.of(2026, 12, 25), today, Locale.US))
+        assertEquals("Wed 30 Sep", DayAgenda.daySwitcherLabel(LocalDate.of(2026, 9, 30), today, Locale.US))
+        assertEquals("Sat 6 Feb", DayAgenda.daySwitcherLabel(LocalDate.of(2027, 2, 6), today, Locale.US))
+    }
+
+    @Test
+    fun daySwitcherLabelCrossesYearBoundary() {
+        val newYearsEve = LocalDate.of(2026, 12, 31)
+        assertEquals("Yesterday", DayAgenda.daySwitcherLabel(LocalDate.of(2026, 12, 30), newYearsEve, Locale.US))
+        assertEquals("Today", DayAgenda.daySwitcherLabel(newYearsEve, newYearsEve, Locale.US))
+        assertEquals("Tomorrow", DayAgenda.daySwitcherLabel(LocalDate.of(2027, 1, 1), newYearsEve, Locale.US))
+        assertEquals("Sat 2 Jan", DayAgenda.daySwitcherLabel(LocalDate.of(2027, 1, 2), newYearsEve, Locale.US))
+
+        val newYearsDay = LocalDate.of(2027, 1, 1)
+        assertEquals("Yesterday", DayAgenda.daySwitcherLabel(LocalDate.of(2026, 12, 31), newYearsDay, Locale.US))
+        assertEquals("Today", DayAgenda.daySwitcherLabel(newYearsDay, newYearsDay, Locale.US))
+        assertEquals("Tomorrow", DayAgenda.daySwitcherLabel(LocalDate.of(2027, 1, 2), newYearsDay, Locale.US))
+        assertEquals("Wed 30 Dec", DayAgenda.daySwitcherLabel(LocalDate.of(2026, 12, 30), newYearsDay, Locale.US))
+    }
+
+    @Test
+    fun daySwitcherLabelHandlesLeapDay() {
+        val beforeLeap = LocalDate.of(2028, 2, 28)
+        assertEquals("Tomorrow", DayAgenda.daySwitcherLabel(LocalDate.of(2028, 2, 29), beforeLeap, Locale.US))
+        val leapDay = LocalDate.of(2028, 2, 29)
+        assertEquals("Yesterday", DayAgenda.daySwitcherLabel(LocalDate.of(2028, 2, 28), leapDay, Locale.US))
+        assertEquals("Today", DayAgenda.daySwitcherLabel(leapDay, leapDay, Locale.US))
+        assertEquals("Tomorrow", DayAgenda.daySwitcherLabel(LocalDate.of(2028, 3, 1), leapDay, Locale.US))
+        assertEquals("Thu 2 Mar", DayAgenda.daySwitcherLabel(LocalDate.of(2028, 3, 2), leapDay, Locale.US))
+    }
+
+    @Test
+    fun daySwitcherDescriptionCarriesTheFullDate() {
+        assertEquals("Today", DayAgenda.daySwitcherDescription(today, today, Locale.US))
+        assertEquals(
+            "Tomorrow, Wednesday 23 December",
+            DayAgenda.daySwitcherDescription(today.plusDays(1), today, Locale.US),
+        )
+        assertEquals(
+            "Yesterday, Monday 21 December",
+            DayAgenda.daySwitcherDescription(today.minusDays(1), today, Locale.US),
+        )
+        assertEquals(
+            "Friday 25 December",
+            DayAgenda.daySwitcherDescription(LocalDate.of(2026, 12, 25), today, Locale.US),
+        )
+    }
+
+    @Test
+    fun dayDateAndFullDateLabelsUnchanged() {
         assertEquals("Tue 22 Dec", DayAgenda.dayDateLabel(LocalDate.of(2026, 12, 22), Locale.US))
         assertEquals("Sat 6 Feb", DayAgenda.dayDateLabel(LocalDate.of(2027, 2, 6), Locale.US))
         assertEquals("Mon 11 Jan", DayAgenda.dayDateLabel(LocalDate.of(2027, 1, 11), Locale.US))
+        assertEquals("Tuesday 22 December", DayAgenda.fullDateLabel(LocalDate.of(2026, 12, 22), Locale.US))
+        assertEquals("Friday 25 December", DayAgenda.fullDateLabel(LocalDate.of(2026, 12, 25), Locale.US))
     }
 
     @Test
-    fun switcherLabelsAreFourFixedPlusViewedDate() {
-        assertEquals(
-            listOf("Yesterday", "Today", "Tomorrow", "Sat 26 Dec"),
-            DayAgenda.switcherLabels(LocalDate.of(2026, 12, 26), today, Locale.US),
-        )
-        assertEquals(
-            listOf("Yesterday", "Today", "Tomorrow", "Tue 22 Dec"),
-            DayAgenda.switcherLabels(today, today, Locale.US),
-        )
-    }
-
-    @Test
-    fun segmentTargetsAndPreviousNextStepByOneDay() {
-        assertEquals(today.minusDays(1), DayAgenda.segmentDate(1, today))
-        assertEquals(today, DayAgenda.segmentDate(2, today))
-        assertEquals(today.plusDays(1), DayAgenda.segmentDate(3, today))
-        assertNull(DayAgenda.segmentDate(4, today))
-
+    fun previousAndNextDayStepByOneAcrossBoundaries() {
         assertEquals(LocalDate.of(2026, 12, 21), DayAgenda.previousDay(today))
         assertEquals(LocalDate.of(2026, 12, 23), DayAgenda.nextDay(today))
         // No clamping: crossing month, year and leap-day boundaries simply steps one day.
@@ -52,16 +85,5 @@ class AgendaDaySwitcherTest {
         assertEquals(LocalDate.of(2027, 1, 1), DayAgenda.nextDay(LocalDate.of(2026, 12, 31)))
         assertEquals(LocalDate.of(2027, 2, 28), DayAgenda.previousDay(LocalDate.of(2027, 3, 1)))
         assertEquals(LocalDate.of(2028, 2, 29), DayAgenda.nextDay(LocalDate.of(2028, 2, 28)))
-    }
-
-    @Test
-    fun segmentDescriptionsCarryTheFullDate() {
-        assertEquals("Yesterday, Monday 21 December", DayAgenda.segmentDescription(1, today, today, Locale.US))
-        assertEquals("Today, Tuesday 22 December", DayAgenda.segmentDescription(2, today, today, Locale.US))
-        assertEquals("Tomorrow, Wednesday 23 December", DayAgenda.segmentDescription(3, today, today, Locale.US))
-        assertEquals(
-            "Choose a date. Showing Saturday 26 December",
-            DayAgenda.segmentDescription(4, LocalDate.of(2026, 12, 26), today, Locale.US),
-        )
     }
 }

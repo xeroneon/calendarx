@@ -73,19 +73,29 @@ class TargetsTest {
         assertTrue(Copy.REFRESH_CD == "Refresh calendar")
     }
 
-    // XER-910 Agenda day view targets (§6)
+    // XER-910 Agenda day view targets (§6; day switcher rev 4 per XER-919 design)
     @Test
     fun agendaDaySwitcherTargetsMatchTheAddendum() {
         assertEquals(48f, CxDims.iconButton.value) // previous / next arrows
         assertEquals(52f, CxDims.daySwitcherRow.value)
-        assertEquals(264f, CxDims.dayPill.value)
-        assertEquals(36f, CxDims.dayPillHeight.value)
-        assertEquals(30f, CxDims.dayPillSegment.value)
-        assertEquals(3f, CxDims.dayPillPad.value)
-        assertEquals(5f, CxDims.dayPillSegPad.value)
-        // Pill segment hit area is the 52 dp row band (36 pill + 8 top + 8 bottom slop).
-        assertEquals(52f, CxDims.daySwitcherRow.value)
-        assertTrue(CxDims.daySwitcherRow.value - CxDims.dayPillHeight.value == 16f)
+        assertEquals(40f, CxDims.daySwitcherArrow.value)
+        assertEquals(240f, CxDims.daySwitcherPillW.value)
+        assertEquals(40f, CxDims.daySwitcherPillH.value)
+        assertEquals(20f, CxDims.daySwitcherPillR.value)
+        assertEquals(20f, CxDims.daySwitcherPillPad.value)
+        assertEquals(4f, CxDims.daySwitcherGap.value)
+        assertEquals(16f, CxDims.daySwitcherGlyph.value)
+        assertEquals(180f, CxDims.daySwitcherLabelMax.value)
+        // Visuals inside the row: 6 dp above/below the 40 dp capsule; 4 dp beside the 40 dp circle;
+        // the 264 dp capsule hit target is the 360 dp width minus two 48 dp arrow targets.
+        assertEquals(12f, CxDims.daySwitcherRow.value - CxDims.daySwitcherPillH.value)
+        assertEquals(8f, CxDims.iconButton.value - CxDims.daySwitcherArrow.value)
+        assertEquals(264f, 360f - 2 * CxDims.iconButton.value)
+        assertEquals(
+            CxDims.daySwitcherPillW.value,
+            CxDims.daySwitcherLabelMax.value + 2 * CxDims.daySwitcherPillPad.value +
+                CxDims.daySwitcherGap.value + CxDims.daySwitcherGlyph.value,
+        )
     }
 
     @Test
@@ -104,11 +114,10 @@ class TargetsTest {
     }
 
     @Test
-    fun agendaPillLabelTokensMatchTheAddendum() {
-        assertEquals(11f, CxType.pillLabel.fontSize.value)
-        assertEquals(15f, CxType.pillLabel.lineHeight.value)
-        assertEquals(androidx.compose.ui.text.font.FontWeight.Medium, CxType.pillLabel.fontWeight)
-        assertEquals(androidx.compose.ui.text.font.FontWeight.SemiBold, CxType.pillLabelSelected.fontWeight)
+    fun agendaSwitcherLabelUsesMdSemi() {
+        assertEquals(14f, CxType.mdSemi.fontSize.value)
+        assertEquals(20f, CxType.mdSemi.lineHeight.value)
+        assertEquals(androidx.compose.ui.text.font.FontWeight.SemiBold, CxType.mdSemi.fontWeight)
     }
 
     @Test

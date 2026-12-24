@@ -124,7 +124,6 @@ fun AgendaScreen(
             DaySwitcher(
                 viewed = viewed,
                 today = today,
-                onPick = { onAnchorChange(it) },
                 onPrev = { onAnchorChange(DayAgenda.previousDay(viewed)) },
                 onNext = { onAnchorChange(DayAgenda.nextDay(viewed)) },
                 onPickDate = { showDatePicker = true },

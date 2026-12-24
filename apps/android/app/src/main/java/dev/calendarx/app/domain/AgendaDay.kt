@@ -377,26 +377,6 @@ data class DayAgenda(
 
         // ── Day switcher helpers (§2) ───────────────────────────────────────────
 
-        const val SEGMENT_YESTERDAY = 1
-        const val SEGMENT_TODAY = 2
-        const val SEGMENT_TOMORROW = 3
-        const val SEGMENT_DATE = 4
-
-        fun selectedSegment(viewed: LocalDate, today: LocalDate): Int = when (viewed) {
-            today.minusDays(1) -> SEGMENT_YESTERDAY
-            today -> SEGMENT_TODAY
-            today.plusDays(1) -> SEGMENT_TOMORROW
-            else -> SEGMENT_DATE
-        }
-
-        /** Target date for segments 1–3. */
-        fun segmentDate(segment: Int, today: LocalDate): LocalDate? = when (segment) {
-            SEGMENT_YESTERDAY -> today.minusDays(1)
-            SEGMENT_TODAY -> today
-            SEGMENT_TOMORROW -> today.plusDays(1)
-            else -> null
-        }
-
         fun previousDay(viewed: LocalDate): LocalDate = viewed.minusDays(1)
         fun nextDay(viewed: LocalDate): LocalDate = viewed.plusDays(1)
 
@@ -406,28 +386,31 @@ data class DayAgenda(
         fun fullDateLabel(date: LocalDate, locale: Locale = Locale.getDefault()): String =
             DateTimeFormatter.ofPattern("EEEE d MMMM", locale).format(date)
 
-        fun switcherLabels(
+        /**
+         * One label for the viewed day (§2.2): Yesterday / Today / Tomorrow only on those exact
+         * dates, otherwise the short date (`EEE d MMM`, e.g. "Fri 25 Dec").
+         */
+        fun daySwitcherLabel(
             viewed: LocalDate,
             today: LocalDate,
             locale: Locale = Locale.getDefault(),
-        ): List<String> = listOf(
-            Copy.AGENDA_YESTERDAY,
-            Copy.AGENDA_TODAY,
-            Copy.AGENDA_TOMORROW,
-            dayDateLabel(viewed, locale),
-        )
+        ): String = when (viewed) {
+            today.minusDays(1) -> Copy.AGENDA_YESTERDAY
+            today -> Copy.AGENDA_TODAY
+            today.plusDays(1) -> Copy.AGENDA_TOMORROW
+            else -> dayDateLabel(viewed, locale)
+        }
 
-        /** Accessibility content description per segment (§6). */
-        fun segmentDescription(
-            segment: Int,
+        /** Accessibility content description for the day capsule (§6). */
+        fun daySwitcherDescription(
             viewed: LocalDate,
             today: LocalDate,
             locale: Locale = Locale.getDefault(),
-        ): String = when (segment) {
-            SEGMENT_YESTERDAY -> "Yesterday, ${fullDateLabel(today.minusDays(1), locale)}"
-            SEGMENT_TODAY -> "Today, ${fullDateLabel(today, locale)}"
-            SEGMENT_TOMORROW -> "Tomorrow, ${fullDateLabel(today.plusDays(1), locale)}"
-            else -> "Choose a date. Showing ${fullDateLabel(viewed, locale)}"
+        ): String = when (viewed) {
+            today -> Copy.AGENDA_TODAY
+            today.plusDays(1) -> "${Copy.AGENDA_TOMORROW}, ${fullDateLabel(today.plusDays(1), locale)}"
+            today.minusDays(1) -> "${Copy.AGENDA_YESTERDAY}, ${fullDateLabel(today.minusDays(1), locale)}"
+            else -> fullDateLabel(viewed, locale)
         }
 
         // ── Read-state mapping (§4.2) ───────────────────────────────────────────

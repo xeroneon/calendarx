@@ -1,22 +1,29 @@
 package dev.calendarx.app.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -26,10 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,15 +47,16 @@ import java.time.LocalDate
 import java.util.Locale
 
 /**
- * Day switcher header (XER-910 §2): 52 dp row, 48 dp previous/next arrows either side of a
- * 264×36 Yesterday / Today / Tomorrow / viewed-date pill. Segments and arrows are pure wiring;
- * the viewed date is the Tabs `anchor` owned by [dev.calendarx.app.ui.AppState].
+ * Day switcher header (design rev 4, §2): 52 dp row with two 48 dp arrow targets holding
+ * 40 dp tonal circles, either side of one fixed 240×40 capsule. The capsule carries ONE label
+ * for the viewed day (Yesterday / Today / Tomorrow only on those exact dates, otherwise the
+ * short date), a 16 dp chevron-down and the 264×52 date-picker target. There is no segment
+ * selection; the viewed date is the Tabs `anchor` owned by [dev.calendarx.app.ui.AppState].
  */
 @Composable
 fun DaySwitcher(
     viewed: LocalDate,
     today: LocalDate,
-    onPick: (LocalDate) -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onPickDate: () -> Unit,
@@ -65,10 +71,9 @@ fun DaySwitcher(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DayArrow(CxIcon.CHEVRON_LEFT, "Previous day", onPrev)
-        DayPill(
+        DayCapsule(
             viewed = viewed,
             today = today,
-            onPick = onPick,
             onPickDate = onPickDate,
             modifier = Modifier
                 .weight(1f)
@@ -88,14 +93,20 @@ private fun DayArrow(
     val c = LocalCxColors.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val circle by animateColorAsState(
-        targetValue = if (pressed) c.surfaceHover else Color.Transparent,
+    val focused by interaction.collectIsFocusedAsState()
+    val fill by animateColorAsState(
+        targetValue = if (pressed) c.surfaceActive else c.surfaceHover,
         animationSpec = tween(CxMotion.fast),
-        label = "dayArrowPress",
+        label = "dayArrowFill",
+    )
+    val restingBorder by animateColorAsState(
+        targetValue = if (pressed) c.borderHover else c.border,
+        animationSpec = tween(CxMotion.fast),
+        label = "dayArrowBorder",
     )
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(CxDims.iconButton)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -107,121 +118,97 @@ private fun DayArrow(
     ) {
         Box(
             Modifier
-                .size(36.dp)
+                .size(CxDims.daySwitcherArrow)
                 .clip(CircleShape)
-                .background(circle),
+                .background(fill)
+                .border(
+                    width = if (focused) 2.dp else 1.dp,
+                    color = if (focused) c.accent else restingBorder,
+                    shape = CircleShape,
+                ),
         )
         CxIconView(icon, tint = c.text, size = 24.dp)
     }
 }
 
 @Composable
-private fun DayPill(
+private fun DayCapsule(
     viewed: LocalDate,
     today: LocalDate,
-    onPick: (LocalDate) -> Unit,
     onPickDate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = LocalCxColors.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val locale = Locale.getDefault()
-    val selectedSegment = DayAgenda.selectedSegment(viewed, today)
-    val labels = DayAgenda.switcherLabels(viewed, today, locale)
-    val pillShape = RoundedCornerShape(18.dp)
-    val segmentShape = RoundedCornerShape(15.dp)
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        // Visual capsule: 36 dp tall, centered in the 52 dp row.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(CxDims.dayPillHeight)
-                .clip(pillShape)
-                .background(c.surfaceHover)
-                .border(1.dp, c.border, pillShape),
-        )
-        // Touch layer: the full 52 dp row height so every segment meets the 48 dp target.
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = CxDims.dayPillPad)
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            for (segment in 1..3) {
-                val isSelected = selectedSegment == segment
-                val date = DayAgenda.segmentDate(segment, today) ?: continue
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .selectable(
-                            selected = isSelected,
-                            role = Role.RadioButton,
-                            onClick = { onPick(date) },
-                        )
-                        .semantics {
-                            contentDescription = DayAgenda.segmentDescription(segment, viewed, today, locale)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PillSegmentLabel(
-                        label = labels[segment - 1],
-                        selected = isSelected,
-                        shape = segmentShape,
-                        modifier = Modifier.padding(horizontal = CxDims.dayPillSegPad),
-                    )
-                }
-            }
-            val dateSelected = selectedSegment == 4
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = "Open date picker",
-                        onClick = onPickDate,
-                    )
-                    .semantics {
-                        selected = dateSelected
-                        contentDescription = DayAgenda.segmentDescription(4, viewed, today, locale)
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                PillSegmentLabel(
-                    label = labels[3],
-                    selected = dateSelected,
-                    shape = segmentShape,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = CxDims.dayPillSegPad),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PillSegmentLabel(
-    label: String,
-    selected: Boolean,
-    shape: RoundedCornerShape,
-    modifier: Modifier = Modifier,
-) {
-    val c = LocalCxColors.current
+    val label = DayAgenda.daySwitcherLabel(viewed, today, locale)
+    val description = DayAgenda.daySwitcherDescription(viewed, today, locale)
+    val fill by animateColorAsState(
+        targetValue = if (pressed) c.surfaceActive else c.surfaceHover,
+        animationSpec = tween(CxMotion.fast),
+        label = "dayCapsuleFill",
+    )
+    val restingBorder by animateColorAsState(
+        targetValue = if (pressed) c.borderHover else c.border,
+        animationSpec = tween(CxMotion.fast),
+        label = "dayCapsuleBorder",
+    )
+    val shape = RoundedCornerShape(CxDims.daySwitcherPillR)
     Box(
         modifier = modifier
-            .height(CxDims.dayPillSegment)
-            .clip(shape)
-            .background(if (selected) c.accentFill else Color.Transparent),
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClickLabel = "Change date",
+                onClick = onPickDate,
+            )
+            .semantics(mergeDescendants = true) { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            style = if (selected) CxType.pillLabelSelected else CxType.pillLabel,
-            color = if (selected) c.onAccent else c.textSubtle,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Visual capsule: fixed 240×40, centred in the 264×52 hit target.
+        Box(
+            Modifier
+                .size(CxDims.daySwitcherPillW, CxDims.daySwitcherPillH)
+                .clip(shape)
+                .background(fill)
+                .border(
+                    width = if (focused) 2.dp else 1.dp,
+                    color = if (focused) c.accent else restingBorder,
+                    shape = shape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = CxDims.daySwitcherPillPad),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                AnimatedContent(
+                    targetState = label,
+                    transitionSpec = {
+                        fadeIn(tween(CxMotion.base, easing = CxMotion.easeOut)) togetherWith
+                            fadeOut(tween(90, easing = CxMotion.easeIn))
+                    },
+                    label = "daySwitcherLabel",
+                ) { text ->
+                    Text(
+                        text = text,
+                        style = CxType.mdSemi.copy(fontFeatureSettings = "tnum"),
+                        color = c.text,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = CxDims.daySwitcherLabelMax),
+                    )
+                }
+                Spacer(Modifier.width(CxDims.daySwitcherGap))
+                CxIconView(CxIcon.CHEVRON_DOWN, tint = c.textMuted, size = CxDims.daySwitcherGlyph)
+            }
+        }
     }
 }
