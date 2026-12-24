@@ -772,6 +772,7 @@ fun CalendarXApp(
                         onSearch = { state.openSearch() },
                         onSelectTab = { state.selectTab(it) },
                         onOpenDay = { state.openDay(it) },
+                        onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
                         onCreate = { openNewEditor("event", screen.anchor, null, null, null) },
                     )
                     Tab.TASKS -> TasksScreen(

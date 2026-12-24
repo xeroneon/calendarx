@@ -3,6 +3,7 @@ package dev.calendarx.app.ui.screens
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,17 +26,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +55,7 @@ import dev.calendarx.app.domain.Labels
 import dev.calendarx.app.domain.MonthGrid
 import dev.calendarx.app.domain.ReadState
 import dev.calendarx.app.domain.SpanModel
+import dev.calendarx.app.domain.WeekTapBox
 import dev.calendarx.app.ui.SyncUi
 import dev.calendarx.app.ui.Tab
 import dev.calendarx.app.ui.components.CxDivider
@@ -87,6 +93,7 @@ fun WeekScreen(
     onSearch: () -> Unit,
     onSelectTab: (Tab) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
+    onOpenDetail: (calendarKey: String, uid: String, date: LocalDate?) -> Unit,
     onCreate: () -> Unit,
 ) {
     val c = LocalCxColors.current
@@ -158,7 +165,13 @@ fun WeekScreen(
     ) {
         Column(Modifier.fillMaxSize()) {
             WeekDayHeaders(days, byDay, allDayByDay, today, zone, onOpenDay)
-            WeekAllDayStrip(days, allDayByDay, visible = !cold && !outside, dark = dark)
+            WeekAllDayStrip(
+                days,
+                allDayByDay,
+                onOpenDetail = onOpenDetail,
+                visible = !cold && !outside,
+                dark = dark,
+            )
             CxDivider()
             when {
                 state is ReadState.Loading -> WeekSkeleton()
@@ -199,6 +212,7 @@ fun WeekScreen(
                         today = today,
                         nowMinute = nowMinute,
                         dark = dark,
+                        onOpenDetail = onOpenDetail,
                         modifier = Modifier.fillMaxWidth().weight(1f),
                     )
                 }
@@ -265,6 +279,7 @@ private fun WeekDayHeaders(
 private fun WeekAllDayStrip(
     days: List<LocalDate>,
     allDayByDay: Map<LocalDate, List<AgendaOccurrence>>,
+    onOpenDetail: (calendarKey: String, uid: String, date: LocalDate?) -> Unit,
     visible: Boolean,
     dark: Boolean,
 ) {
@@ -292,7 +307,11 @@ private fun WeekAllDayStrip(
                                 .fillMaxWidth()
                                 .height(11.dp)
                                 .clip(RoundedCornerShape(3.dp))
-                                .background(softFill(color, c.surfaceHover, if (dark) 0.18f else 0.14f)),
+                                .background(softFill(color, c.surfaceHover, if (dark) 0.18f else 0.14f))
+                                .clickable(role = Role.Button) { onOpenDetail(occ.calendarKey, occ.uid, date) }
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = "Open ${occ.summary.ifBlank { "(untitled)" }}"
+                                },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
@@ -326,10 +345,12 @@ private fun WeekTimeGrid(
     today: LocalDate,
     nowMinute: Int,
     dark: Boolean,
+    onOpenDetail: (calendarKey: String, uid: String, date: LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = LocalCxColors.current
     val density = LocalDensity.current
+    val currentOnOpenDetail by rememberUpdatedState(onOpenDetail)
     val originOffset = SpanModel.originOffsetFor(SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP)
     val scroll = rememberScrollState(
         initial = with(density) { originOffset.dp.roundToPx() },
@@ -339,7 +360,46 @@ private fun WeekTimeGrid(
         val fullWidth = maxWidth
         val columnWidth = (fullWidth - gutter) / 7
         val totalHeight = (24 * SpanModel.WEEK_HOUR_DP).dp
-        Box(Modifier.fillMaxWidth().height(totalHeight)) {
+        val tapTargets = remember(days, byDay, zone, columnWidth) {
+            val gutterValue = gutter.value
+            val columnWidthValue = columnWidth.value
+            val targets = mutableListOf<WeekTapTarget>()
+            days.forEachIndexed { dayIndex, date ->
+                val colX = gutterValue + columnWidthValue * dayIndex
+                SpanModel.weekSpans(byDay[date].orEmpty(), zone).forEach { span ->
+                    val top = SpanModel.contentTopFor(
+                        span.startMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
+                    )
+                    val height = SpanModel.weekDrawnHeightFor(span.endMinute - span.startMinute)
+                    val laneWidth = (columnWidthValue - 3f) / span.lanes
+                    val x = colX + 1.5f + laneWidth * span.lane
+                    val width = if (span.lanes > 1) laneWidth - 1f else laneWidth
+                    targets += WeekTapTarget(
+                        box = WeekTapBox(x, top, width, height),
+                        calendarKey = span.occurrence.calendarKey,
+                        uid = span.occurrence.uid,
+                        date = date,
+                    )
+                }
+            }
+            targets
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(totalHeight)
+                .pointerInput(tapTargets) {
+                    detectTapGestures { offset ->
+                        val xDp = offset.x / density.density
+                        val yDp = offset.y / density.density
+                        val index = SpanModel.weekTapTarget(tapTargets.map { it.box }, xDp, yDp)
+                        if (index != null) {
+                            val target = tapTargets[index]
+                            currentOnOpenDetail(target.calendarKey, target.uid, target.date)
+                        }
+                    }
+                },
+        ) {
             Canvas(Modifier.fillMaxSize()) {
                 val gx = gutter.toPx()
                 val colW = (size.width - gx) / 7f
@@ -396,7 +456,15 @@ private fun WeekTimeGrid(
                             .width(width.dp)
                             .height(height.dp)
                             .clip(RoundedCornerShape(3.dp))
-                            .background(softFill(color, c.surface, if (dark) 0.18f else 0.14f)),
+                            .background(softFill(color, c.surface, if (dark) 0.18f else 0.14f))
+                            .semantics(mergeDescendants = true) {
+                                role = Role.Button
+                                contentDescription = "Open ${occ.summary.ifBlank { "(untitled)" }}"
+                                onClick {
+                                    currentOnOpenDetail(occ.calendarKey, occ.uid, date)
+                                    true
+                                }
+                            },
                     ) {
                         Box(
                             Modifier
@@ -453,6 +521,13 @@ private fun WeekTimeGrid(
         }
     }
 }
+
+private data class WeekTapTarget(
+    val box: WeekTapBox,
+    val calendarKey: String,
+    val uid: String,
+    val date: LocalDate,
+)
 
 @Composable
 private fun WeekSkeleton() {

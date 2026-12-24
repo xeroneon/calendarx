@@ -83,6 +83,13 @@ data class WeekSpan(
     val lanes: Int = 1,
 )
 
+data class WeekTapBox(
+    val left: Float,
+    val top: Float,
+    val width: Float,
+    val height: Float,
+)
+
 data class TaskSpanRange(val startMinute: Int, val endMinute: Int)
 
 /**
@@ -135,6 +142,34 @@ object SpanModel {
 
     fun weekDrawnHeightFor(minutes: Int): Float =
         max(heightFor(minutes, WEEK_HOUR_DP), WEEK_MIN_SPAN_DP.toFloat())
+
+    /**
+     * Index of the Week span under a tap at ([x], [y]) dp in grid content coordinates.
+     * An exact visual-body hit always wins; otherwise a hit inside the vertical touch slop
+     * (centred on the span, [touchDp] tall) picks the span whose centre is nearest. The
+     * horizontal range is never widened, so slop cannot bleed into a neighbouring lane or day.
+     */
+    fun weekTapTarget(boxes: List<WeekTapBox>, x: Float, y: Float, touchDp: Float = 48f): Int? {
+        boxes.forEachIndexed { index, box ->
+            if (x >= box.left && x <= box.left + box.width && y >= box.top && y <= box.top + box.height) {
+                return index
+            }
+        }
+        var best: Int? = null
+        var bestDistance = Float.MAX_VALUE
+        boxes.forEachIndexed { index, box ->
+            if (x < box.left || x > box.left + box.width) return@forEachIndexed
+            val center = box.top + box.height / 2f
+            val half = max(box.height, touchDp) / 2f
+            if (y < center - half || y > center + half) return@forEachIndexed
+            val distance = kotlin.math.abs(y - center)
+            if (distance < bestDistance) {
+                best = index
+                bestDistance = distance
+            }
+        }
+        return best
+    }
 
     fun snapTo15(minuteOfDay: Int): Int {
         val clamped = minuteOfDay.coerceIn(0, DAY_MINUTES - SNAP_MINUTES)
