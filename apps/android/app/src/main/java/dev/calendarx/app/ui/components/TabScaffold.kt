@@ -24,6 +24,7 @@ import dev.calendarx.app.ui.theme.LocalCxColors
 fun TabScaffold(
     topBar: @Composable () -> Unit,
     toolRow: (@Composable () -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null,
     syncUi: SyncUi,
     readState: ReadState,
     onRefresh: () -> Unit,
@@ -48,6 +49,7 @@ fun TabScaffold(
         Column(Modifier.fillMaxSize()) {
             topBar()
             toolRow?.invoke()
+            header?.invoke()
             when (readState) {
                 ReadState.Loading -> CxSyncRow(Copy.SYNCING, SyncTone.SYNCING, onRefresh, refreshing = true)
                 is ReadState.Failed -> CxErrorCard(

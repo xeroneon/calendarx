@@ -732,16 +732,16 @@ fun CalendarXApp(
                     Tab.AGENDA -> AgendaScreen(
                         snapshot = snapshot,
                         syncUi = syncUi,
+                        anchor = screen.anchor,
                         zone = zone,
                         today = today,
-                        now = nowMillis,
+                        onAnchorChange = { state.setAnchor(it) },
                         onRefresh = refreshNow,
                         onSettings = { state.openSettings() },
                         onSearch = { state.openSearch() },
                         onSelectTab = { state.selectTab(it) },
-                        onOpenDay = { state.openDay(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                        onCreate = { openNewEditor("event", today, null, null, null) },
+                        onCreate = { date -> openNewEditor("event", date, null, null, null) },
                         onTaskToggle = toggleTask,
                     )
                     Tab.MONTH -> MonthScreen(

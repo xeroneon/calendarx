@@ -257,6 +257,17 @@ object CxType {
     val heading = xl
     val detailLabel = xs
     val detailValue = md
+
+    // XER-910 Agenda day view
+    val pillLabel = TextStyle(
+        fontFamily = InterFamily, fontWeight = FontWeight.Medium,
+        fontSize = 11.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum",
+    )
+    val pillLabelSelected = pillLabel.copy(fontWeight = FontWeight.SemiBold)
+    val agendaCaption = TextStyle(
+        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
+        fontSize = 13.sp, lineHeight = 18.sp,
+    )
 }
 
 /** Geometry constants (design §10). */
@@ -310,6 +321,34 @@ object CxDims {
     val syncStaleMinutes = 30
     val screenGutter = 16.dp
     val sheetPeek = 468.dp
+
+    // XER-910 Agenda day view (design addendum §7)
+    val daySwitcherRow = 52.dp
+    val dayPill = 264.dp
+    val dayPillHeight = 36.dp
+    val dayPillSegment = 30.dp
+    val dayPillPad = 3.dp
+    val dayPillSegPad = 5.dp
+    val agendaStrip = 28.dp
+    val agendaChipH = 20.dp
+    val agendaChipRadius = 4.dp
+    val agendaChipBar = 2.dp
+    val agendaChipMaxW = 236.dp
+    val agendaReminderRow = 48.dp
+    val agendaReminderMax = 2
+    val agendaBlockFloor = 32.dp
+    val agendaBlockGap = 2.dp
+    val agendaBlockBar = 3.dp
+    val agendaBlockPadL = 10.dp
+    val agendaBlockPadR = 8.dp
+    val agendaBlockPadY = 5.dp
+    val agendaRailW = 3.dp
+    val agendaTierTwo = 44.dp
+    val agendaTierThree = 60.dp
+    val agendaUnschedMinGap = 56.dp
+    val agendaUnschedPad = 8.dp
+    val agendaFade = 24.dp
+    val agendaSkeletonBlocks = listOf(32.dp, 56.dp, 96.dp)
 }
 
 /** Motion tokens (design §2.4/§2.5) — web durations 120/150/180 ms and the four beziers. */

@@ -6,9 +6,9 @@ import org.junit.Test
 class CopyTest {
     @Test
     fun emptyStatesMatchTheCopyDeck() {
-        assertEquals("Nothing scheduled in the next two weeks", Copy.AGENDA_EMPTY_TITLE)
+        assertEquals("Nothing scheduled", Copy.AGENDA_EMPTY_TITLE)
         assertEquals(
-            "Events from your CalDAV server and dated reminders will show up here in order.",
+            "Events and dated reminders for this day will show up here.",
             Copy.AGENDA_EMPTY_BODY,
         )
         assertEquals("New event", Copy.NEW_EVENT)

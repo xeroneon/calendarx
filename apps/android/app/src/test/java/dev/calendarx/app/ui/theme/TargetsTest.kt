@@ -1,6 +1,8 @@
 package dev.calendarx.app.ui.theme
 
 import dev.calendarx.app.domain.Copy
+import dev.calendarx.app.domain.DayAgenda
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,5 +71,54 @@ class TargetsTest {
         assertTrue(Copy.TODAY == "Today")
         assertTrue(Copy.SETTINGS == "Settings")
         assertTrue(Copy.REFRESH_CD == "Refresh calendar")
+    }
+
+    // XER-910 Agenda day view targets (§6)
+    @Test
+    fun agendaDaySwitcherTargetsMatchTheAddendum() {
+        assertEquals(48f, CxDims.iconButton.value) // previous / next arrows
+        assertEquals(52f, CxDims.daySwitcherRow.value)
+        assertEquals(264f, CxDims.dayPill.value)
+        assertEquals(36f, CxDims.dayPillHeight.value)
+        assertEquals(30f, CxDims.dayPillSegment.value)
+        assertEquals(3f, CxDims.dayPillPad.value)
+        assertEquals(5f, CxDims.dayPillSegPad.value)
+        // Pill segment hit area is the 52 dp row band (36 pill + 8 top + 8 bottom slop).
+        assertEquals(52f, CxDims.daySwitcherRow.value)
+        assertTrue(CxDims.daySwitcherRow.value - CxDims.dayPillHeight.value == 16f)
+    }
+
+    @Test
+    fun agendaTimelineAndReminderTargetsMatchTheAddendum() {
+        assertEquals(28f, CxDims.agendaStrip.value)
+        assertEquals(20f, CxDims.agendaChipH.value)
+        assertEquals(4f, CxDims.agendaChipRadius.value)
+        assertEquals(2f, CxDims.agendaChipBar.value)
+        assertEquals(236f, CxDims.agendaChipMaxW.value)
+        assertEquals(48f, CxDims.agendaReminderRow.value)
+        assertEquals(2, CxDims.agendaReminderMax)
+        assertEquals(48f, CxDims.agendaReminderRow.value) // +N more row shares the 48 dp height
+        assertEquals(32f, CxDims.agendaBlockFloor.value)
+        assertEquals(2f, CxDims.agendaBlockGap.value)
+        assertEquals(listOf(32f, 56f, 96f), CxDims.agendaSkeletonBlocks.map { it.value })
+    }
+
+    @Test
+    fun agendaPillLabelTokensMatchTheAddendum() {
+        assertEquals(11f, CxType.pillLabel.fontSize.value)
+        assertEquals(15f, CxType.pillLabel.lineHeight.value)
+        assertEquals(androidx.compose.ui.text.font.FontWeight.Medium, CxType.pillLabel.fontWeight)
+        assertEquals(androidx.compose.ui.text.font.FontWeight.SemiBold, CxType.pillLabelSelected.fontWeight)
+    }
+
+    @Test
+    fun agendaBlockTargetsAreAssertedThroughBlockAtNotARect() {
+        val layout = DayAgenda.layoutTimeline(408, listOf(45, 30, 90, 60, 135, 180, 240))
+        // A 32 dp block still owns a full nearest-centre band: y 0..33 belongs to block 0.
+        assertEquals(0, DayAgenda.blockAt(layout, 33f - 0.01f))
+        assertEquals(1, DayAgenda.blockAt(layout, 33f))
+        // The +12 dp tail under the last block opens it; deeper into leftover is dead space.
+        assertEquals(6, DayAgenda.blockAt(layout, 304f))
+        assertEquals(null, DayAgenda.blockAt(layout, 305f))
     }
 }

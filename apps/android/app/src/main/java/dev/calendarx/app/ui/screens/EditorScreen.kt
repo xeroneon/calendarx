@@ -837,10 +837,11 @@ private fun NotificationsSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CxDatePicker(
+internal fun CxDatePicker(
     initial: LocalDate?,
     onDismiss: () -> Unit,
     onPick: (LocalDate) -> Unit,
+    title: String? = null,
 ) {
     val c = LocalCxColors.current
     val state = rememberDatePickerState(
@@ -863,6 +864,16 @@ private fun CxDatePicker(
     ) {
         DatePicker(
             state = state,
+            title = title?.let { text ->
+                {
+                    Text(
+                        text,
+                        style = CxType.sheetTitle,
+                        color = c.text,
+                        modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
+                    )
+                }
+            },
             colors = DatePickerDefaults.colors(
                 containerColor = c.surfaceRaised,
                 selectedDayContainerColor = c.accentFill,

@@ -2,11 +2,38 @@ package dev.calendarx.app.domain
 
 /** Exact user-facing copy from the CalendarX Android design spec §7 (E1–E23). */
 object Copy {
-    // E1 Agenda empty
-    const val AGENDA_EMPTY_TITLE = "Nothing scheduled in the next two weeks"
+    // E1 / A1 Agreement day empty (XER-910)
+    const val AGENDA_EMPTY_TITLE = "Nothing scheduled"
     const val AGENDA_EMPTY_BODY =
-        "Events from your CalDAV server and dated reminders will show up here in order."
+        "Events and dated reminders for this day will show up here."
     const val NEW_EVENT = "New event"
+
+    // A2–A10 Agenda day view (XER-910)
+    const val AGENDA_NO_TIMED = "No timed events"
+    const val AGENDA_ANYTIME = "Anytime"
+    const val AGENDA_REMINDER_TAG = "REMINDER"
+    const val AGENDA_YESTERDAY = "Yesterday"
+    const val AGENDA_TODAY = "Today"
+    const val AGENDA_TOMORROW = "Tomorrow"
+    const val DAY_NOT_LOADED_TITLE = "This day isn't loaded"
+    const val DAY_NOT_LOADED_BODY =
+        "CalendarX keeps the visible month and the next two weeks on this device. Pick a day in that range, or go back to today."
+    const val OUTSIDE_DAY_OFFLINE_BAR = "Offline — this day isn't saved"
+    const val SELECT_DATE = "Select date"
+
+    /** A3 leftover caption: `{round(unscheduledMinutes / 60)} h unscheduled` (half-up). */
+    fun agendaUnscheduledCaption(minutes: Int): String =
+        "${kotlin.math.floor(minutes / 60.0 + 0.5).toInt()} h unscheduled"
+
+    /** A4 reminder overflow row: `+{N} more`. */
+    fun agendaMoreReminders(n: Int): String = "+$n more"
+
+    /** A9 offline bar line 2: `Saved offline: {range}`. */
+    fun savedOfflineRange(range: String): String = "Saved offline: $range"
+
+    /** A9 out-of-window offline body. */
+    fun outsideDayOfflineBody(range: String, date: String): String =
+        "Events saved offline cover $range. Connect to load $date."
 
     // E2 Reminders empty
     const val TASKS_EMPTY_TITLE = "No reminders yet"
