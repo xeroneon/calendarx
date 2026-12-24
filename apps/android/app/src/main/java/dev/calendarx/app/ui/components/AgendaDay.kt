@@ -37,10 +37,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -479,6 +481,8 @@ fun AgendaTimeline(
     is24: Boolean,
     scrollState: ScrollState,
     onOpen: (DayBlock) -> Unit,
+    onPrevDay: (() -> Unit)? = null,
+    onNextDay: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val c = LocalCxColors.current
@@ -497,6 +501,12 @@ fun AgendaTimeline(
             .semantics {
                 liveRegion = LiveRegionMode.Polite
                 contentDescription = announcement
+                if (onPrevDay != null || onNextDay != null) {
+                    customActions = listOf(
+                        CustomAccessibilityAction("Previous day") { onPrevDay?.invoke(); true },
+                        CustomAccessibilityAction("Next day") { onNextDay?.invoke(); true },
+                    )
+                }
             },
     ) {
         Box(

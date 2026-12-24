@@ -4,6 +4,11 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -37,7 +42,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.invisibleToUser
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -91,6 +99,7 @@ import dev.calendarx.app.ui.screens.TasksScreen
 import dev.calendarx.app.ui.screens.WeekScreen
 import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.theme.CalendarXTheme
+import dev.calendarx.app.ui.theme.CxMotion
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
 import kotlinx.coroutines.channels.Channel
@@ -654,8 +663,18 @@ fun CalendarXApp(
                 controller.isAppearanceLightNavigationBars = !dark
             }
         }
+        val screen = state.screen
+        val editor = screen as? AppScreen.Editor
+        val base = if (editor != null) (state.screenBehind ?: AppScreen.Tabs(Tab.AGENDA, today)) else screen
+        var lastEditor by remember { mutableStateOf<EditorTarget?>(null) }
+        if (editor != null) lastEditor = editor.target
         Box(Modifier.fillMaxSize()) {
-            when (val screen = state.screen) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (editor != null) Modifier.semantics { invisibleToUser() } else Modifier),
+            ) {
+            when (val baseScreen = base) {
                 AppScreen.Origin -> OriginScreen(
                     initialOrigin = prefs.origin().orEmpty(),
                     api = api,
@@ -707,9 +726,9 @@ fun CalendarXApp(
                     origin = origin,
                     token = token,
                     api = api,
-                    fromSettings = screen.fromSettings,
+                    fromSettings = baseScreen.fromSettings,
                     onBack = {
-                        if (!screen.fromSettings) {
+                        if (!baseScreen.fromSettings) {
                             tokenStore.clear()
                             token = ""
                             optimistic = machine.start(null)
@@ -728,11 +747,11 @@ fun CalendarXApp(
                     },
                     onSessionExpired = sessionExpired,
                 )
-                is AppScreen.Tabs -> when (screen.tab) {
+                is AppScreen.Tabs -> when (baseScreen.tab) {
                     Tab.AGENDA -> AgendaScreen(
                         snapshot = snapshot,
                         syncUi = syncUi,
-                        anchor = screen.anchor,
+                        anchor = baseScreen.anchor,
                         zone = zone,
                         today = today,
                         onAnchorChange = { state.setAnchor(it) },
@@ -747,7 +766,7 @@ fun CalendarXApp(
                     Tab.MONTH -> MonthScreen(
                         snapshot = snapshot,
                         syncUi = syncUi,
-                        anchor = screen.anchor,
+                        anchor = baseScreen.anchor,
                         zone = zone,
                         today = today,
                         onAnchorChange = { state.setAnchor(it) },
@@ -762,7 +781,7 @@ fun CalendarXApp(
                     Tab.WEEK -> WeekScreen(
                         snapshot = snapshot,
                         syncUi = syncUi,
-                        anchor = screen.anchor,
+                        anchor = baseScreen.anchor,
                         zone = zone,
                         today = today,
                         nowMillis = nowMillis,
@@ -773,7 +792,7 @@ fun CalendarXApp(
                         onSelectTab = { state.selectTab(it) },
                         onOpenDay = { state.openDay(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                        onCreate = { openNewEditor("event", screen.anchor, null, null, null) },
+                        onCreate = { openNewEditor("event", baseScreen.anchor, null, null, null) },
                     )
                     Tab.TASKS -> TasksScreen(
                         snapshot = snapshot,
@@ -792,7 +811,7 @@ fun CalendarXApp(
                 is AppScreen.Day -> DayScreen(
                     snapshot = snapshot,
                     syncUi = syncUi,
-                    date = screen.date,
+                    date = baseScreen.date,
                     zone = zone,
                     today = today,
                     nowMillis = nowMillis,
@@ -805,38 +824,6 @@ fun CalendarXApp(
                     onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
                     onCreateAt = { date, minute ->
                         openNewEditor("event", date, minute, 30, null)
-                    },
-                )
-                is AppScreen.Editor -> EditorScreen(
-                    target = screen.target,
-                    snapshot = snapshot,
-                    zone = zone,
-                    today = today,
-                    onClose = { state.closeEditor() },
-                    onSaved = { state.closeEditor() },
-                    onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
-                    onDelete = { key, uid, draft ->
-                        submitWrite(
-                            WriteAction.Delete(key, uid),
-                            restoreTarget = (state.screen as? AppScreen.Editor)?.target,
-                            restoreDraft = draft,
-                        )
-                        WriteOutcome.Success
-                    },
-                    onSave = { key, uid, request: ItemWriteRequest, draft: EditorDraft ->
-                        val target = (state.screen as? AppScreen.Editor)?.target
-                        val action = if (uid == null) {
-                            WriteAction.Create(key, draft)
-                        } else {
-                            WriteAction.Edit(key, uid, draft)
-                        }
-                        submitWrite(action, restoreTarget = target, restoreDraft = draft)
-                        // First reminder-capable moment: saving an event that has a
-                        // reminder while reminders are enabled asks for POST_NOTIFICATIONS.
-                        if (!request.alarms.isNullOrEmpty() && pushUi.local.enabled) {
-                            askNotificationPermissionIfNeeded()
-                        }
-                        WriteOutcome.Success
                     },
                 )
                 AppScreen.Search -> SearchScreen(
@@ -878,6 +865,73 @@ fun CalendarXApp(
                     onPushDisable = pushDisable,
                     onOpenNotificationSettings = { PushIntents.openNotificationSettings(context) },
                     onOpenDistributorSettings = { PushIntents.openDistributorSettings(context) },
+                )
+                is AppScreen.Editor -> Unit // base never renders the editor (host stays underneath, §13.1)
+            }
+            }
+
+            // 1) scrim over the base, under the editor (rev 5 §13.1).
+            val scrimAlpha by animateFloatAsState(
+                targetValue = if (editor != null) 1f else 0f,
+                animationSpec = tween(
+                    if (editor != null) CxMotion.scrimIn else CxMotion.scrimOut,
+                    easing = if (editor != null) CxMotion.easeOut else CxMotion.easeIn,
+                ),
+                label = "editorScrim",
+            )
+            if (scrimAlpha > 0f) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(c.overlay.copy(alpha = c.overlay.alpha * scrimAlpha))
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    awaitPointerEvent().changes.forEach { it.consume() }
+                                }
+                            }
+                        },
+                )
+            }
+
+            // 2) editor layer, kept composed through the exit.
+            AnimatedVisibility(
+                visible = editor != null,
+                enter = slideInVertically(tween(CxMotion.editorIn, easing = CxMotion.easeOut)) { it },
+                exit = slideOutVertically(tween(CxMotion.editorOut, easing = CxMotion.easeIn)) { it },
+            ) {
+                val target = editor?.target ?: lastEditor ?: return@AnimatedVisibility
+                EditorScreen(
+                    target = target,
+                    snapshot = snapshot,
+                    zone = zone,
+                    today = today,
+                    onClose = { if (state.screen is AppScreen.Editor) state.closeEditor() },
+                    onSaved = { if (state.screen is AppScreen.Editor) state.closeEditor() },
+                    onSessionExpired = { sessionExpired(Copy.SESSION_EXPIRED) },
+                    onDelete = { key, uid, draft ->
+                        submitWrite(
+                            WriteAction.Delete(key, uid),
+                            restoreTarget = (state.screen as? AppScreen.Editor)?.target,
+                            restoreDraft = draft,
+                        )
+                        WriteOutcome.Success
+                    },
+                    onSave = { key, uid, request: ItemWriteRequest, draft: EditorDraft ->
+                        val currentTarget = (state.screen as? AppScreen.Editor)?.target
+                        val action = if (uid == null) {
+                            WriteAction.Create(key, draft)
+                        } else {
+                            WriteAction.Edit(key, uid, draft)
+                        }
+                        submitWrite(action, restoreTarget = currentTarget, restoreDraft = draft)
+                        // First reminder-capable moment: saving an event that has a
+                        // reminder while reminders are enabled asks for POST_NOTIFICATIONS.
+                        if (!request.alarms.isNullOrEmpty() && pushUi.local.enabled) {
+                            askNotificationPermissionIfNeeded()
+                        }
+                        WriteOutcome.Success
+                    },
                 )
             }
 

@@ -1,16 +1,16 @@
 package dev.calendarx.app.ui.screens
 
-import androidx.compose.animation.AnimatedContent
+import android.provider.Settings
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -26,10 +25,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.calendarx.app.data.cache.CachedSnapshot
@@ -40,6 +45,13 @@ import dev.calendarx.app.domain.DayContent
 import dev.calendarx.app.domain.DayItem
 import dev.calendarx.app.domain.DayReminder
 import dev.calendarx.app.domain.Labels
+import dev.calendarx.app.domain.SwipeAxis
+import dev.calendarx.app.domain.slideDirection
+import dev.calendarx.app.domain.swipeAlpha
+import dev.calendarx.app.domain.swipeClamp
+import dev.calendarx.app.domain.swipeCommit
+import dev.calendarx.app.domain.swipeLock
+import dev.calendarx.app.domain.swipeOutMs
 import dev.calendarx.app.ui.SyncUi
 import dev.calendarx.app.ui.Tab
 import dev.calendarx.app.ui.components.AgendaDaySkeleton
@@ -61,9 +73,14 @@ import dev.calendarx.app.ui.components.TimelineRail
 import dev.calendarx.app.ui.theme.CxMotion
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import java.time.LocalDate
 import java.time.ZoneId
+
+/** Day-change host phases (design rev 5, §12.2). */
+private enum class SwipePhase { Idle, Dragging, Out, In }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,6 +101,7 @@ fun AgendaScreen(
 ) {
     val c = LocalCxColors.current
     val context = LocalContext.current
+    val dpConverter = LocalDensity.current
     val is24 = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
     val viewed = anchor
     val occurrences = remember(snapshot) { snapshot?.agendaOccurrences().orEmpty() }
@@ -110,6 +128,64 @@ fun AgendaScreen(
     val offlineLine2 = if (outOfWindowOffline) savedRange?.let { Copy.savedOfflineRange(it) } else null
     var showDatePicker by remember { mutableStateOf(false) }
 
+    // Day-change host (rev 5 §12.2): one Animatable tx + phase shared by swipe, arrows,
+    // the date picker and "Go to today". Reduced motion hides the manual drag visuals only;
+    // the lock/commit logic (and the instant anchor swap) keeps running.
+    val motionEnabled = Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f,
+    ) != 0f
+    val scope = rememberCoroutineScope()
+    val tx = remember { Animatable(0f) }
+    var phase by remember { mutableStateOf(SwipePhase.Idle) }
+    var contentWidthDp by remember { mutableStateOf(0f) }
+
+    val goTo: (LocalDate) -> Unit = { next ->
+        if (next != viewed && phase == SwipePhase.Idle) {
+            val d = slideDirection(viewed, next)
+            phase = SwipePhase.Out
+            scope.launch {
+                val w = if (contentWidthDp > 0f) contentWidthDp else 360f
+                tx.animateTo(-d * w, tween(swipeOutMs(0f, w), easing = CxMotion.easeIn))
+                onAnchorChange(next)
+                tx.snapTo(d * w)
+                phase = SwipePhase.In
+                tx.animateTo(0f, tween(CxMotion.swipeIn, easing = CxMotion.easeOut))
+                phase = SwipePhase.Idle
+            }
+        }
+    }
+
+    val dragTo: (Float) -> Unit = { value ->
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { tx.snapTo(value) }
+    }
+    val snapBack: () -> Unit = {
+        if (phase == SwipePhase.Dragging) {
+            scope.launch {
+                tx.animateTo(0f, tween(CxMotion.swipeSnap, easing = CxMotion.easeOut))
+                phase = SwipePhase.Idle
+            }
+        }
+    }
+    val commitSwipe: (Int) -> Unit = { dir ->
+        if (phase == SwipePhase.Dragging && dir != 0) {
+            phase = SwipePhase.Out
+            scope.launch {
+                val w = if (contentWidthDp > 0f) contentWidthDp else 360f
+                val start = tx.value
+                tx.animateTo(-dir * w, tween(swipeOutMs(start, w), easing = CxMotion.easeIn))
+                onAnchorChange(viewed.plusDays(dir.toLong()))
+                tx.snapTo(dir * w)
+                phase = SwipePhase.In
+                tx.animateTo(0f, tween(CxMotion.swipeIn, easing = CxMotion.easeOut))
+                phase = SwipePhase.Idle
+            }
+        } else {
+            snapBack()
+        }
+    }
+
     TabScaffold(
         topBar = {
             CxTopBar(
@@ -124,9 +200,9 @@ fun AgendaScreen(
             DaySwitcher(
                 viewed = viewed,
                 today = today,
-                onPrev = { onAnchorChange(DayAgenda.previousDay(viewed)) },
-                onNext = { onAnchorChange(DayAgenda.nextDay(viewed)) },
-                onPickDate = { showDatePicker = true },
+                onPrev = { goTo(DayAgenda.previousDay(viewed)) },
+                onNext = { goTo(DayAgenda.nextDay(viewed)) },
+                onPickDate = { if (phase == SwipePhase.Idle) showDatePicker = true },
             )
         },
         syncUi = syncUi,
@@ -140,58 +216,134 @@ fun AgendaScreen(
         offlineLine1 = offlineLine1,
         offlineLine2 = offlineLine2,
     ) {
-        when (content) {
-            DayContent.Loading -> AgendaDaySkeleton()
-            DayContent.FailedCold -> ColdAgendaBlock(
-                message = syncUi.error?.message,
-                onRetry = onRefresh,
-            )
-            is DayContent.OutOfWindow -> Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                DayOutOfWindowBlock(
-                    offline = content.offline,
-                    range = savedRange,
-                    viewed = viewed,
-                    onGoToToday = { onAnchorChange(today) },
-                    onRetry = onRefresh,
-                )
-            }
-            DayContent.Empty -> EmptyDayContent(
-                collectionsMissing = snapshot != null && snapshot.collections.isNullOrEmpty(),
-                onNewEvent = { onCreate(viewed) },
-            )
-            is DayContent.Day -> AnimatedContent(
-                targetState = content.day,
-                transitionSpec = {
-                    fadeIn(tween(CxMotion.base, easing = CxMotion.easeOut)) togetherWith
-                        fadeOut(tween(90, easing = CxMotion.easeIn))
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(c.surface)
+                .onSizeChanged { contentWidthDp = (it.width / dpConverter.density).coerceAtLeast(1f) }
+                .pointerInput(viewed) {
+                    val densityPx = this.density
+                    val slopDp = viewConfiguration.touchSlop / densityPx
+                    awaitEachGesture {
+                        if (phase != SwipePhase.Idle) return@awaitEachGesture
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val pointerId = down.id
+                        val startX = down.position.x
+                        val startY = down.position.y
+                        var locked = SwipeAxis.None
+                        var dragDp = 0f
+                        var lastMoveUptime = down.uptimeMillis
+                        var releaseVelocityDp = 0f
+                        var released = false
+                        val tracker = VelocityTracker()
+                        tracker.addPosition(down.uptimeMillis, down.position)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == pointerId } ?: break
+                            if (!change.pressed) {
+                                if (locked == SwipeAxis.Horizontal) {
+                                    change.consume()
+                                    val restedMs = change.uptimeMillis - lastMoveUptime
+                                    if (restedMs <= 120L) {
+                                        releaseVelocityDp = tracker.calculateVelocity().x / densityPx
+                                    }
+                                    released = true
+                                }
+                                break
+                            }
+                            tracker.addPosition(change.uptimeMillis, change.position)
+                            lastMoveUptime = change.uptimeMillis
+                            val dxDp = (change.position.x - startX) / densityPx
+                            val dyDp = (change.position.y - startY) / densityPx
+                            if (locked == SwipeAxis.None) {
+                                // A nested scrollable (timeline, pull-to-refresh, all-day strip) consumed
+                                // first: it keeps the pointer, the day does not change.
+                                if (change.isConsumed) break
+                                when (swipeLock(dxDp, dyDp, slopDp)) {
+                                    SwipeAxis.Horizontal -> {
+                                        if (phase != SwipePhase.Idle) break
+                                        locked = SwipeAxis.Horizontal
+                                        phase = SwipePhase.Dragging
+                                        dragDp = swipeClamp(dxDp, contentWidthDp)
+                                        dragTo(dragDp)
+                                        change.consume()
+                                    }
+                                    SwipeAxis.Vertical -> break
+                                    SwipeAxis.None -> Unit
+                                }
+                            } else if (locked == SwipeAxis.Horizontal) {
+                                dragDp = swipeClamp(dxDp, contentWidthDp)
+                                dragTo(dragDp)
+                                change.consume()
+                            }
+                        }
+                        if (locked == SwipeAxis.Horizontal) {
+                            if (released) commitSwipe(swipeCommit(dragDp, releaseVelocityDp, contentWidthDp))
+                            else snapBack()
+                        }
+                    }
                 },
-                label = "agendaDay",
-            ) { animatedDay ->
-                PullToRefreshBox(
-                    isRefreshing = syncUi.syncing && hasCache,
-                    onRefresh = onRefresh,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    DayTimelineContent(
-                        day = animatedDay,
-                        is24 = is24,
-                        onOpenItem = { item: DayItem ->
-                            onOpenDetail(item.calendarKey, item.uid, animatedDay.date)
-                        },
-                        onOpenBlock = { block: DayBlock ->
-                            onOpenDetail(block.calendarKey, block.uid, animatedDay.date)
-                        },
-                        onOpenReminder = { reminder: DayReminder ->
-                            onOpenDetail(reminder.calendarKey, reminder.uid, animatedDay.date)
-                        },
-                        onToggleReminder = { reminder: DayReminder ->
-                            onTaskToggle(reminder.calendarKey, reminder.uid, !reminder.completed)
-                        },
-                        onReminderOverflow = { onSelectTab(Tab.TASKS) },
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (motionEnabled) {
+                            translationX = tx.value * this.density
+                            alpha = swipeAlpha(tx.value, contentWidthDp)
+                        }
+                    },
+            ) {
+                when (content) {
+                    DayContent.Loading -> AgendaDaySkeleton()
+                    DayContent.FailedCold -> ColdAgendaBlock(
+                        message = syncUi.error?.message,
+                        onRetry = onRefresh,
                     )
+                    is DayContent.OutOfWindow -> Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        DayOutOfWindowBlock(
+                            offline = content.offline,
+                            range = savedRange,
+                            viewed = viewed,
+                            onGoToToday = { goTo(today) },
+                            onRetry = onRefresh,
+                        )
+                    }
+                    DayContent.Empty -> EmptyDayContent(
+                        collectionsMissing = snapshot != null && snapshot.collections.isNullOrEmpty(),
+                        onNewEvent = { onCreate(viewed) },
+                    )
+                    is DayContent.Day -> {
+                        val shownDay = content.day
+                        PullToRefreshBox(
+                            isRefreshing = syncUi.syncing && hasCache,
+                            onRefresh = onRefresh,
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            DayTimelineContent(
+                                day = shownDay,
+                                is24 = is24,
+                                onOpenItem = { item: DayItem ->
+                                    onOpenDetail(item.calendarKey, item.uid, shownDay.date)
+                                },
+                                onOpenBlock = { block: DayBlock ->
+                                    onOpenDetail(block.calendarKey, block.uid, shownDay.date)
+                                },
+                                onOpenReminder = { reminder: DayReminder ->
+                                    onOpenDetail(reminder.calendarKey, reminder.uid, shownDay.date)
+                                },
+                                onToggleReminder = { reminder: DayReminder ->
+                                    onTaskToggle(reminder.calendarKey, reminder.uid, !reminder.completed)
+                                },
+                                onReminderOverflow = { onSelectTab(Tab.TASKS) },
+                                onPrevDay = { goTo(DayAgenda.previousDay(viewed)) },
+                                onNextDay = { goTo(DayAgenda.nextDay(viewed)) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -204,7 +356,7 @@ fun AgendaScreen(
             onDismiss = { showDatePicker = false },
             onPick = { picked ->
                 showDatePicker = false
-                onAnchorChange(picked)
+                goTo(picked)
             },
         )
     }
@@ -219,6 +371,8 @@ private fun DayTimelineContent(
     onOpenReminder: (DayReminder) -> Unit,
     onToggleReminder: (DayReminder) -> Unit,
     onReminderOverflow: () -> Unit,
+    onPrevDay: () -> Unit,
+    onNextDay: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         if (day.allDay.isNotEmpty()) {
@@ -256,7 +410,8 @@ private fun DayTimelineContent(
                     NoTimedEvents(Modifier.align(Alignment.Center))
                 }
             } else {
-                val scrollState = rememberScrollState()
+                // New day starts scrolled to top (§12.3): a fresh ScrollState per date.
+                val scrollState = remember(day.date) { ScrollState(0) }
                 AgendaTimeline(
                     day = day,
                     viewed = day.date,
@@ -264,6 +419,8 @@ private fun DayTimelineContent(
                     is24 = is24,
                     scrollState = scrollState,
                     onOpen = onOpenBlock,
+                    onPrevDay = onPrevDay,
+                    onNextDay = onNextDay,
                 )
             }
         }

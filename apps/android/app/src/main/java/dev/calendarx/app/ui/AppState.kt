@@ -47,6 +47,10 @@ class AppState(
 
     private val backStack = mutableListOf<AppScreen>()
 
+    /** The screen under the current route (the host the editor was pushed from, §13.1). */
+    val screenBehind: AppScreen?
+        get() = backStack.lastOrNull()
+
     fun onOriginVerified() {
         clearStack()
         screen = AppScreen.Login
@@ -125,9 +129,9 @@ class AppState(
         if (screen is AppScreen.Editor) screen = AppScreen.Editor(target) else push(AppScreen.Editor(target))
     }
 
-    /** Successful save/delete: pop the editor back to its host screen. */
+    /** Successful save/delete: pop the editor back to its host screen (idempotent, §13.1). */
     fun closeEditor() {
-        popOr(AppScreen.Tabs(Tab.AGENDA, today))
+        if (screen is AppScreen.Editor) popOr(AppScreen.Tabs(Tab.AGENDA, today))
     }
 
     fun closeDetail() {

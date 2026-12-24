@@ -1,5 +1,6 @@
 package dev.calendarx.app.ui
 
+import dev.calendarx.app.domain.EditorTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -170,5 +171,48 @@ class AppStateTest {
         assertEquals(ItemDetailTarget("work", "t1", date), state.detail)
         assertTrue(state.onBack())
         assertNull(state.detail)
+    }
+
+    @Test
+    fun screenBehindIsNullOnRootAndTheHostWhileOnEditor() {
+        assertNull(AppState(AppScreen.Origin, today).screenBehind)
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, today), today)
+        assertNull(state.screenBehind)
+        state.openEditor(EditorTarget(kind = "event", date = today))
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screenBehind)
+    }
+
+    @Test
+    fun openEditorFromTabsThenCloseEditorRestoresItsHost() {
+        val date = LocalDate.of(2026, 12, 23)
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, date), today)
+        state.openEditor(EditorTarget(kind = "event", date = date))
+        assertTrue(state.screen is AppScreen.Editor)
+        state.closeEditor()
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, date), state.screen)
+        assertNull(state.screenBehind)
+    }
+
+    @Test
+    fun closeEditorWhenNotOnEditorDoesNotPop() {
+        val state = AppState(AppScreen.Tabs(Tab.WEEK, today), today)
+        state.openDay(today)
+        state.closeEditor()
+        assertEquals(AppScreen.Day(today), state.screen)
+        assertEquals(AppScreen.Tabs(Tab.WEEK, today), state.screenBehind)
+    }
+
+    @Test
+    fun openEditorFromEditorReplacesTargetWithoutGrowingTheStack() {
+        val state = AppState(AppScreen.Tabs(Tab.AGENDA, today), today)
+        state.openEditor(EditorTarget(kind = "event", date = today, prefilledTitle = "First"))
+        val firstTarget = (state.screen as AppScreen.Editor).target
+        state.openEditor(EditorTarget(kind = "event", date = today, prefilledTitle = "Second"))
+        val replacedTarget = (state.screen as AppScreen.Editor).target
+        assertEquals("Second", replacedTarget.prefilledTitle)
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screenBehind)
+        state.closeEditor()
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, today), state.screen)
+        assertEquals("First", firstTarget.prefilledTitle)
     }
 }

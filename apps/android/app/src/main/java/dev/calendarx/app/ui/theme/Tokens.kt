@@ -358,6 +358,21 @@ object CxMotion {
     val easeOut: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
     val easeInOut: Easing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
     val easePop: Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+    // Rev 5 (§7): Agenda day swipe + create-event editor transition. No new colours or dims.
+    const val swipeOut = 140 // outgoing day slide, easeIn; swipes use max(80, round(140·(1−|tx|/W)))
+    const val swipeIn = 200 // incoming day slide, easeOut
+    const val swipeSnap = 180 // cancelled drag snap-back, easeOut
+    const val editorIn = 260 // editor slide-up from +H, easeOut
+    const val editorOut = 200 // editor slide-down to +H, easeIn
+    const val scrimIn = 220 // editor scrim fade-in, easeOut
+    const val scrimOut = 180 // editor scrim fade-out, easeIn
+    const val swipeCommitFrac = 0.30f // × content width (108 dp at 360)
+    const val swipeMaxFrac = 0.35f // × content width, hard clamp (126 dp at 360)
+    const val swipeFlingDpPerSec = 600f // velocity commit (dp/s)
+    const val swipeAxisRatio = 1.5f // horizontal lock: |dx| > ratio·|dy|
+    const val swipeAlphaDrop = 0.45f // content alpha = 1 − drop·|tx|/W
+    const val swipeSnapFloor = 80 // min outgoing slide ms for swipes
 }
 
 /** Map the Cx palette onto Material 3 so stock pickers/dialogs inherit the design. */
