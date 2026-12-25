@@ -774,7 +774,7 @@ fun CalendarXApp(
                         onSettings = { state.openSettings() },
                         onSearch = { state.openSearch() },
                         onSelectTab = { state.selectTab(it) },
-                        onOpenDay = { state.openDay(it) },
+                        onOpenDay = { state.openAgendaDay(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
                         onCreate = { date -> openNewEditor("event", date, null, null, null) },
                     )

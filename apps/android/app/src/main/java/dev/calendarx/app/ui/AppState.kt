@@ -95,6 +95,14 @@ class AppState(
         }
     }
 
+    /**
+     * Month day tap: land on the main Agenda tab for the tapped day instead of the
+     * pushed Day screen, whose bottom bar is owned by the Week tab.
+     */
+    fun openAgendaDay(date: LocalDate) {
+        goToTabs(Tab.AGENDA, date)
+    }
+
     fun openSearch() {
         if (screen is AppScreen.Tabs) {
             detail = null

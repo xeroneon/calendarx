@@ -163,6 +163,16 @@ class AppStateTest {
     }
 
     @Test
+    fun monthDayOpensAgendaTabAnchoredAtThatDay() {
+        val state = AppState(AppScreen.Tabs(Tab.MONTH, today), today)
+        val picked = LocalDate.of(2027, 1, 14)
+        state.openAgendaDay(picked)
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, picked), state.screen)
+        assertFalse(state.onBack()) // Agenda is the root tab: back leaves the app
+        assertEquals(AppScreen.Tabs(Tab.AGENDA, picked), state.screen)
+    }
+
+    @Test
     fun openItemSwitchesTabMovesAnchorAndOpensDetail() {
         val state = AppState(AppScreen.Search, today)
         val date = LocalDate.of(2026, 11, 3)
