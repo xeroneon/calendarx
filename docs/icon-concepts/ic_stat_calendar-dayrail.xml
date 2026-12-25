@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Status-bar small icon for CalendarX notifications (candidate — Day Rail, 24dp).
+  Android renders status-bar icons as a monochrome alpha mask (white on transparent);
+  the system tints it for dark/light status bars.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6.2,3 h0 a0.8,0.8 0 0,1 0.8,0.8 v16.4 a0.8,0.8 0 0,1 -0.8,0.8 h-0 a0.8,0.8 0 0,1 -0.8,-0.8 v-16.4 a0.8,0.8 0 0,1 0.8,-0.8 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2.95,6.35 h0.8 a0.65,0.65 0 0,1 0.65,0.65 v0 a0.65,0.65 0 0,1 -0.65,0.65 h-0.8 a0.65,0.65 0 0,1 -0.65,-0.65 v-0 a0.65,0.65 0 0,1 0.65,-0.65 z M2.95,10.35 h0.8 a0.65,0.65 0 0,1 0.65,0.65 v0 a0.65,0.65 0 0,1 -0.65,0.65 h-0.8 a0.65,0.65 0 0,1 -0.65,-0.65 v-0 a0.65,0.65 0 0,1 0.65,-0.65 z M2.95,16.35 h0.8 a0.65,0.65 0 0,1 0.65,0.65 v0 a0.65,0.65 0 0,1 -0.65,0.65 h-0.8 a0.65,0.65 0 0,1 -0.65,-0.65 v-0 a0.65,0.65 0 0,1 0.65,-0.65 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.5,6.3 h6 a2.7,2.7 0 0,1 2.7,2.7 v0 a2.7,2.7 0 0,1 -2.7,2.7 h-6 a2.7,2.7 0 0,1 -2.7,-2.7 v-0 a2.7,2.7 0 0,1 2.7,-2.7 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.15,14 h15.5 a0.85,0.85 0 0,1 0.85,0.85 v0 a0.85,0.85 0 0,1 -0.85,0.85 h-15.5 a0.85,0.85 0 0,1 -0.85,-0.85 v-0 a0.85,0.85 0 0,1 0.85,-0.85 z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,14.85 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 z" />
+</vector>

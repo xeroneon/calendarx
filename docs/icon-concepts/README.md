@@ -15,6 +15,15 @@ blue divider, 5 dots. These three directions modernize it on the **app's own acc
 | E | **Day Rail** | The day view: hour rail + ticks, one event block, a white "now" line with its dot. |
 | F | **X Mark** | Typographic monogram: a two-tone indigo X on a soft light plate. No calendar cliché at all. |
 
+## Status-bar notification icon
+
+`ic_stat_calendar` is a 24dp alpha-mask version of the Day Rail glyph (hour rail, ticks, event
+block, now-line + dot; the ghost event is dropped at this size). Sources:
+`generate_status_icon.py`, previews `status-preview.png` / `status-icon.png`, candidate XML
+`ic_stat_calendar-dayrail.xml` (shipped in `drawable/ic_stat_calendar.xml`). In the Android 12+
+notification shade the system draws the small icon centred inside a tinted circle; the status
+bar shows it as a white mask.
+
 ## Files
 
 - `preview-set1.png` — set 1 (A/B/C), calendar-form concepts, side by side.
