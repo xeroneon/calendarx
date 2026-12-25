@@ -272,6 +272,11 @@ object CxDims {
     val syncRow = 48.dp
     val offlineBar = 52.dp
     val bottomBar = 64.dp
+    val bottomBarItem = 52.dp
+    val bottomBarRadius = 24.dp
+    val bottomBarMargin = 16.dp
+    val bottomBarPad = 6.dp
+    val bottomBarLift = 12.dp
     val fab = 56.dp
     val fabMargin = 16.dp
     val listRow = 56.dp

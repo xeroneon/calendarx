@@ -4,10 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,8 +85,21 @@ fun TabScaffold(
                 content = content,
             )
             if (showBottomBar) {
-                CxBottomBar(selected = selectedTab, onSelect = onSelectTab)
+                // Reserve the floating bar's footprint (height + lift + nav inset) in the flow.
+                Spacer(
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .height(CxDims.bottomBar + CxDims.bottomBarLift),
+                )
             }
+        }
+        if (showBottomBar) {
+            CxBottomBar(
+                selected = selectedTab,
+                onSelect = onSelectTab,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
         if (fabDescription != null && onFab != null) {
             CxFab(
@@ -90,7 +108,10 @@ fun TabScaffold(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = CxDims.fabMargin, bottom = CxDims.bottomBar + CxDims.fabMargin),
+                    .padding(
+                        end = CxDims.fabMargin,
+                        bottom = CxDims.bottomBar + CxDims.bottomBarLift + CxDims.fabMargin,
+                    ),
             )
         }
     }
