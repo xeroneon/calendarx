@@ -41,6 +41,7 @@ import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.AgendaOccurrence
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.Labels
+import dev.calendarx.app.domain.TaskOrder
 import dev.calendarx.app.domain.WriteOutcome
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
@@ -127,6 +128,7 @@ fun CxDetailSheet(
         val occurrence = findOccurrence(snapshot, item, calendarKey, date, zone)
         val whenLabel = whenLabel(item, occurrence, date, zone)
         val repeatsLabel = item.recurrence?.let { repeatLabel(it.freq) }
+        val taskRepeat = if (isTask) TaskOrder.repeatInfo(item.description) else null
         val location = item.location?.takeIf { it.isNotBlank() }
         val attendees = item.attendees.orEmpty().joinToString(", ") { it.cn?.takeIf { n -> n.isNotBlank() } ?: it.uri.removePrefix("mailto:") }
         val reminders = item.alarms.orEmpty().joinToString(", ") { CachedSnapshot.alarmLabel(it) }
@@ -168,15 +170,8 @@ fun CxDetailSheet(
             Spacer(Modifier.height(12.dp))
             CxDivider()
             DetailRow(if (isTask) Copy.DUE else Copy.WHEN, whenLabel)
-            if (isTask && item.due == null && item.dtstart == null) {
-                CxInfoCard(
-                    title = Copy.UNDATED_INFO_TITLE,
-                    body = Copy.UNDATED_DETAIL,
-                    icon = CxIcon.REPEAT,
-                    modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
-                )
-            }
             if (repeatsLabel != null) DetailRow(Copy.REPEATS, repeatsLabel)
+            else if (taskRepeat != null) DetailRow(Copy.REPEATS, taskRepeat.detail)
             if (location != null) DetailRow(Copy.LOCATION, location)
             if (attendees.isNotBlank()) DetailRow(Copy.ATTENDEES, attendees)
             if (reminders.isNotBlank()) DetailRow(Copy.NOTIFICATIONS, reminders)

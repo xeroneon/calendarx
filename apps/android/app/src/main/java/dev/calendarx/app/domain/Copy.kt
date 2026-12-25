@@ -206,13 +206,7 @@ object Copy {
     const val NO_DATE = NO_DUE_DATE
     const val CLEAR_FILTER = "Clear filter"
 
-    /** Undated ("gap") reminders: how they behave, stated where they live and in Detail. */
-    const val UNDATED_INFO_TITLE = "Reminders with no due date"
-    const val UNDATED_INFO_BODY =
-        "They stay in this list until you tick them done, and they never appear on the calendar. " +
-            "If one repeats on a gap (like a chore), ticking it done starts its next cycle — its note says how often."
-    const val UNDATED_DETAIL =
-        "Stays in Reminders until you mark it done. It doesn't appear on the calendar."
+    /** Undated ("gap") reminders: the editor hint; the row badge shows cadence. */
     const val EDITOR_UNDATED_HINT =
         "No due date — this reminder stays in Reminders until you mark it done."
     const val NO_DUE_DATE_SWITCH = "No due date"

@@ -220,6 +220,30 @@ class TaskOrderTest {
     }
 
     @Test
+    fun repeatInfoParsesCadenceFromGapNotes() {
+        assertEquals(
+            RepeatInfo(chip = "Repeats every 2 weeks", detail = "Every 2 weeks"),
+            TaskOrder.repeatInfo(
+                "Repeating chore - no fixed date. Roughly every 2 weeks. Say \"done with the espresso\" in chat",
+            ),
+        )
+        assertEquals(
+            RepeatInfo(chip = "Repeats every 3–4 weeks", detail = "Every 3–4 weeks"),
+            TaskOrder.repeatInfo("Repeating chore - no fixed date. Roughly every 3-4 weeks."),
+        )
+        assertEquals(
+            RepeatInfo(chip = "Repeats every week", detail = "Every week"),
+            TaskOrder.repeatInfo("Weekly"),
+        )
+        assertEquals(
+            RepeatInfo(chip = "Repeats", detail = "Repeats"),
+            TaskOrder.repeatInfo("Repeating chore"),
+        )
+        assertNull(TaskOrder.repeatInfo("Buy milk"))
+        assertNull(TaskOrder.repeatInfo(null))
+    }
+
+    @Test
     fun labelsFormatMonthWeekAndDates() {
         assertEquals("December 2026", Labels.monthTitle(java.time.YearMonth.of(2026, 12)))
         assertEquals("Dec 20 – 26", Labels.weekRange(LocalDate.of(2026, 12, 20)))

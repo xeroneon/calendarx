@@ -80,7 +80,63 @@ object TaskOrder {
     /** First non-blank line of a reminder's note — the cadence a gap reminder is driven by. */
     fun notePreview(description: String?): String? =
         description?.lineSequence()?.map { it.trim() }?.firstOrNull { it.isNotEmpty() }
+
+    private val EVERY_COUNT = Regex(
+        """\bevery\s+(?:~|about\s+|around\s+|roughly\s+)?(\d+)(?:\s*(?:-|–|—|to)\s*(\d+))?\s*(day|week|month|year)s?\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val EVERY_UNIT = Regex("""\bevery\s+(day|week|month|year)\b""", RegexOption.IGNORE_CASE)
+    private val FREQUENCY_WORD = Regex("""\b(daily|weekly|monthly|yearly|annually)\b""", RegexOption.IGNORE_CASE)
+    private val REPEAT_WORD = Regex("""\b(repeat(?:s|ing)?|recurring)\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Repeating hint for a reminder. Gap reminders (VTODOs with no DUE and no RRULE) keep
+     * their cadence in the note text ("Roughly every 2 weeks"), so the badge is derived
+     * from DESCRIPTION: [RepeatInfo.chip] for the row badge, [RepeatInfo.detail] for Detail.
+     */
+    fun repeatInfo(description: String?): RepeatInfo? {
+        val text = description?.replace(Regex("""\s+"""), " ")?.trim().orEmpty()
+        if (text.isEmpty()) return null
+        val cadence = cadenceOf(text)
+        return when {
+            cadence != null -> RepeatInfo(
+                chip = "Repeats " + cadence.replaceFirstChar { it.lowercase(Locale.US) },
+                detail = cadence,
+            )
+            REPEAT_WORD.containsMatchIn(text) -> RepeatInfo(chip = "Repeats", detail = "Repeats")
+            else -> null
+        }
+    }
+
+    private fun cadenceOf(text: String): String? {
+        EVERY_COUNT.find(text)?.let { m ->
+            val first = m.groupValues[1]
+            val second = m.groupValues[2]
+            val unit = m.groupValues[3].lowercase(Locale.US)
+            val span = if (second.isNotEmpty() && second != first) "$first–$second" else first
+            val plural = span.contains("–") || first != "1"
+            return "Every $span ${if (plural) unit + "s" else unit}"
+        }
+        EVERY_UNIT.find(text)?.let { m ->
+            return "Every ${m.groupValues[1].lowercase(Locale.US)}"
+        }
+        FREQUENCY_WORD.find(text)?.let { m ->
+            return when (m.groupValues[1].lowercase(Locale.US)) {
+                "daily" -> "Every day"
+                "weekly" -> "Every week"
+                "monthly" -> "Every month"
+                else -> "Every year"
+            }
+        }
+        return null
+    }
 }
+
+/** Row badge + Detail value for a repeating reminder (see [TaskOrder.repeatInfo]). */
+data class RepeatInfo(
+    val chip: String,
+    val detail: String,
+)
 
 /** Reminders-tab sections (pure so grouping is unit-tested, never inlined in the screen). */
 data class ReminderGroups(

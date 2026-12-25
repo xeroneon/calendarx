@@ -55,7 +55,6 @@ import dev.calendarx.app.ui.components.CxEmptyBlock
 import dev.calendarx.app.ui.components.CxIcon
 import dev.calendarx.app.ui.components.CxIconButton
 import dev.calendarx.app.ui.components.CxIconView
-import dev.calendarx.app.ui.components.CxInfoCard
 import dev.calendarx.app.ui.components.CxSecondaryButton
 import dev.calendarx.app.ui.components.CxShimmer
 import dev.calendarx.app.ui.components.CxTextAction
@@ -212,14 +211,6 @@ fun TasksScreen(
                                     label = Copy.UNDATED_GROUP,
                                     count = shown.undated.size,
                                     modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
-                                )
-                            }
-                            item(key = "info-undated") {
-                                CxInfoCard(
-                                    title = Copy.UNDATED_INFO_TITLE,
-                                    body = Copy.UNDATED_INFO_BODY,
-                                    icon = CxIcon.REPEAT,
-                                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
                                 )
                             }
                             item(key = "l-undated") {
@@ -441,7 +432,8 @@ private fun TaskCardRow(
     val done = task.completed || task.cancelled
     val overdue = Agenda.isTaskOverdue(task, today)
     val dueLabel = Agenda.taskDueLabel(task, today)
-    val note = if (done) null else TaskOrder.notePreview(task.description)
+    val repeat = if (done) null else TaskOrder.repeatInfo(task.description)
+    val note = if (done || repeat != null) null else TaskOrder.notePreview(task.description)
     val dueBg = when {
         done -> c.surfaceHover
         overdue -> c.dangerSoft
@@ -492,6 +484,25 @@ private fun TaskCardRow(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                } else if (repeat != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(c.accentSoft)
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CxIconView(CxIcon.REPEAT, tint = c.accentOnSoft, size = 13.dp)
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            repeat.chip,
+                            style = CxType.xsMedium,
+                            color = c.accentOnSoft,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             if (task.percentComplete != null && task.percentComplete in 1..99 && !done) {
