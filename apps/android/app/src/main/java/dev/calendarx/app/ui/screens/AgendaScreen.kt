@@ -59,6 +59,7 @@ import dev.calendarx.app.ui.components.AgendaDaySkeleton
 import dev.calendarx.app.ui.components.AgendaTimeline
 import dev.calendarx.app.ui.components.AllDayStrip
 import dev.calendarx.app.ui.components.CxIcon
+import dev.calendarx.app.ui.components.CxDatePicker
 import dev.calendarx.app.ui.components.CxIconButton
 import dev.calendarx.app.ui.components.CxIconView
 import dev.calendarx.app.ui.components.CxSecondaryButton

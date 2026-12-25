@@ -25,9 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,7 +34,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -70,6 +66,7 @@ import dev.calendarx.app.domain.EditorSession
 import dev.calendarx.app.domain.EditorTarget
 import dev.calendarx.app.domain.RecurChoice
 import dev.calendarx.app.domain.WriteOutcome
+import dev.calendarx.app.ui.components.CxDatePicker
 import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.components.CxField
 import dev.calendarx.app.ui.components.CxIcon
@@ -855,56 +852,6 @@ private fun NotificationsSheet(
             CxPrimaryButton("Done", { onDone(picked) }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun CxDatePicker(
-    initial: LocalDate?,
-    onDismiss: () -> Unit,
-    onPick: (LocalDate) -> Unit,
-    title: String? = null,
-) {
-    val c = LocalCxColors.current
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initial?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        colors = DatePickerDefaults.colors(containerColor = c.surfaceRaised),
-        confirmButton = {
-            TextButton(onClick = {
-                val millis = state.selectedDateMillis
-                if (millis != null) {
-                    onPick(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
-                } else onDismiss()
-            }) { Text("OK", color = c.accent) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(Copy.CANCEL, color = c.textMuted) }
-        },
-    ) {
-        DatePicker(
-            state = state,
-            title = title?.let { text ->
-                {
-                    Text(
-                        text,
-                        style = CxType.sheetTitle,
-                        color = c.text,
-                        modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
-                    )
-                }
-            },
-            colors = DatePickerDefaults.colors(
-                containerColor = c.surfaceRaised,
-                selectedDayContainerColor = c.accentFill,
-                selectedDayContentColor = c.onAccent,
-                todayContentColor = c.accent,
-                todayDateBorderColor = c.accent,
-            ),
-        )
     }
 }
 

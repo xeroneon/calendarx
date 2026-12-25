@@ -352,6 +352,9 @@ object CxDims {
     val agendaUnschedPad = 8.dp
     val agendaFade = 24.dp
     val agendaSkeletonBlocks = listOf(32.dp, 56.dp, 96.dp)
+
+    // Date picker dialog
+    val pickerDayRow = 44.dp
 }
 
 /** Motion tokens (design §2.4/§2.5) — web durations 120/150/180 ms and the four beziers. */
