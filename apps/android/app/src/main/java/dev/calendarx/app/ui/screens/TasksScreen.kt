@@ -1,6 +1,7 @@
 package dev.calendarx.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,10 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -43,6 +44,7 @@ import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.ReadState
+import dev.calendarx.app.domain.ReminderGroups
 import dev.calendarx.app.domain.TaskItem
 import dev.calendarx.app.domain.TaskOrder
 import dev.calendarx.app.ui.SyncUi
@@ -53,6 +55,7 @@ import dev.calendarx.app.ui.components.CxEmptyBlock
 import dev.calendarx.app.ui.components.CxIcon
 import dev.calendarx.app.ui.components.CxIconButton
 import dev.calendarx.app.ui.components.CxIconView
+import dev.calendarx.app.ui.components.CxInfoCard
 import dev.calendarx.app.ui.components.CxSecondaryButton
 import dev.calendarx.app.ui.components.CxShimmer
 import dev.calendarx.app.ui.components.CxTextAction
@@ -64,6 +67,7 @@ import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,10 +86,10 @@ fun TasksScreen(
 ) {
     val c = LocalCxColors.current
     var query by rememberSaveable { mutableStateOf("") }
+    var showCompleted by rememberSaveable { mutableStateOf(false) }
     val tasks = remember(snapshot, zone) { snapshot?.tasks(zone).orEmpty() }
-    val sorted = remember(tasks, query) { TaskOrder.filterTasks(TaskOrder.sortTasks(tasks), query) }
-    val open = sorted.filter { !it.completed && !it.cancelled }
-    val completed = sorted.filter { it.completed }
+    val all = remember(tasks) { TaskOrder.groupReminders(tasks) }
+    val shown = remember(all, query) { TaskOrder.filterGroups(all, query) }
     val inWindow = snapshot?.windowCovers(today, today) ?: false
     val state = syncUi.readState(
         hasCachedRows = snapshot?.hasAnyRows == true,
@@ -98,55 +102,18 @@ fun TasksScreen(
         topBar = {
             CxTopBar(
                 title = Copy.TASKS,
-                subtitle = "${tasks.size} reminders",
+                subtitle = Copy.remindersSubtitle(all.openCount, all.completed.size),
                 actions = {
                     CxIconButton(CxIcon.SETTINGS, Copy.SETTINGS_CD, onSettings, tint = c.textMuted, iconSize = 22)
                 },
             )
         },
         toolRow = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = CxDims.toolRow)
-                    .background(c.surface)
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(c.surfaceHover)
-                        .padding(start = 12.dp, end = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CxIconView(CxIcon.SEARCH, tint = c.textMuted, size = 18.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.weight(1f).heightIn(min = 40.dp), contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) {
-                            Text(Copy.FILTER_TASKS, style = CxType.md, color = c.textMuted)
-                        }
-                        BasicTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            singleLine = true,
-                            textStyle = CxType.md.copy(color = c.text),
-                            cursorBrush = SolidColor(c.accent),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .semantics { contentDescription = Copy.FILTER_TASKS },
-                        )
-                    }
-                    if (query.isNotEmpty()) {
-                        CxIconButton(
-                            CxIcon.CLOSE, "Clear filter", { query = "" },
-                            tint = c.textMuted, iconSize = 18,
-                        )
-                    }
-                }
-            }
+            ReminderSearchRow(
+                query = query,
+                onQueryChange = { query = it },
+                onClear = { query = "" },
+            )
         },
         syncUi = syncUi,
         readState = state,
@@ -160,73 +127,163 @@ fun TasksScreen(
         when {
             state is ReadState.Loading -> TasksSkeleton()
             cold -> Column(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().background(c.bg),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                CxEmptyBlock(title = Copy.NOTHING_LOADED_TITLE, body = Copy.NOTHING_LOADED_BODY)
+                CxEmptyBlock(title = Copy.NOTHING_LOADED_TITLE, body = Copy.NOTHING_LOADED_BODY, icon = CxIcon.WIFI_OFF)
                 CxSecondaryButton(Copy.RETRY, onRefresh, modifier = Modifier.width(132.dp))
             }
             state is ReadState.Empty -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().background(c.bg), contentAlignment = Alignment.Center) {
                     if (snapshot?.collections.isNullOrEmpty() && snapshot != null) {
-                        CxEmptyBlock(title = Copy.TASKS_EMPTY_TITLE, body = Copy.ZERO_COLLECTIONS_BODY)
+                        CxEmptyBlock(title = Copy.TASKS_EMPTY_TITLE, body = Copy.ZERO_COLLECTIONS_BODY, icon = CxIcon.CHECKBOX)
                     } else if (query.isEmpty()) {
                         CxEmptyBlock(
                             title = Copy.TASKS_EMPTY_TITLE,
                             body = Copy.TASKS_EMPTY_BODY,
                             ctaLabel = Copy.NEW_TASK,
                             onCta = onCreate,
+                            icon = CxIcon.CHECKBOX,
                         )
                     } else {
-                        NoMatchLine(query = query, onClear = { query = "" })
+                        NoMatchBlock(query = query, onClear = { query = "" })
                     }
                 }
             }
             tasks.isEmpty() && state !is ReadState.Loaded -> Column(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().background(c.bg),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                CxEmptyBlock(title = Copy.NOTHING_LOADED_TITLE, body = Copy.NOTHING_LOADED_BODY)
+                CxEmptyBlock(title = Copy.NOTHING_LOADED_TITLE, body = Copy.NOTHING_LOADED_BODY, icon = CxIcon.WIFI_OFF)
                 CxSecondaryButton(Copy.RETRY, onRefresh, modifier = Modifier.width(132.dp))
             }
             else -> PullToRefreshBox(
                 isRefreshing = syncUi.syncing && snapshot != null,
                 onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().background(c.bg),
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 96.dp),
-                ) {
-                    if (open.isNotEmpty()) {
-                        item(key = "h-open") { TaskSectionHeader(Copy.OPEN, open.size) }
-                        items(open.size, key = { "o-${open[it].uid}" }) { index ->
-                            val task = open[index]
-                            TaskListRow(
-                                task = task,
-                                today = today,
-                                onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
-                                onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
-                            )
-                        }
+                if (all.isEmpty) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CxEmptyBlock(
+                            title = Copy.TASKS_EMPTY_TITLE,
+                            body = Copy.TASKS_EMPTY_BODY,
+                            ctaLabel = Copy.NEW_TASK,
+                            onCta = onCreate,
+                            icon = CxIcon.CHECKBOX,
+                        )
                     }
-                    if (completed.isNotEmpty()) {
-                        item(key = "h-completed") { TaskSectionHeader(Copy.COMPLETED_GROUP, completed.size) }
-                        items(completed.size, key = { "c-${completed[it].uid}" }) { index ->
-                            val task = completed[index]
-                            TaskListRow(
-                                task = task,
-                                today = today,
-                                onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
-                                onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
-                            )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
+                    ) {
+                        if (shown.isEmpty) {
+                            item(key = "no-match") {
+                                NoMatchBlock(query = query, onClear = { query = "" })
+                            }
                         }
-                    }
-                    if (open.isEmpty() && completed.isEmpty() && query.isNotEmpty()) {
-                        item(key = "no-match") {
-                            NoMatchLine(query = query, onClear = { query = "" })
+                        if (shown.scheduled.isNotEmpty()) {
+                            item(key = "h-scheduled") {
+                                ReminderSectionHeader(
+                                    label = Copy.SCHEDULED_GROUP,
+                                    count = shown.scheduled.size,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                                )
+                            }
+                            item(key = "l-scheduled") {
+                                ReminderCard {
+                                    shown.scheduled.forEachIndexed { index, task ->
+                                        TaskCardRow(
+                                            task = task,
+                                            today = today,
+                                            showDivider = index < shown.scheduled.lastIndex,
+                                            onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
+                                            onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (shown.undated.isNotEmpty()) {
+                            item(key = "h-undated") {
+                                ReminderSectionHeader(
+                                    label = Copy.UNDATED_GROUP,
+                                    count = shown.undated.size,
+                                    modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
+                                )
+                            }
+                            item(key = "info-undated") {
+                                CxInfoCard(
+                                    title = Copy.UNDATED_INFO_TITLE,
+                                    body = Copy.UNDATED_INFO_BODY,
+                                    icon = CxIcon.REPEAT,
+                                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                                )
+                            }
+                            item(key = "l-undated") {
+                                ReminderCard {
+                                    shown.undated.forEachIndexed { index, task ->
+                                        TaskCardRow(
+                                            task = task,
+                                            today = today,
+                                            showDivider = index < shown.undated.lastIndex,
+                                            onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
+                                            onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (shown.completed.isNotEmpty()) {
+                            val expanded = query.isNotBlank() || showCompleted
+                            item(key = "h-completed") {
+                                CompletedSectionHeader(
+                                    count = shown.completed.size,
+                                    expanded = expanded,
+                                    canToggle = query.isBlank(),
+                                    onToggle = { showCompleted = !showCompleted },
+                                    modifier = Modifier.padding(top = 16.dp, bottom = if (expanded) 6.dp else 0.dp),
+                                )
+                            }
+                            if (expanded) {
+                                item(key = "l-completed") {
+                                    ReminderCard {
+                                        shown.completed.forEachIndexed { index, task ->
+                                            TaskCardRow(
+                                                task = task,
+                                                today = today,
+                                                showDivider = index < shown.completed.lastIndex,
+                                                onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
+                                                onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (shown.cancelled.isNotEmpty()) {
+                            item(key = "h-cancelled") {
+                                ReminderSectionHeader(
+                                    label = Copy.CANCELLED_GROUP,
+                                    count = shown.cancelled.size,
+                                    modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
+                                )
+                            }
+                            item(key = "l-cancelled") {
+                                ReminderCard {
+                                    shown.cancelled.forEachIndexed { index, task ->
+                                        TaskCardRow(
+                                            task = task,
+                                            today = today,
+                                            showDivider = index < shown.cancelled.lastIndex,
+                                            onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
+                                            onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -236,64 +293,176 @@ fun TasksScreen(
 }
 
 @Composable
-private fun TaskSectionHeader(label: String, count: Int) {
+private fun ReminderSearchRow(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+) {
     val c = LocalCxColors.current
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = CxDims.taskSectionHeader)
             .background(c.surface)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
-        Text(
-            label,
-            style = CxType.smSemi,
-            color = c.text,
-            modifier = Modifier.semantics { heading() },
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(count.toString(), style = CxType.xs, color = c.textMuted)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(shape)
+                .background(c.bg)
+                .border(1.dp, c.border, shape)
+                .padding(start = 12.dp, end = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CxIconView(CxIcon.SEARCH, tint = c.textMuted, size = 18.dp)
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) {
+                    Text(Copy.FILTER_TASKS, style = CxType.md, color = c.textMuted)
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = CxType.md.copy(color = c.text),
+                    cursorBrush = SolidColor(c.accent),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = Copy.FILTER_TASKS },
+                )
+            }
+            if (query.isNotEmpty()) {
+                CxIconButton(
+                    CxIcon.CLOSE, Copy.CLEAR_FILTER, onClear,
+                    tint = c.textMuted, iconSize = 18,
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun NoMatchLine(query: String, onClear: () -> Unit) {
+private fun ReminderSectionHeader(
+    label: String,
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
     val c = LocalCxColors.current
     Row(
-        modifier = Modifier
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 32.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label.uppercase(Locale.US),
+            style = CxType.overline,
+            color = c.textMuted,
+        )
+        Spacer(Modifier.width(8.dp))
+        SectionCount(count)
+    }
+}
+
+@Composable
+private fun CompletedSectionHeader(
+    count: Int,
+    expanded: Boolean,
+    canToggle: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalCxColors.current
+    Row(
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
+            .clickable(enabled = canToggle, role = Role.Button, onClick = onToggle)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "No reminders match “$query”",
-            style = CxType.sm,
+            Copy.COMPLETED_GROUP.uppercase(Locale.US),
+            style = CxType.overline,
             color = c.textMuted,
-            modifier = Modifier.weight(1f),
         )
-        CxTextAction(Copy.CLEAR_FILTER, onClear)
+        Spacer(Modifier.width(8.dp))
+        SectionCount(count)
+        Spacer(Modifier.weight(1f))
+        CxIconView(
+            if (expanded) CxIcon.CHEVRON_DOWN else CxIcon.CHEVRON_RIGHT,
+            tint = c.textMuted,
+            size = 18.dp,
+        )
     }
 }
 
 @Composable
-private fun TaskListRow(
+private fun SectionCount(count: Int) {
+    val c = LocalCxColors.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(c.surfaceHover)
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+    ) {
+        Text(count.toString(), style = CxType.xsMedium.tabular, color = c.textSubtle)
+    }
+}
+
+@Composable
+private fun ReminderCard(content: @Composable () -> Unit) {
+    val c = LocalCxColors.current
+    val shape = RoundedCornerShape(CxDims.cardRadius)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(shape)
+            .background(c.surface)
+            .border(1.dp, c.border, shape),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun TaskCardRow(
     task: TaskItem,
     today: LocalDate,
+    showDivider: Boolean,
     onClick: () -> Unit,
     onToggle: () -> Unit,
 ) {
     val c = LocalCxColors.current
+    val done = task.completed || task.cancelled
     val overdue = Agenda.isTaskOverdue(task, today)
     val dueLabel = Agenda.taskDueLabel(task, today)
-    Column(Modifier.fillMaxWidth().background(c.surface)) {
+    val note = if (done) null else TaskOrder.notePreview(task.description)
+    val dueBg = when {
+        done -> c.surfaceHover
+        overdue -> c.dangerSoft
+        task.dueDate == null -> c.surfaceHover
+        task.dueDate == today -> c.accentSoft
+        else -> c.surfaceHover
+    }
+    val dueFg = when {
+        done -> c.textMuted
+        overdue -> c.dangerText
+        task.dueDate == null -> c.textMuted
+        task.dueDate == today -> c.accentOnSoft
+        else -> c.textSubtle
+    }
+    Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = 64.dp)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(end = 16.dp),
+                .padding(end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CxCheckbox(
@@ -305,50 +474,108 @@ private fun TaskListRow(
                     "Mark ${task.summary} complete"
                 },
             )
-            Text(
-                task.summary,
-                style = CxType.md,
-                color = if (task.completed) c.textMuted else c.text,
-                textDecoration = if (task.completed) TextDecoration.LineThrough else null,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (task.percentComplete != null && !task.completed) {
-                Spacer(Modifier.width(8.dp))
-                Text("${task.percentComplete}%", style = CxType.xs.tabular, color = c.textMuted)
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                Text(
+                    task.summary.ifBlank { Copy.UNTITLED_TASK },
+                    style = CxType.mdMedium,
+                    color = if (done) c.textMuted else c.text,
+                    textDecoration = if (done) TextDecoration.LineThrough else null,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (note != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        note,
+                        style = CxType.xs,
+                        color = c.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            Spacer(Modifier.width(12.dp))
-            Text(
-                dueLabel,
-                style = if (overdue) CxType.xsSemi else CxType.xs,
-                color = when {
-                    task.completed -> c.textMuted
-                    overdue -> c.dangerText
-                    else -> c.textMuted
-                },
-                maxLines = 1,
+            if (task.percentComplete != null && task.percentComplete in 1..99 && !done) {
+                Spacer(Modifier.width(6.dp))
+                Text("${task.percentComplete}%", style = CxType.xsMedium.tabular, color = c.textMuted)
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(dueBg)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    dueLabel,
+                    style = CxType.xsMedium,
+                    color = dueFg,
+                    maxLines = 1,
+                )
+            }
+        }
+        if (showDivider) {
+            Box(
+                Modifier
+                    .padding(start = 48.dp)
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(c.border),
             )
         }
-        CxDivider()
+    }
+}
+
+@Composable
+private fun NoMatchBlock(
+    query: String,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = LocalCxColors.current
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            "No reminders match “$query”",
+            style = CxType.sm,
+            color = c.textMuted,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        CxTextAction(Copy.CLEAR_FILTER, onClear)
     }
 }
 
 @Composable
 private fun TasksSkeleton() {
     val c = LocalCxColors.current
-    Column(Modifier.fillMaxSize().background(c.surface).padding(top = 8.dp)) {
-        repeat(6) { index ->
-            Row(
+    Column(Modifier.fillMaxSize().background(c.bg).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        repeat(4) { index ->
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(CxDims.cardRadius))
+                    .background(c.surface)
+                    .border(1.dp, c.border, RoundedCornerShape(CxDims.cardRadius)),
             ) {
-                CxShimmer(Modifier.size(22.dp), corner = 7)
-                Spacer(Modifier.width(14.dp))
-                CxShimmer(Modifier.width((120 + index % 3 * 30).dp).height(12.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CxShimmer(Modifier.size(22.dp), corner = 7)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        CxShimmer(Modifier.width((120 + index % 3 * 34).dp).height(12.dp))
+                        Spacer(Modifier.height(8.dp))
+                        CxShimmer(Modifier.width((76 + index % 2 * 22).dp).height(9.dp))
+                    }
+                    CxShimmer(Modifier.width(58.dp).height(22.dp), corner = 8)
+                }
             }
         }
     }

@@ -2,6 +2,7 @@ package dev.calendarx.app.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -165,7 +166,7 @@ class TaskOrderTest {
         assertEquals("Today", Agenda.taskDueLabel(task("1", "a", today), today))
         assertEquals("Tomorrow", Agenda.taskDueLabel(task("2", "b", today.plusDays(1)), today))
         assertEquals("Yesterday", Agenda.taskDueLabel(task("3", "c", today.minusDays(1)), today))
-        assertEquals("No date", Agenda.taskDueLabel(task("4", "d", null), today))
+        assertEquals("No due date", Agenda.taskDueLabel(task("4", "d", null), today))
         assertEquals("Dec 30", Agenda.taskDueLabel(task("5", "e", LocalDate.of(2026, 12, 30)), today))
         assertTrue(Agenda.isTaskOverdue(task("6", "f", today.minusDays(1)), today))
         assertFalse(Agenda.isTaskOverdue(task("7", "g", today), today))
@@ -181,6 +182,41 @@ class TaskOrderTest {
         )
         assertEquals(listOf("Open A", "Open C"), TaskOrder.openTasks(tasks).map { it.summary })
         assertEquals(listOf("Done B"), TaskOrder.completedTasks(tasks).map { it.summary })
+    }
+
+    @Test
+    fun reminderGroupsSplitScheduledUndatedCompletedAndCancelled() {
+        val tasks = listOf(
+            task("1", "Scheduled early", today),
+            task("2", "Done B", today, status = "COMPLETED"),
+            task("3", "No date A"),
+            task("4", "Cancelled C", today, status = "CANCELLED"),
+            task("5", "No date B"),
+            task("6", "Scheduled later", today.plusDays(2)),
+        )
+        val groups = TaskOrder.groupReminders(tasks)
+        assertEquals(listOf("Scheduled early", "Scheduled later"), groups.scheduled.map { it.summary })
+        assertEquals(listOf("No date A", "No date B"), groups.undated.map { it.summary })
+        assertEquals(listOf("Done B"), groups.completed.map { it.summary })
+        assertEquals(listOf("Cancelled C"), groups.cancelled.map { it.summary })
+        assertEquals(4, groups.openCount)
+        assertEquals(6, groups.total)
+        assertFalse(groups.isEmpty)
+
+        val filtered = TaskOrder.filterGroups(groups, "no date b")
+        assertEquals(listOf("No date B"), filtered.undated.map { it.summary })
+        assertTrue(filtered.scheduled.isEmpty())
+        assertTrue(filtered.completed.isEmpty())
+    }
+
+    @Test
+    fun notePreviewReturnsFirstNonBlankLineAndIgnoresBlanks() {
+        assertEquals(
+            "Repeating chore - no fixed date. Roughly every 2 weeks.",
+            TaskOrder.notePreview("  \nRepeating chore - no fixed date. Roughly every 2 weeks.\nSay done in chat"),
+        )
+        assertNull(TaskOrder.notePreview("   \n  "))
+        assertNull(TaskOrder.notePreview(null))
     }
 
     @Test

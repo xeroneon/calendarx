@@ -37,7 +37,8 @@ object Copy {
 
     // E2 Reminders empty
     const val TASKS_EMPTY_TITLE = "No reminders yet"
-    const val TASKS_EMPTY_BODY = "Reminders live in the same collection as your events (VTODO)."
+    const val TASKS_EMPTY_BODY =
+        "Reminders live alongside your events. Tick one done when it's finished — dated ones also show on the calendar."
     const val NEW_TASK = "New reminder"
 
     // E3 Error card (read failure)
@@ -194,12 +195,30 @@ object Copy {
     const val TASKS = "Reminders"
     const val FILTER_TASKS = "Filter reminders"
     const val OPEN = "Open"
+    const val SCHEDULED_GROUP = "Scheduled"
+    const val UNDATED_GROUP = "No due date"
     const val COMPLETED_GROUP = "Completed"
+    const val CANCELLED_GROUP = "Cancelled"
     const val DUE_TODAY = "Today"
     const val DUE_TOMORROW = "Tomorrow"
     const val DUE_YESTERDAY = "Yesterday"
-    const val NO_DATE = "No date"
+    const val NO_DUE_DATE = "No due date"
+    const val NO_DATE = NO_DUE_DATE
     const val CLEAR_FILTER = "Clear filter"
+
+    /** Undated ("gap") reminders: how they behave, stated where they live and in Detail. */
+    const val UNDATED_INFO_TITLE = "Reminders with no due date"
+    const val UNDATED_INFO_BODY =
+        "They stay in this list until you tick them done, and they never appear on the calendar. " +
+            "If one repeats on a gap (like a chore), ticking it done starts its next cycle — its note says how often."
+    const val UNDATED_DETAIL =
+        "Stays in Reminders until you mark it done. It doesn't appear on the calendar."
+    const val EDITOR_UNDATED_HINT =
+        "No due date — this reminder stays in Reminders until you mark it done."
+    const val NO_DUE_DATE_SWITCH = "No due date"
+
+    fun remindersSubtitle(open: Int, done: Int): String =
+        if (open == 0 && done == 0) "No reminders yet" else "$open open · $done done"
 
     // E22 Search
     const val SEARCH_PLACEHOLDER = "Search events and reminders"

@@ -19,6 +19,7 @@ import {
 } from '@calendarx/caldav'
 import { newUid, type CalendarItem, type CalTime } from '@calendarx/calendar'
 import { splitSeriesEdit } from '../item-scope.js'
+import { mergeItemPatch } from '../item-patch.js'
 import { currentAuthUser } from '../auth.js'
 import { reminderScheduler } from '../push/scheduler.js'
 import { pushSubscriptionStore } from '../push/registry.js'
@@ -347,7 +348,7 @@ calendarRouter.patch('/:key/items/:uid', async (req: Request, res: Response) => 
   // XER-685: `scope:'this'` + `occurrenceStart` are routing instructions, not item
   // fields — strip them before the merge so they never land in the ICS.
   const { scope, occurrenceStart, ...patchBody } = reqBody
-  const merged: CalendarItem = { ...base, ...patchBody, uid } as CalendarItem
+  const merged: CalendarItem = { ...mergeItemPatch(base, patchBody), uid }
   const objectHref = `${href.replace(/\/$/, '')}/${uid}.ics`
   try {
     // Split a recurring series instead of rewriting every occurrence.

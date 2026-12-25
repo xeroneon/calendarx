@@ -319,6 +319,42 @@ class WritePathTest {
         assertEquals(3, uncomplete.keys.size)
     }
 
+    @Test
+    fun clearingDueSendsExplicitJsonNullAndNewUndatedTaskOmitsDue() {
+        val undatedEdit = EditorDraft(
+            kind = "task",
+            calendarKey = "/c/",
+            title = "Clean espresso machine",
+            allDay = false,
+            date = null,
+            time = LocalTime.of(17, 0),
+            durationMinutes = 60,
+            completed = false,
+            location = "",
+            attendeesText = "",
+            description = "Repeating chore",
+            freq = RecurChoice.NONE,
+            interval = 1,
+            byday = emptySet(),
+            alarms = emptySet(),
+            scopeThis = false,
+            occurrenceStart = null,
+            existingUid = "chore-espresso",
+        )
+        val cleared = WriteJson.encodeToJsonElement(
+            ItemWriteRequest.serializer(),
+            EditorRules.buildWriteFields(undatedEdit, la).toWriteRequest(),
+        ).jsonObject
+        assertTrue(cleared.containsKey("due"))
+        assertEquals(JsonNull, cleared["due"])
+
+        val created = WriteJson.encodeToJsonElement(
+            ItemWriteRequest.serializer(),
+            EditorRules.buildWriteFields(undatedEdit.copy(existingUid = null), la).toWriteRequest(),
+        ).jsonObject
+        assertFalse(created.containsKey("due"))
+    }
+
     private fun eventDraft(
         title: String = "Design review",
         allDay: Boolean = false,

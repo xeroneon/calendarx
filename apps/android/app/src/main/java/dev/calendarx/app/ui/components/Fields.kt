@@ -144,6 +144,34 @@ fun CxFeedbackBox(
     }
 }
 
+/** Soft accent info card with a title and body — used to explain how undated reminders work. */
+@Composable
+fun CxInfoCard(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    icon: CxIcon = CxIcon.REPEAT,
+) {
+    val c = LocalCxColors.current
+    val shape = RoundedCornerShape(CxDims.cardRadius)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(c.accentSoft, shape)
+            .border(1.dp, c.accentBorder, shape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        CxIconView(icon, tint = c.accentOnSoft, size = 18.dp, modifier = Modifier.padding(top = 1.dp))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = CxType.smSemi, color = c.text)
+            Spacer(Modifier.height(2.dp))
+            Text(body, style = CxType.xs.copy(lineHeight = 17.sp), color = c.textSubtle)
+        }
+    }
+}
+
 /** Amber warning banner (cleartext HTTP). */
 @Composable
 fun CxWarningBanner(message: String, modifier: Modifier = Modifier) {

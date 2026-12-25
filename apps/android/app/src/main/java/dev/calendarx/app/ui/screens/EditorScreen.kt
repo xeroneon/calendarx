@@ -241,11 +241,26 @@ fun EditorScreen(
             )
             Spacer(Modifier.height(4.dp))
 
-            SwitchRow(
-                label = Copy.ALL_DAY,
-                checked = draft.allDay,
-                onToggle = { update { it.copy(allDay = !it.allDay) } },
-            )
+            if (draft.isTask) {
+                SwitchRow(
+                    label = Copy.NO_DUE_DATE_SWITCH,
+                    checked = draft.date == null,
+                    onToggle = { update { it.copy(date = if (draft.date == null) today else null) } },
+                )
+            } else {
+                SwitchRow(
+                    label = Copy.ALL_DAY,
+                    checked = draft.allDay,
+                    onToggle = { update { it.copy(allDay = !it.allDay) } },
+                )
+            }
+            if (draft.isTask && draft.date != null) {
+                SwitchRow(
+                    label = Copy.ALL_DAY,
+                    checked = draft.allDay,
+                    onToggle = { update { it.copy(allDay = !it.allDay) } },
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
@@ -254,14 +269,14 @@ fun EditorScreen(
                 Column(Modifier.weight(1.35f)) {
                     PickerField(
                         label = if (draft.isTask) "Due date" else "Date",
-                        value = EditorRules.dateLabel(draft.date),
+                        value = if (draft.isTask && draft.date == null) Copy.NO_DUE_DATE else EditorRules.dateLabel(draft.date),
                         icon = CxIcon.CALENDAR,
                         onClick = { showDatePicker = true },
                         error = session.dateError,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (!draft.allDay) {
+                if (!draft.allDay && (!draft.isTask || draft.date != null)) {
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         PickerField(
@@ -273,6 +288,14 @@ fun EditorScreen(
                         )
                     }
                 }
+            }
+            if (draft.isTask && draft.date == null) {
+                Text(
+                    Copy.EDITOR_UNDATED_HINT,
+                    style = CxType.xs,
+                    color = c.textMuted,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
             }
             Spacer(Modifier.height(4.dp))
 

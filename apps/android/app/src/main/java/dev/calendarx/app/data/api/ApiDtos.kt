@@ -282,7 +282,7 @@ data class PushRemovedDto(
  *
  * Request body fields mirror `CalendarItem` in `packages/calendar/src/types.ts`.
  * `scope` and `occurrenceStart` are routing instructions the server strips before
- * merging with the existing item (XER-685); `recurrence`/`completed` ride as
+ * merging with the existing item (XER-685); `recurrence`/`completed`/`due` ride as
  * JsonElement so an explicit JSON null can clear a field the server merges over.
  */
 @Serializable
@@ -294,7 +294,7 @@ data class ItemWriteRequest(
     val location: String? = null,
     val dtstart: CalTimeDto? = null,
     val dtend: CalTimeDto? = null,
-    val due: CalTimeDto? = null,
+    val due: JsonElement? = null,
     val duration: String? = null,
     val status: String? = null,
     val percentComplete: Int? = null,

@@ -17,6 +17,11 @@ fun WriteFields.toWriteRequest(): ItemWriteRequest {
         clearRecurrence -> JsonNull
         else -> null
     }
+    val dueJson: JsonElement? = when {
+        due != null -> WriteJson.encodeToJsonElement(CalTimeDto.serializer(), due)
+        clearDue -> JsonNull
+        else -> null
+    }
     val completedJson: JsonElement? = if (clearCompleted) JsonNull else null
     return ItemWriteRequest(
         kind = kind,
@@ -24,7 +29,7 @@ fun WriteFields.toWriteRequest(): ItemWriteRequest {
         description = description,
         location = location,
         dtstart = dtstart,
-        due = due,
+        due = dueJson,
         duration = duration,
         status = status,
         percentComplete = percentComplete,

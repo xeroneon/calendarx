@@ -253,8 +253,38 @@ class EditorRulesTest {
         assertEquals("task", task.kind)
         assertEquals("Pay rent", task.title)
         assertEquals(LocalTime.of(17, 0), task.time)
+        // A reminder with no stored due date stays undated — the editor must not add today.
+        assertNull(task.date)
         assertNull(task.calendarKey)
         assertFalse(task.canChooseScope)
+    }
+
+    @Test
+    fun taskMayHaveNoDueDateAndClearsAStoredDueOnEdit() {
+        val undated = draft().copy(
+            kind = "task",
+            date = null,
+            existingUid = "tdo_1",
+        )
+        assertFalse(EditorRules.validate(undated).hasErrors)
+        assertNull(EditorRules.saveBlockedReason(undated))
+        val fields = EditorRules.buildWriteFields(undated, la)
+        assertNull(fields.due)
+        assertTrue(fields.clearDue)
+
+        val newUndated = EditorRules.buildWriteFields(
+            draft().copy(kind = "task", date = null, existingUid = null),
+            la,
+        )
+        assertNull(newUndated.due)
+        assertFalse(newUndated.clearDue)
+
+        val dated = EditorRules.buildWriteFields(
+            draft().copy(kind = "task", existingUid = "tdo_1"),
+            la,
+        )
+        assertEquals("utc", dated.due?.kind)
+        assertFalse(dated.clearDue)
     }
 
     @Test

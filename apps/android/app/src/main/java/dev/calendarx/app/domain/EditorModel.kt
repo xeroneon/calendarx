@@ -109,6 +109,8 @@ data class WriteFields(
     val clearRecurrence: Boolean,
     val dtstart: CalTimeDto?,
     val due: CalTimeDto?,
+    /** PATCH must send an explicit `due: null` so the stored due date is removed. */
+    val clearDue: Boolean,
     val duration: String?,
     val status: String?,
     val percentComplete: Int?,
@@ -384,9 +386,13 @@ object EditorRules {
         }
         val local = toLocal(cal, zone)
         val allDay = cal?.kind == "date"
+        // Tasks may have no due date at all (gap reminders); only events fall back to today.
         val date = local?.first
-            ?: target.date?.minusDays(0)
-            ?: today
+            ?: when {
+                kind == "task" -> null
+                target.date != null -> target.date
+                else -> today
+            }
         val defaultTime = when {
             target.startMinute != null -> LocalTime.of(
                 (target.startMinute / 60).coerceIn(0, 23),
@@ -433,14 +439,15 @@ object EditorRules {
         val titleError = if (draft.title.trim().isEmpty()) {
             if (draft.isTask) Copy.TASK_TITLE_REQUIRED else Copy.EVENT_TITLE_REQUIRED
         } else null
-        val dateError = if (draft.date == null) Copy.VALID_DATE_REQUIRED else null
+        // A reminder with no due date is valid; an event must have a date.
+        val dateError = if (draft.date == null && !draft.isTask) Copy.VALID_DATE_REQUIRED else null
         return FieldErrors(titleError, dateError)
     }
 
     /** Deep-link/cold-cache states and no-collection save block (design §4.7 / §9). */
     fun saveBlockedReason(draft: EditorDraft): String? {
         if (draft.calendarKey.isNullOrBlank()) return "Add a calendar collection first."
-        if (draft.date == null) return Copy.VALID_DATE_REQUIRED
+        if (draft.date == null && !draft.isTask) return Copy.VALID_DATE_REQUIRED
         return null
     }
 
@@ -459,6 +466,7 @@ object EditorRules {
                 clearRecurrence = clearRecurrence,
                 dtstart = null,
                 due = calTimeFromInputs(draft.allDay, draft.date, draft.time, zone),
+                clearDue = draft.date == null && draft.isEdit,
                 duration = null,
                 status = if (draft.completed) "COMPLETED" else "NEEDS-ACTION",
                 percentComplete = if (draft.completed) 100 else 0,
@@ -479,6 +487,7 @@ object EditorRules {
             clearRecurrence = clearRecurrence,
             dtstart = calTimeFromInputs(draft.allDay, draft.date, draft.time, zone),
             due = null,
+            clearDue = false,
             duration = durationFromMinutes(draft.durationMinutes, draft.allDay),
             status = null,
             percentComplete = null,

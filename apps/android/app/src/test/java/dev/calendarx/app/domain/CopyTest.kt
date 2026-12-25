@@ -13,7 +13,10 @@ class CopyTest {
         )
         assertEquals("New event", Copy.NEW_EVENT)
         assertEquals("No reminders yet", Copy.TASKS_EMPTY_TITLE)
-        assertEquals("Reminders live in the same collection as your events (VTODO).", Copy.TASKS_EMPTY_BODY)
+        assertEquals(
+            "Reminders live alongside your events. Tick one done when it's finished — dated ones also show on the calendar.",
+            Copy.TASKS_EMPTY_BODY,
+        )
         assertEquals("New reminder", Copy.NEW_TASK)
         assertEquals("Reminders", Copy.TASKS)
         assertEquals("Delete reminder?", Copy.DELETE_TASK_TITLE)
@@ -102,7 +105,7 @@ class CopyTest {
         assertEquals("Untitled reminder", Copy.UNTITLED_TASK)
         assertEquals("That event is no longer in this calendar.", Copy.ITEM_GONE)
         assertEquals("Filter reminders", Copy.FILTER_TASKS)
-        assertEquals("No date", Copy.NO_DATE)
+        assertEquals("No due date", Copy.NO_DATE)
         assertEquals("Clear filter", Copy.CLEAR_FILTER)
         assertEquals("Search events and reminders", Copy.SEARCH_PLACEHOLDER)
         assertEquals("Go to today", Copy.GO_TO_TODAY)

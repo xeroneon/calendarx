@@ -49,6 +49,49 @@ object TaskOrder {
     fun openTasks(tasks: List<TaskItem>): List<TaskItem> = sortTasks(tasks).filter { !it.completed && !it.cancelled }
 
     fun completedTasks(tasks: List<TaskItem>): List<TaskItem> = sortTasks(tasks).filter { it.completed }
+
+    /**
+     * Reminders-tab grouping: open reminders split into dated ("Scheduled") and undated
+     * ("No due date"), then completed and cancelled sinks. Sorting within each group comes
+     * from [sortTasks] so due order and title order stay identical to the old flat list.
+     */
+    fun groupReminders(tasks: List<TaskItem>): ReminderGroups {
+        val sorted = sortTasks(tasks)
+        val open = sorted.filter { !it.completed && !it.cancelled }
+        return ReminderGroups(
+            scheduled = open.filter { it.dueDate != null },
+            undated = open.filter { it.dueDate == null },
+            completed = sorted.filter { it.completed && !it.cancelled },
+            cancelled = sorted.filter { it.cancelled },
+        )
+    }
+
+    /** Apply the search box across every reminder section, keeping section order. */
+    fun filterGroups(groups: ReminderGroups, query: String): ReminderGroups {
+        if (query.isBlank()) return groups
+        return ReminderGroups(
+            scheduled = filterTasks(groups.scheduled, query),
+            undated = filterTasks(groups.undated, query),
+            completed = filterTasks(groups.completed, query),
+            cancelled = filterTasks(groups.cancelled, query),
+        )
+    }
+
+    /** First non-blank line of a reminder's note — the cadence a gap reminder is driven by. */
+    fun notePreview(description: String?): String? =
+        description?.lineSequence()?.map { it.trim() }?.firstOrNull { it.isNotEmpty() }
+}
+
+/** Reminders-tab sections (pure so grouping is unit-tested, never inlined in the screen). */
+data class ReminderGroups(
+    val scheduled: List<TaskItem>,
+    val undated: List<TaskItem>,
+    val completed: List<TaskItem>,
+    val cancelled: List<TaskItem>,
+) {
+    val openCount: Int get() = scheduled.size + undated.size
+    val total: Int get() = openCount + completed.size + cancelled.size
+    val isEmpty: Boolean get() = total == 0
 }
 
 data class TimeSpan(

@@ -168,6 +168,14 @@ fun CxDetailSheet(
             Spacer(Modifier.height(12.dp))
             CxDivider()
             DetailRow(if (isTask) Copy.DUE else Copy.WHEN, whenLabel)
+            if (isTask && item.due == null && item.dtstart == null) {
+                CxInfoCard(
+                    title = Copy.UNDATED_INFO_TITLE,
+                    body = Copy.UNDATED_DETAIL,
+                    icon = CxIcon.REPEAT,
+                    modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
+                )
+            }
             if (repeatsLabel != null) DetailRow(Copy.REPEATS, repeatsLabel)
             if (location != null) DetailRow(Copy.LOCATION, location)
             if (attendees.isNotBlank()) DetailRow(Copy.ATTENDEES, attendees)
@@ -324,6 +332,7 @@ private fun whenLabel(
     val parts = cal?.let { CachedSnapshot.calTimeParts(it, zone) }
     val day = parts?.first ?: date
     val time = parts?.second
+    if (item.kind == "task" && cal == null) return Copy.NO_DUE_DATE
     return listOfNotNull(day?.let { Labels.shortDate(it) }, time).joinToString(" · ")
 }
 

@@ -355,7 +355,7 @@ class OptimisticWriteMachine(private val zone: ZoneId) {
                 summary = fields.summary,
                 description = fields.description,
                 location = fields.location,
-                due = fields.due ?: src.due,
+                due = if (fields.clearDue) null else fields.due ?: src.due,
                 status = fields.status ?: src.status,
                 percentComplete = fields.percentComplete ?: src.percentComplete,
                 completed = if (fields.clearCompleted) null else src.completed,

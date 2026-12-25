@@ -498,7 +498,7 @@ fun CalendarXApp(
                 EditorTarget(
                     kind = kind,
                     calendarKey = key,
-                    date = date ?: today,
+                    date = if (kind == "task") null else (date ?: today),
                     startMinute = startMinute,
                     durationMinutes = durationMinutes,
                     prefilledTitle = title,
@@ -804,7 +804,7 @@ fun CalendarXApp(
                         onSettings = { state.openSettings() },
                         onSelectTab = { state.selectTab(it) },
                         onOpenDetail = { key, uid, date -> state.openDetail(ItemDetailTarget(key, uid, date)) },
-                        onCreate = { openNewEditor("task", today, null, null, null) },
+                        onCreate = { openNewEditor("task", null, null, null, null) },
                         onTaskToggle = toggleTask,
                     )
                 }
