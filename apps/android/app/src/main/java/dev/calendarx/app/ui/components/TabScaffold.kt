@@ -41,6 +41,7 @@ fun TabScaffold(
     offlineLine1: String = Copy.OFFLINE_SHOWING_SAVED,
     offlineLine2: String? = null,
     showBottomBar: Boolean = true,
+    reserveBottomBarSpace: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val c = LocalCxColors.current
@@ -84,8 +85,8 @@ fun TabScaffold(
                     .weight(1f),
                 content = content,
             )
-            if (showBottomBar) {
-                // Reserve the floating bar's footprint (height + lift + nav inset) in the flow.
+            if (showBottomBar && reserveBottomBarSpace) {
+                // Keep the content above the floating bar (height + lift + nav inset).
                 Spacer(
                     Modifier
                         .fillMaxWidth()

@@ -176,7 +176,7 @@ fun TasksScreen(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(top = 6.dp, bottom = 96.dp),
+                        contentPadding = PaddingValues(top = 6.dp, bottom = 112.dp),
                     ) {
                         if (shown.isEmpty) {
                             item(key = "no-match") {

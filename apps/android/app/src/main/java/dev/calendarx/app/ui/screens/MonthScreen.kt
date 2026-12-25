@@ -448,7 +448,7 @@ private fun DayPanel(
             }
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 72.dp),
+                contentPadding = PaddingValues(bottom = 112.dp),
             ) {
                 items(rows.size, key = { rows[it].id }) { index ->
                     val row = rows[index]

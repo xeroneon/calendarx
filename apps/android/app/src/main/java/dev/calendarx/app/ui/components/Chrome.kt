@@ -2,6 +2,8 @@ package dev.calendarx.app.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -15,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -28,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -491,11 +495,21 @@ fun CxSecondaryButton(
     }
 }
 
-/** Floating bottom navigation, 64 dp pill lifted off the bottom inset. */
+/** Floating bottom navigation: a pill lifted off the inset with a sliding accent highlight. */
 @Composable
 fun CxBottomBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     val c = LocalCxColors.current
     val shape = RoundedCornerShape(CxDims.bottomBarRadius)
+    val tabs = Tab.entries
+    val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
+    val indicator by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = spring(
+            dampingRatio = 0.78f,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "tabIndicator",
+    )
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -505,58 +519,65 @@ fun CxBottomBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Mod
                 end = CxDims.bottomBarMargin,
                 bottom = CxDims.bottomBarLift,
             ),
-        contentAlignment = Alignment.Center,
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(CxDims.bottomBar)
                 .shadow(elevation = 14.dp, shape = shape)
                 .clip(shape)
-                .background(c.surfaceRaised)
+                .background(c.surfaceRaised.copy(alpha = 0.96f))
                 .border(1.dp, c.border, shape)
-                .padding(CxDims.bottomBarPad)
                 .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Tab.entries.forEach { tab ->
-                val active = tab == selected
-                val tint by animateColorAsState(
-                    targetValue = if (active) c.accent else c.textMuted,
-                    animationSpec = tween(CxMotion.base),
-                    label = "tabTint",
-                )
-                val pill by animateColorAsState(
-                    targetValue = if (active) c.accentSoft else Color.Transparent,
-                    animationSpec = tween(CxMotion.base),
-                    label = "tabPill",
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(CxDims.bottomBarItem / 2))
-                        .background(pill)
-                        .selectable(
-                            selected = active,
-                            role = Role.Tab,
-                            onClick = { onSelect(tab) },
-                        )
-                        .semantics { contentDescription = tab.label },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+            val itemWidth = maxWidth / tabs.size
+            Box(
+                modifier = Modifier
+                    .offset(
+                        x = itemWidth * indicator + CxDims.bottomBarPad,
+                        y = CxDims.bottomBarPad,
+                    )
+                    .width(itemWidth - CxDims.bottomBarPad * 2)
+                    .height(CxDims.bottomBarItem)
+                    .clip(RoundedCornerShape(CxDims.bottomBarItem / 2))
+                    .background(c.accentSoft),
+            )
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                tabs.forEach { tab ->
+                    val active = tab == selected
+                    val tint by animateColorAsState(
+                        targetValue = if (active) c.accent else c.textMuted,
+                        animationSpec = tween(CxMotion.base),
+                        label = "tabTint",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .selectable(
+                                selected = active,
+                                role = Role.Tab,
+                                onClick = { onSelect(tab) },
+                            )
+                            .semantics { contentDescription = tab.label },
+                        contentAlignment = Alignment.Center,
                     ) {
-                        CxIconView(tabIcon(tab), tint = tint, size = 21.dp)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            tab.label,
-                            style = if (active) CxType.tabActive else CxType.tab,
-                            color = tint,
-                            maxLines = 1,
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            CxIconView(tabIcon(tab), tint = tint, size = 21.dp)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                tab.label,
+                                style = if (active) CxType.tabActive else CxType.tab,
+                                color = tint,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }

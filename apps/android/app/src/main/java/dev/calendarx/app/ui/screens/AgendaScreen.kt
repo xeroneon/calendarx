@@ -212,6 +212,7 @@ fun AgendaScreen(
         onSettings = onSettings,
         selectedTab = Tab.AGENDA,
         onSelectTab = onSelectTab,
+        reserveBottomBarSpace = true,
         fabDescription = Copy.NEW_EVENT,
         onFab = { onCreate(viewed) },
         offlineLine1 = offlineLine1,
