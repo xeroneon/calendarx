@@ -493,7 +493,7 @@ private fun TaskCardRow(
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CxIconView(CxIcon.REPEAT, tint = c.accentOnSoft, size = 13.dp)
+                        CxIconView(CxIcon.REPEAT, tint = c.accentOnSoft, size = 14.dp)
                         Spacer(Modifier.width(4.dp))
                         Text(
                             repeat.chip,

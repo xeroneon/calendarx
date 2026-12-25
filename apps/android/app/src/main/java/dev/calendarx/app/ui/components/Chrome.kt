@@ -37,6 +37,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -238,33 +239,87 @@ fun CxSyncRow(
     refreshing: Boolean = false,
 ) {
     val c = LocalCxColors.current
-    val dot = when (tone) {
-        SyncTone.FRESH -> c.successText
-        SyncTone.STALE -> c.amber
-        SyncTone.SYNCING -> c.accent
-        SyncTone.ERROR -> c.dangerFill
+    val pillBg = when (tone) {
+        SyncTone.FRESH -> c.surfaceHover
+        SyncTone.STALE -> c.bannerBg
+        SyncTone.SYNCING -> c.accentSoft
+        SyncTone.ERROR -> c.dangerSoft
     }
-    Row(
+    val pillFg = when (tone) {
+        SyncTone.FRESH -> c.textSubtle
+        SyncTone.STALE -> c.warningText
+        SyncTone.SYNCING -> c.accentOnSoft
+        SyncTone.ERROR -> c.dangerText
+    }
+    val statusIcon = when (tone) {
+        SyncTone.FRESH -> CxIcon.CHECK
+        SyncTone.STALE -> CxIcon.CLOCK
+        SyncTone.SYNCING -> CxIcon.REFRESH
+        SyncTone.ERROR -> CxIcon.ALERT
+    }
+    val iconTint = if (tone == SyncTone.FRESH) c.successText else pillFg
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = CxDims.syncRow)
             .background(c.surface)
-            .padding(start = 16.dp, end = 4.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            label,
-            style = CxType.xs,
-            color = c.textMuted,
-            modifier = Modifier.weight(1f),
-        )
-        CxIconButton(
-            CxIcon.REFRESH, Copy.REFRESH_CD, onRefresh,
-            tint = c.textMuted, enabled = !refreshing, iconSize = 18,
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = CxDims.syncRow)
+                .padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(pillBg)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CxIconView(statusIcon, tint = iconTint, size = 14.dp)
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        label,
+                        style = CxType.xsMedium,
+                        color = pillFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (refreshing) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        color = c.accent,
+                        strokeWidth = 2.dp,
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onRefresh)
+                        .semantics { contentDescription = Copy.REFRESH_CD },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(c.surfaceHover),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CxIconView(CxIcon.REFRESH, tint = c.textSubtle, size = 17.dp)
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = c.border, thickness = 1.dp)
     }
 }
 

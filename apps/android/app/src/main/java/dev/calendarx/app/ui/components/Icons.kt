@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.calendarx.app.ui.theme.LocalCxColors
+import kotlin.math.cos
+import kotlin.math.sin
 
 enum class CxIcon {
     LIST, CALENDAR, COLUMNS, CHECKBOX, SEARCH, SETTINGS, PLUS,
@@ -108,12 +110,28 @@ fun CxIconView(
                 line(18f, 6f, 6f, 18f)
             }
             CxIcon.REFRESH -> {
+                // Clockwise circular arrow: one clean 285° arc with an arrowhead at the
+                // upper-right end (previously the head was detached from the arc end).
+                val cx = 12f
+                val cy = 12f
+                val r = 7f
                 drawArc(
-                    color = tint, startAngle = -55f, sweepAngle = 285f, useCenter = false,
-                    topLeft = pt(5f, 5f), size = Size(14f * u, 14f * u),
+                    color = tint, startAngle = 30f, sweepAngle = 285f, useCenter = false,
+                    topLeft = pt(cx - r, cy - r), size = Size(2f * r * u, 2f * r * u),
                     style = Stroke(stroke, cap = StrokeCap.Round),
                 )
-                poly(18f, 4f, 18.5f, 9.5f, 13f, 9f)
+                val end = Math.toRadians(315.0)
+                val px = cx + r * cos(end).toFloat()
+                val py = cy + r * sin(end).toFloat()
+                val tx = -sin(end).toFloat()
+                val ty = cos(end).toFloat()
+                val nx = cos(end).toFloat()
+                val ny = sin(end).toFloat()
+                val tipX = px + tx * 2.2f
+                val tipY = py + ty * 2.2f
+                val wing = 2.6f
+                line(tipX, tipY, px + nx * wing - tx * 0.4f, py + ny * wing - ty * 0.4f)
+                line(tipX, tipY, px - nx * wing - tx * 0.4f, py - ny * wing - ty * 0.4f)
             }
             CxIcon.CHECK -> poly(5f, 12.5f, 10f, 17.5f, 19f, 7f)
             CxIcon.TRASH -> {
@@ -154,10 +172,12 @@ fun CxIconView(
                 )
             }
             CxIcon.REPEAT -> {
-                poly(5f, 9f, 8f, 5f, 17f, 5f, 20f, 9f)
-                line(5f, 9f, 17f, 9f)
-                poly(19f, 15f, 16f, 19f, 7f, 19f, 4f, 15f)
-                line(19f, 15f, 7f, 15f)
+                // Chasing two-arrow loop (repeat icon): top rail with a right-pointing
+                // arrowhead, bottom rail with a left-pointing arrowhead.
+                poly(3f, 11f, 3f, 9.6f, 4.6f, 7f, 7.2f, 6f, 21f, 6f)
+                poly(17.4f, 2.4f, 21f, 6f, 17.4f, 9.6f)
+                poly(21f, 13f, 21f, 14.4f, 19.4f, 17f, 16.8f, 18f, 3f, 18f)
+                poly(6.6f, 14.4f, 3f, 18f, 6.6f, 21.6f)
             }
             CxIcon.ALERT -> {
                 poly(12f, 4f, 21.5f, 20f, 2.5f, 20f, 12f, 4f)
