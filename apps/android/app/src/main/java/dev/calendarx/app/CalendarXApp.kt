@@ -31,6 +31,7 @@ import dev.calendarx.app.push.PushTapResolution
 import dev.calendarx.app.push.findActivity
 import dev.calendarx.app.ui.theme.CxType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -84,6 +85,8 @@ import dev.calendarx.app.ui.ItemDetailTarget
 import dev.calendarx.app.ui.SyncUi
 import dev.calendarx.app.ui.Tab
 import dev.calendarx.app.ui.components.CxDetailSheet
+import dev.calendarx.app.ui.components.LocalTabIndicator
+import dev.calendarx.app.ui.components.TabIndicatorState
 import dev.calendarx.app.ui.components.CxNoticeBar
 import dev.calendarx.app.ui.components.CxTextAction
 import dev.calendarx.app.ui.screens.AgendaScreen
@@ -651,6 +654,8 @@ fun CalendarXApp(
         }
     }
 
+    val tabIndicator = remember { TabIndicatorState() }
+
     CalendarXTheme(mode = themeMode) {
         val c = LocalCxColors.current
         val dark = dev.calendarx.app.ui.theme.LocalCxDark.current
@@ -669,6 +674,7 @@ fun CalendarXApp(
         var lastEditor by remember { mutableStateOf<EditorTarget?>(null) }
         if (editor != null) lastEditor = editor.target
         Box(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalTabIndicator provides tabIndicator) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -867,6 +873,7 @@ fun CalendarXApp(
                     onOpenDistributorSettings = { PushIntents.openDistributorSettings(context) },
                 )
                 is AppScreen.Editor -> Unit // base never renders the editor (host stays underneath, §13.1)
+            }
             }
             }
 

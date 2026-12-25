@@ -149,7 +149,6 @@ fun DayScreen(
         onSettings = onSettings,
         selectedTab = Tab.WEEK,
         onSelectTab = onSelectTab,
-        reserveBottomBarSpace = true,
         fabDescription = Copy.NEW_EVENT,
         onFab = { onCreateAt(date, 9 * 60) },
         offlineLine1 = if (outside) "Offline — this day isn't saved" else Copy.OFFLINE_SHOWING_SAVED,
@@ -318,6 +317,7 @@ private fun DayTimeGrid(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(scroll)
+                .padding(bottom = CxDims.bottomBar + CxDims.bottomBarLift + 24.dp)
                 .height(totalHeight)
                 .pointerInput(date, spans, maxWidth) {
                     detectTapGestures(

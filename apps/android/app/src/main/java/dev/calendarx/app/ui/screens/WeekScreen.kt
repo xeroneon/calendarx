@@ -158,7 +158,6 @@ fun WeekScreen(
         onSettings = onSettings,
         selectedTab = Tab.WEEK,
         onSelectTab = onSelectTab,
-        reserveBottomBarSpace = true,
         fabDescription = Copy.NEW_EVENT,
         onFab = onCreate,
         offlineLine1 = if (outside) "Offline — this week isn't saved" else Copy.OFFLINE_SHOWING_SAVED,
@@ -356,7 +355,11 @@ private fun WeekTimeGrid(
     val scroll = rememberScrollState(
         initial = with(density) { originOffset.dp.roundToPx() },
     )
-    BoxWithConstraints(modifier = modifier.verticalScroll(scroll)) {
+    BoxWithConstraints(
+        modifier = modifier
+            .verticalScroll(scroll)
+            .padding(bottom = CxDims.bottomBar + CxDims.bottomBarLift + 24.dp),
+    ) {
         val gutter = CxDims.weekGutter
         val fullWidth = maxWidth
         val columnWidth = (fullWidth - gutter) / 7

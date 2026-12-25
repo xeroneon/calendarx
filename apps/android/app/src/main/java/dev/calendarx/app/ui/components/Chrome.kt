@@ -1,6 +1,6 @@
 package dev.calendarx.app.ui.components
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -46,8 +46,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -55,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -495,6 +498,13 @@ fun CxSecondaryButton(
     }
 }
 
+/** Hoisted so the highlight keeps its position across tab-screen swaps and can animate. */
+class TabIndicatorState(startIndex: Int = 0) {
+    val progress = Animatable(startIndex.toFloat())
+}
+
+val LocalTabIndicator = staticCompositionLocalOf<TabIndicatorState?> { null }
+
 /** Floating bottom navigation: a pill lifted off the inset with a sliding accent highlight. */
 @Composable
 fun CxBottomBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
@@ -502,14 +512,18 @@ fun CxBottomBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Mod
     val shape = RoundedCornerShape(CxDims.bottomBarRadius)
     val tabs = Tab.entries
     val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
-    val indicator by animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = spring(
-            dampingRatio = 0.78f,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "tabIndicator",
-    )
+    val fallbackState = remember { TabIndicatorState() }
+    val indicatorState = LocalTabIndicator.current ?: fallbackState
+    LaunchedEffect(indicatorState, selectedIndex) {
+        indicatorState.progress.animateTo(
+            targetValue = selectedIndex.toFloat(),
+            animationSpec = spring(
+                dampingRatio = 0.78f,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
+    val indicator = indicatorState.progress.value
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -546,13 +560,10 @@ fun CxBottomBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Mod
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                tabs.forEach { tab ->
+                tabs.forEachIndexed { index, tab ->
                     val active = tab == selected
-                    val tint by animateColorAsState(
-                        targetValue = if (active) c.accent else c.textMuted,
-                        animationSpec = tween(CxMotion.base),
-                        label = "tabTint",
-                    )
+                    val activation = (1f - kotlin.math.abs(indicator - index)).coerceIn(0f, 1f)
+                    val tint = lerp(c.textMuted, c.accent, activation)
                     Box(
                         modifier = Modifier
                             .weight(1f)
