@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="600" viewBox="0 0 1320 600">
+<defs>
+<radialGradient id="b-bg" cx="0.5" cy="0.42" r="0.85">
+  <stop offset="0" stop-color="#1E1E32"/>
+  <stop offset="0.55" stop-color="#121219"/>
+  <stop offset="1" stop-color="#0A0A0B"/>
+</radialGradient>
+<radialGradient id="b-halo" cx="0.5" cy="0.52" r="0.36">
+  <stop offset="0" stop-color="#6366F1" stop-opacity="0.55"/>
+  <stop offset="0.6" stop-color="#4F46E5" stop-opacity="0.16"/>
+  <stop offset="1" stop-color="#4F46E5" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="b-line" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#A5ABFB"/>
+  <stop offset="0.55" stop-color="#6366F1"/>
+  <stop offset="1" stop-color="#4F46E5"/>
+</linearGradient></defs>
+<rect x="0" y="0" width="1320" height="600" fill="#F4F4F5"/><text x="62" y="62" font-family="Inter,DejaVu Sans,sans-serif" font-size="30" font-weight="700" fill="#18181B">Option B — Midnight Line</text>
+<text x="62" y="94" font-family="Inter,DejaVu Sans,sans-serif" font-size="16" fill="#52525B">Near-black plate · thin gradient outline · glowing white “today” tile</text>
+<rect x="36" y="140" width="332" height="332" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<clipPath id="hsB"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(54,158) scale(2.740740740740741)"><g clip-path="url(#hsB)"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></g></g>
+<text x="202" y="500" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Launcher icon (rounded)</text>
+<rect x="404" y="140" width="236" height="236" rx="24" fill="#0A0A0B"/>
+<clipPath id="dcB"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(420,156) scale(1.8888888888888888)"><g clip-path="url(#dcB)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></svg></g></g>
+<text x="522" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Circle mask · dark home</text>
+<rect x="684" y="140" width="236" height="236" rx="24" fill="#FAFAFA" stroke="#E4E4E7"/>
+<clipPath id="lsB"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(700,156) scale(1.8888888888888888)"><g clip-path="url(#lsB)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></svg></g></g>
+<text x="802" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Squircle mask · light home</text>
+<rect x="404" y="432" width="516" height="120" rx="22" fill="#18181B"/>
+<clipPath id="szB96"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(432,448) scale(0.8888888888888888)"><g clip-path="url(#szB96)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></svg></g></g>
+<text x="480.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">96px</text>
+<clipPath id="szB72"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(582,448) scale(0.6666666666666666)"><g clip-path="url(#szB72)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></svg></g></g>
+<text x="618.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">72px</text>
+<clipPath id="szB54"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(708,448) scale(0.5)"><g clip-path="url(#szB54)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></svg></g></g>
+<text x="735.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">54px</text>
+<clipPath id="szB40"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(816,448) scale(0.37037037037037035)"><g clip-path="url(#szB40)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></svg></g></g>
+<text x="836.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">40px</text>
+<rect x="956" y="140" width="328" height="412" rx="24" fill="#1F1F22"/>
+<text x="1120" y="176" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#E4E4E7" font-weight="600">Monochrome (Android 13+ themed)</text>
+<g transform="translate(984,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><path fill="#E4E4F7" fill-rule="evenodd" d="M43.0 31.2 h22.0 a13.8 13.8 0 0 1 13.8 13.8 v20.0 a13.8 13.8 0 0 1 -13.8 13.8 h-22.0 a13.8 13.8 0 0 1 -13.8 -13.8 v-20.0 a13.8 13.8 0 0 1 13.8 -13.8 z M43.0 35.8 h22.0 a9.2 9.2 0 0 1 9.2 9.2 v20.0 a9.2 9.2 0 0 1 -9.2 9.2 h-22.0 a9.2 9.2 0 0 1 -9.2 -9.2 v-20.0 a9.2 9.2 0 0 1 9.2 -9.2 z"/>
+<path fill="#E4E4F7" d="M43.5 26 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.9 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.9 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#E4E4F7" d="M64.5 26 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.9 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.9 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#E4E4F7" d="M51.1 54 h5.800000000000001 a4.6 4.6 0 0 1 4.6 4.6 v5.800000000000001 a4.6 4.6 0 0 1 -4.6 4.6 h-5.800000000000001 a4.6 4.6 0 0 1 -4.6 -4.6 v-5.800000000000001 a4.6 4.6 0 0 1 4.6 -4.6 z"/></svg></g>
+<text x="1017" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">light wall</text>
+<g transform="translate(1080,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><path fill="#A5ABFB" fill-rule="evenodd" d="M43.0 31.2 h22.0 a13.8 13.8 0 0 1 13.8 13.8 v20.0 a13.8 13.8 0 0 1 -13.8 13.8 h-22.0 a13.8 13.8 0 0 1 -13.8 -13.8 v-20.0 a13.8 13.8 0 0 1 13.8 -13.8 z M43.0 35.8 h22.0 a9.2 9.2 0 0 1 9.2 9.2 v20.0 a9.2 9.2 0 0 1 -9.2 9.2 h-22.0 a9.2 9.2 0 0 1 -9.2 -9.2 v-20.0 a9.2 9.2 0 0 1 9.2 -9.2 z"/>
+<path fill="#A5ABFB" d="M43.5 26 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.9 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.9 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#A5ABFB" d="M64.5 26 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.9 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.9 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#A5ABFB" d="M51.1 54 h5.800000000000001 a4.6 4.6 0 0 1 4.6 4.6 v5.800000000000001 a4.6 4.6 0 0 1 -4.6 4.6 h-5.800000000000001 a4.6 4.6 0 0 1 -4.6 -4.6 v-5.800000000000001 a4.6 4.6 0 0 1 4.6 -4.6 z"/></svg></g>
+<text x="1113" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">mid wall</text>
+<g transform="translate(1176,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><path fill="#D6D6E4" fill-rule="evenodd" d="M43.0 31.2 h22.0 a13.8 13.8 0 0 1 13.8 13.8 v20.0 a13.8 13.8 0 0 1 -13.8 13.8 h-22.0 a13.8 13.8 0 0 1 -13.8 -13.8 v-20.0 a13.8 13.8 0 0 1 13.8 -13.8 z M43.0 35.8 h22.0 a9.2 9.2 0 0 1 9.2 9.2 v20.0 a9.2 9.2 0 0 1 -9.2 9.2 h-22.0 a9.2 9.2 0 0 1 -9.2 -9.2 v-20.0 a9.2 9.2 0 0 1 9.2 -9.2 z"/>
+<path fill="#D6D6E4" d="M43.5 26 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.9 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.9 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#D6D6E4" d="M64.5 26 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.9 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.9 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#D6D6E4" d="M51.1 54 h5.800000000000001 a4.6 4.6 0 0 1 4.6 4.6 v5.800000000000001 a4.6 4.6 0 0 1 -4.6 4.6 h-5.800000000000001 a4.6 4.6 0 0 1 -4.6 -4.6 v-5.800000000000001 a4.6 4.6 0 0 1 4.6 -4.6 z"/></svg></g>
+<text x="1209" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">accent wall</text>
+<text x="1120" y="356" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#818CF8" font-weight="600">CalendarX</text>
+<text x="1120" y="380" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">Option B · Midnight Line</text>
+<text x="1120" y="486" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">Adaptive icon · 108dp canvas</text>
+<text x="1120" y="508" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">66dp safe zone respected</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+<defs>
+<linearGradient id="f-bg" x1="0" y1="0" x2="0.35" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/>
+  <stop offset="1" stop-color="#E7E7EF"/>
+</linearGradient>
+<linearGradient id="f-xa" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3730A3"/>
+  <stop offset="1" stop-color="#4F46E5"/>
+</linearGradient>
+<linearGradient id="f-xb" x1="1" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#6F76F7"/>
+  <stop offset="1" stop-color="#6366F1"/>
+</linearGradient>
+<radialGradient id="f-glow" cx="0.82" cy="0.08" r="0.9">
+  <stop offset="0" stop-color="#C7CDFF" stop-opacity="0.6"/>
+  <stop offset="0.65" stop-color="#C7CDFF" stop-opacity="0"/>
+</radialGradient></defs>
+<clipPath id="mF"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g clip-path="url(#mF)"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="600" viewBox="0 0 1320 600">
+<defs>
+<linearGradient id="d-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#7C83FB"/>
+  <stop offset="0.5" stop-color="#4F46E5"/>
+  <stop offset="1" stop-color="#312E81"/>
+</linearGradient>
+<radialGradient id="d-glow" cx="0.24" cy="0.14" r="0.9">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.26"/>
+  <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.03"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="d-hit" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient></defs>
+<rect x="0" y="0" width="1320" height="600" fill="#F4F4F5"/><text x="62" y="62" font-family="Inter,DejaVu Sans,sans-serif" font-size="30" font-weight="700" fill="#18181B">Option D — Year Orbit</text>
+<text x="62" y="94" font-family="Inter,DejaVu Sans,sans-serif" font-size="16" fill="#52525B">No paper page: the year as an orbit — 12 month marks on a ring, one lit, today at the centre</text>
+<rect x="36" y="140" width="332" height="332" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<clipPath id="hsD"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(54,158) scale(2.740740740740741)"><g clip-path="url(#hsD)"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></g></g>
+<text x="202" y="500" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Launcher icon (rounded)</text>
+<rect x="404" y="140" width="236" height="236" rx="24" fill="#0A0A0B"/>
+<clipPath id="dcD"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(420,156) scale(1.8888888888888888)"><g clip-path="url(#dcD)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="522" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Circle mask · dark home</text>
+<rect x="684" y="140" width="236" height="236" rx="24" fill="#FAFAFA" stroke="#E4E4E7"/>
+<clipPath id="lsD"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(700,156) scale(1.8888888888888888)"><g clip-path="url(#lsD)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="802" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Squircle mask · light home</text>
+<rect x="404" y="432" width="516" height="120" rx="22" fill="#18181B"/>
+<clipPath id="szD96"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(432,448) scale(0.8888888888888888)"><g clip-path="url(#szD96)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="480.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">96px</text>
+<clipPath id="szD72"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(582,448) scale(0.6666666666666666)"><g clip-path="url(#szD72)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="618.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">72px</text>
+<clipPath id="szD54"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(708,448) scale(0.5)"><g clip-path="url(#szD54)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="735.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">54px</text>
+<clipPath id="szD40"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(816,448) scale(0.37037037037037035)"><g clip-path="url(#szD40)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="836.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">40px</text>
+<rect x="956" y="140" width="328" height="412" rx="24" fill="#1F1F22"/>
+<text x="1120" y="176" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#E4E4E7" font-weight="600">Monochrome (Android 13+ themed)</text>
+<g transform="translate(984,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><circle cx="54" cy="54" r="24" fill="none" stroke="#E4E4F7" stroke-width="3.2"/>
+<circle cx="54.00" cy="30.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="66.00" cy="33.22" r="5.2" fill="#E4E4F7"/>
+<circle cx="74.78" cy="42.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="78.00" cy="54.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="74.78" cy="66.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="66.00" cy="74.78" r="5.2" fill="#E4E4F7"/>
+<circle cx="54.00" cy="78.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="42.00" cy="74.78" r="5.2" fill="#E4E4F7"/>
+<circle cx="33.22" cy="66.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="30.00" cy="54.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="33.22" cy="42.00" r="5.2" fill="#E4E4F7"/>
+<circle cx="42.00" cy="33.22" r="5.2" fill="#E4E4F7"/>
+<circle cx="54" cy="54" r="5.2" fill="#E4E4F7"/></svg></g>
+<text x="1017" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">light wall</text>
+<g transform="translate(1080,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><circle cx="54" cy="54" r="24" fill="none" stroke="#A5ABFB" stroke-width="3.2"/>
+<circle cx="54.00" cy="30.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="66.00" cy="33.22" r="5.2" fill="#A5ABFB"/>
+<circle cx="74.78" cy="42.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="78.00" cy="54.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="74.78" cy="66.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="66.00" cy="74.78" r="5.2" fill="#A5ABFB"/>
+<circle cx="54.00" cy="78.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="42.00" cy="74.78" r="5.2" fill="#A5ABFB"/>
+<circle cx="33.22" cy="66.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="30.00" cy="54.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="33.22" cy="42.00" r="5.2" fill="#A5ABFB"/>
+<circle cx="42.00" cy="33.22" r="5.2" fill="#A5ABFB"/>
+<circle cx="54" cy="54" r="5.2" fill="#A5ABFB"/></svg></g>
+<text x="1113" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">mid wall</text>
+<g transform="translate(1176,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><circle cx="54" cy="54" r="24" fill="none" stroke="#D6D6E4" stroke-width="3.2"/>
+<circle cx="54.00" cy="30.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="66.00" cy="33.22" r="5.2" fill="#D6D6E4"/>
+<circle cx="74.78" cy="42.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="78.00" cy="54.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="74.78" cy="66.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="66.00" cy="74.78" r="5.2" fill="#D6D6E4"/>
+<circle cx="54.00" cy="78.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="42.00" cy="74.78" r="5.2" fill="#D6D6E4"/>
+<circle cx="33.22" cy="66.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="30.00" cy="54.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="33.22" cy="42.00" r="5.2" fill="#D6D6E4"/>
+<circle cx="42.00" cy="33.22" r="5.2" fill="#D6D6E4"/>
+<circle cx="54" cy="54" r="5.2" fill="#D6D6E4"/></svg></g>
+<text x="1209" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">accent wall</text>
+<text x="1120" y="356" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#818CF8" font-weight="600">CalendarX</text>
+<text x="1120" y="380" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">Option D · Year Orbit</text>
+<text x="1120" y="486" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">Adaptive icon · 108dp canvas</text>
+<text x="1120" y="508" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">66dp safe zone respected</text>
+</svg>

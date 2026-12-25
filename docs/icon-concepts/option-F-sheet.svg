@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="600" viewBox="0 0 1320 600">
+<defs>
+<linearGradient id="f-bg" x1="0" y1="0" x2="0.35" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/>
+  <stop offset="1" stop-color="#E7E7EF"/>
+</linearGradient>
+<linearGradient id="f-xa" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3730A3"/>
+  <stop offset="1" stop-color="#4F46E5"/>
+</linearGradient>
+<linearGradient id="f-xb" x1="1" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#6F76F7"/>
+  <stop offset="1" stop-color="#6366F1"/>
+</linearGradient>
+<radialGradient id="f-glow" cx="0.82" cy="0.08" r="0.9">
+  <stop offset="0" stop-color="#C7CDFF" stop-opacity="0.6"/>
+  <stop offset="0.65" stop-color="#C7CDFF" stop-opacity="0"/>
+</radialGradient></defs>
+<rect x="0" y="0" width="1320" height="600" fill="#F4F4F5"/><text x="62" y="62" font-family="Inter,DejaVu Sans,sans-serif" font-size="30" font-weight="700" fill="#18181B">Option F — X Mark</text>
+<text x="62" y="94" font-family="Inter,DejaVu Sans,sans-serif" font-size="16" fill="#52525B">Typographic monogram: a two-tone indigo X on a soft light plate — no calendar cliché</text>
+<rect x="36" y="140" width="332" height="332" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<clipPath id="hsF"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(54,158) scale(2.740740740740741)"><g clip-path="url(#hsF)"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></g></g>
+<text x="202" y="500" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Launcher icon (rounded)</text>
+<rect x="404" y="140" width="236" height="236" rx="24" fill="#0A0A0B"/>
+<clipPath id="dcF"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(420,156) scale(1.8888888888888888)"><g clip-path="url(#dcF)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="522" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Circle mask · dark home</text>
+<rect x="684" y="140" width="236" height="236" rx="24" fill="#FAFAFA" stroke="#E4E4E7"/>
+<clipPath id="lsF"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(700,156) scale(1.8888888888888888)"><g clip-path="url(#lsF)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="802" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Squircle mask · light home</text>
+<rect x="404" y="432" width="516" height="120" rx="22" fill="#18181B"/>
+<clipPath id="szF96"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(432,448) scale(0.8888888888888888)"><g clip-path="url(#szF96)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="480.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">96px</text>
+<clipPath id="szF72"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(582,448) scale(0.6666666666666666)"><g clip-path="url(#szF72)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="618.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">72px</text>
+<clipPath id="szF54"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(708,448) scale(0.5)"><g clip-path="url(#szF54)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="735.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">54px</text>
+<clipPath id="szF40"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(816,448) scale(0.37037037037037035)"><g clip-path="url(#szF40)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="836.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">40px</text>
+<rect x="956" y="140" width="328" height="412" rx="24" fill="#1F1F22"/>
+<text x="1120" y="176" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#E4E4E7" font-weight="600">Monochrome (Android 13+ themed)</text>
+<g transform="translate(984,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60">
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="#E4E4F7" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="#E4E4F7" stroke-width="12.4" stroke-linecap="round"/></svg></g>
+<text x="1017" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">light wall</text>
+<g transform="translate(1080,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60">
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="#A5ABFB" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="#A5ABFB" stroke-width="12.4" stroke-linecap="round"/></svg></g>
+<text x="1113" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">mid wall</text>
+<g transform="translate(1176,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60">
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="#D6D6E4" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="#D6D6E4" stroke-width="12.4" stroke-linecap="round"/></svg></g>
+<text x="1209" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">accent wall</text>
+<text x="1120" y="356" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#818CF8" font-weight="600">CalendarX</text>
+<text x="1120" y="380" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">Option F · X Mark</text>
+<text x="1120" y="486" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">Adaptive icon · 108dp canvas</text>
+<text x="1120" y="508" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">66dp safe zone respected</text>
+</svg>

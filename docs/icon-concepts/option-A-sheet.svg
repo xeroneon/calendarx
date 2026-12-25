@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="600" viewBox="0 0 1320 600">
+<defs>
+<linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#7C83FB"/>
+  <stop offset="0.5" stop-color="#4F46E5"/>
+  <stop offset="1" stop-color="#312E81"/>
+</linearGradient>
+<radialGradient id="a-glow" cx="0.22" cy="0.16" r="0.85">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+  <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.04"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient></defs>
+<rect x="0" y="0" width="1320" height="600" fill="#F4F4F5"/><text x="62" y="62" font-family="Inter,DejaVu Sans,sans-serif" font-size="30" font-weight="700" fill="#18181B">Option A — Indigo Glass</text>
+<text x="62" y="94" font-family="Inter,DejaVu Sans,sans-serif" font-size="16" fill="#52525B">Brand-indigo gradient plate · crisp white card · indigo event rows</text>
+<rect x="36" y="140" width="332" height="332" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<clipPath id="hsA"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(54,158) scale(2.740740740740741)"><g clip-path="url(#hsA)"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></g></g>
+<text x="202" y="500" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Launcher icon (rounded)</text>
+<rect x="404" y="140" width="236" height="236" rx="24" fill="#0A0A0B"/>
+<clipPath id="dcA"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(420,156) scale(1.8888888888888888)"><g clip-path="url(#dcA)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></svg></g></g>
+<text x="522" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Circle mask · dark home</text>
+<rect x="684" y="140" width="236" height="236" rx="24" fill="#FAFAFA" stroke="#E4E4E7"/>
+<clipPath id="lsA"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(700,156) scale(1.8888888888888888)"><g clip-path="url(#lsA)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></svg></g></g>
+<text x="802" y="404" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" fill="#71717A">Squircle mask · light home</text>
+<rect x="404" y="432" width="516" height="120" rx="22" fill="#18181B"/>
+<clipPath id="szA96"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(432,448) scale(0.8888888888888888)"><g clip-path="url(#szA96)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></svg></g></g>
+<text x="480.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">96px</text>
+<clipPath id="szA72"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(582,448) scale(0.6666666666666666)"><g clip-path="url(#szA72)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></svg></g></g>
+<text x="618.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">72px</text>
+<clipPath id="szA54"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(708,448) scale(0.5)"><g clip-path="url(#szA54)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></svg></g></g>
+<text x="735.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">54px</text>
+<clipPath id="szA40"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(816,448) scale(0.37037037037037035)"><g clip-path="url(#szA40)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-glow)"/>
+<!-- binder rings -->
+<rect x="43" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<rect x="60.4" y="26.5" width="4.6" height="12" rx="2.3" fill="#FFFFFF"/>
+<!-- card (soft indigo drop for depth) -->
+<rect x="33.6" y="34.6" width="40.8" height="44.4" rx="9.5" fill="#312E81" opacity="0.35"/>
+<rect x="33" y="33" width="40.8" height="43.6" rx="9.5" fill="#FFFFFF"/>
+<!-- event grid -->
+<rect x="42.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="51" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="59.5" y="46.5" width="6" height="6" rx="1.8" fill="#A5ABFB"/>
+<rect x="42.5" y="56.5" width="15.5" height="6.2" rx="3.1" fill="#4F46E5"/>
+<rect x="60.5" y="56.5" width="5.8" height="6.2" rx="1.9" fill="#C7CDFF"/>
+<rect x="42.5" y="66.2" width="6" height="4.6" rx="1.6" fill="#C7CDFF"/>
+<rect x="51" y="66.2" width="15.3" height="4.6" rx="2.3" fill="#C7CDFF"/></svg></g></g>
+<text x="836.0" y="536" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">40px</text>
+<rect x="956" y="140" width="328" height="412" rx="24" fill="#1F1F22"/>
+<text x="1120" y="176" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#E4E4E7" font-weight="600">Monochrome (Android 13+ themed)</text>
+<g transform="translate(984,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><path fill="#E4E4F7" d="M45.3 26.5 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.4 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.4 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#E4E4F7" d="M62.699999999999996 26.5 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.4 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.4 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#E4E4F7" fill-rule="evenodd" d="M42.5 33 h21.799999999999997 a9.5 9.5 0 0 1 9.5 9.5 v24.6 a9.5 9.5 0 0 1 -9.5 9.5 h-21.799999999999997 a9.5 9.5 0 0 1 -9.5 -9.5 v-24.6 a9.5 9.5 0 0 1 9.5 -9.5 z M44.3 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M52.8 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M61.3 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M45.6 56.5 h9.3 a3.1 3.1 0 0 1 3.1 3.1 v0.0 a3.1 3.1 0 0 1 -3.1 3.1 h-9.3 a3.1 3.1 0 0 1 -3.1 -3.1 v-0.0 a3.1 3.1 0 0 1 3.1 -3.1 z M62.4 56.5 h2.0 a1.9 1.9 0 0 1 1.9 1.9 v2.4000000000000004 a1.9 1.9 0 0 1 -1.9 1.9 h-2.0 a1.9 1.9 0 0 1 -1.9 -1.9 v-2.4000000000000004 a1.9 1.9 0 0 1 1.9 -1.9 z M44.1 66.2 h2.8 a1.6 1.6 0 0 1 1.6 1.6 v1.3999999999999995 a1.6 1.6 0 0 1 -1.6 1.6 h-2.8 a1.6 1.6 0 0 1 -1.6 -1.6 v-1.3999999999999995 a1.6 1.6 0 0 1 1.6 -1.6 z M53.3 66.2 h10.700000000000001 a2.3 2.3 0 0 1 2.3 2.3 v0.0 a2.3 2.3 0 0 1 -2.3 2.3 h-10.700000000000001 a2.3 2.3 0 0 1 -2.3 -2.3 v-0.0 a2.3 2.3 0 0 1 2.3 -2.3 z "/></svg></g>
+<text x="1017" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">light wall</text>
+<g transform="translate(1080,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><path fill="#A5ABFB" d="M45.3 26.5 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.4 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.4 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#A5ABFB" d="M62.699999999999996 26.5 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.4 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.4 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#A5ABFB" fill-rule="evenodd" d="M42.5 33 h21.799999999999997 a9.5 9.5 0 0 1 9.5 9.5 v24.6 a9.5 9.5 0 0 1 -9.5 9.5 h-21.799999999999997 a9.5 9.5 0 0 1 -9.5 -9.5 v-24.6 a9.5 9.5 0 0 1 9.5 -9.5 z M44.3 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M52.8 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M61.3 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M45.6 56.5 h9.3 a3.1 3.1 0 0 1 3.1 3.1 v0.0 a3.1 3.1 0 0 1 -3.1 3.1 h-9.3 a3.1 3.1 0 0 1 -3.1 -3.1 v-0.0 a3.1 3.1 0 0 1 3.1 -3.1 z M62.4 56.5 h2.0 a1.9 1.9 0 0 1 1.9 1.9 v2.4000000000000004 a1.9 1.9 0 0 1 -1.9 1.9 h-2.0 a1.9 1.9 0 0 1 -1.9 -1.9 v-2.4000000000000004 a1.9 1.9 0 0 1 1.9 -1.9 z M44.1 66.2 h2.8 a1.6 1.6 0 0 1 1.6 1.6 v1.3999999999999995 a1.6 1.6 0 0 1 -1.6 1.6 h-2.8 a1.6 1.6 0 0 1 -1.6 -1.6 v-1.3999999999999995 a1.6 1.6 0 0 1 1.6 -1.6 z M53.3 66.2 h10.700000000000001 a2.3 2.3 0 0 1 2.3 2.3 v0.0 a2.3 2.3 0 0 1 -2.3 2.3 h-10.700000000000001 a2.3 2.3 0 0 1 -2.3 -2.3 v-0.0 a2.3 2.3 0 0 1 2.3 -2.3 z "/></svg></g>
+<text x="1113" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">mid wall</text>
+<g transform="translate(1176,208) scale(0.6111111111111112)"><svg x="0" y="0" width="108" height="108" viewBox="24 24 60 60"><path fill="#D6D6E4" d="M45.3 26.5 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.4 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.4 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#D6D6E4" d="M62.699999999999996 26.5 h0.0 a2.3 2.3 0 0 1 2.3 2.3 v7.4 a2.3 2.3 0 0 1 -2.3 2.3 h-0.0 a2.3 2.3 0 0 1 -2.3 -2.3 v-7.4 a2.3 2.3 0 0 1 2.3 -2.3 z"/>
+<path fill="#D6D6E4" fill-rule="evenodd" d="M42.5 33 h21.799999999999997 a9.5 9.5 0 0 1 9.5 9.5 v24.6 a9.5 9.5 0 0 1 -9.5 9.5 h-21.799999999999997 a9.5 9.5 0 0 1 -9.5 -9.5 v-24.6 a9.5 9.5 0 0 1 9.5 -9.5 z M44.3 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M52.8 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M61.3 46.5 h2.4 a1.8 1.8 0 0 1 1.8 1.8 v2.4 a1.8 1.8 0 0 1 -1.8 1.8 h-2.4 a1.8 1.8 0 0 1 -1.8 -1.8 v-2.4 a1.8 1.8 0 0 1 1.8 -1.8 z M45.6 56.5 h9.3 a3.1 3.1 0 0 1 3.1 3.1 v0.0 a3.1 3.1 0 0 1 -3.1 3.1 h-9.3 a3.1 3.1 0 0 1 -3.1 -3.1 v-0.0 a3.1 3.1 0 0 1 3.1 -3.1 z M62.4 56.5 h2.0 a1.9 1.9 0 0 1 1.9 1.9 v2.4000000000000004 a1.9 1.9 0 0 1 -1.9 1.9 h-2.0 a1.9 1.9 0 0 1 -1.9 -1.9 v-2.4000000000000004 a1.9 1.9 0 0 1 1.9 -1.9 z M44.1 66.2 h2.8 a1.6 1.6 0 0 1 1.6 1.6 v1.3999999999999995 a1.6 1.6 0 0 1 -1.6 1.6 h-2.8 a1.6 1.6 0 0 1 -1.6 -1.6 v-1.3999999999999995 a1.6 1.6 0 0 1 1.6 -1.6 z M53.3 66.2 h10.700000000000001 a2.3 2.3 0 0 1 2.3 2.3 v0.0 a2.3 2.3 0 0 1 -2.3 2.3 h-10.700000000000001 a2.3 2.3 0 0 1 -2.3 -2.3 v-0.0 a2.3 2.3 0 0 1 2.3 -2.3 z "/></svg></g>
+<text x="1209" y="292" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="11" fill="#A1A1AA">accent wall</text>
+<text x="1120" y="356" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="13" fill="#818CF8" font-weight="600">CalendarX</text>
+<text x="1120" y="380" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#A1A1AA">Option A · Indigo Glass</text>
+<text x="1120" y="486" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">Adaptive icon · 108dp canvas</text>
+<text x="1120" y="508" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">66dp safe zone respected</text>
+</svg>

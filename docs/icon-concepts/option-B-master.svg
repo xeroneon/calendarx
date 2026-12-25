@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+<defs>
+<radialGradient id="b-bg" cx="0.5" cy="0.42" r="0.85">
+  <stop offset="0" stop-color="#1E1E32"/>
+  <stop offset="0.55" stop-color="#121219"/>
+  <stop offset="1" stop-color="#0A0A0B"/>
+</radialGradient>
+<radialGradient id="b-halo" cx="0.5" cy="0.52" r="0.36">
+  <stop offset="0" stop-color="#6366F1" stop-opacity="0.55"/>
+  <stop offset="0.6" stop-color="#4F46E5" stop-opacity="0.16"/>
+  <stop offset="1" stop-color="#4F46E5" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="b-line" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#A5ABFB"/>
+  <stop offset="0.55" stop-color="#6366F1"/>
+  <stop offset="1" stop-color="#4F46E5"/>
+</linearGradient></defs>
+<clipPath id="mB"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g clip-path="url(#mB)"><rect x="0" y="0" width="108" height="108" fill="url(#b-bg)"/>
+<circle cx="54" cy="56" r="40" fill="url(#b-halo)"/>
+<!-- inside halo so it layers over the glow -->
+<rect x="31.5" y="33.5" width="45" height="43" rx="11.5" fill="none" stroke="url(#b-line)" stroke-width="4.6"/>
+<!-- binder ticks -->
+<rect x="41.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<rect x="62.2" y="26" width="4.6" height="12.5" rx="2.3" fill="#F4F4F5"/>
+<!-- subtle day dots -->
+<circle cx="42.8" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="54" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<circle cx="65.2" cy="48.6" r="2.1" fill="#4F5BC7"/>
+<!-- glowing today tile -->
+<circle cx="54" cy="61.5" r="12.5" fill="#818CF8" opacity="0.22"/>
+<rect x="46.5" y="54" width="15" height="15" rx="4.6" fill="#FAFAFA"/>
+<rect x="51.2" y="58.7" width="5.6" height="5.6" rx="1.8" fill="#4F46E5"/></g>
+</svg>

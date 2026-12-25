@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="740" viewBox="0 0 1500 740">
+<defs>
+<linearGradient id="d-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#7C83FB"/>
+  <stop offset="0.5" stop-color="#4F46E5"/>
+  <stop offset="1" stop-color="#312E81"/>
+</linearGradient>
+<radialGradient id="d-glow" cx="0.24" cy="0.14" r="0.9">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.26"/>
+  <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.03"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="d-hit" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="e-bg" cx="0.5" cy="0.42" r="0.88">
+  <stop offset="0" stop-color="#1E1E32"/>
+  <stop offset="0.55" stop-color="#121219"/>
+  <stop offset="1" stop-color="#0A0A0B"/>
+</radialGradient>
+<linearGradient id="e-ev" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#A5ABFB"/>
+  <stop offset="0.55" stop-color="#6366F1"/>
+  <stop offset="1" stop-color="#4F46E5"/>
+</linearGradient>
+<radialGradient id="e-glow" cx="0.5" cy="0.35" r="0.42">
+  <stop offset="0" stop-color="#6366F1" stop-opacity="0.38"/>
+  <stop offset="1" stop-color="#4F46E5" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="f-bg" x1="0" y1="0" x2="0.35" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/>
+  <stop offset="1" stop-color="#E7E7EF"/>
+</linearGradient>
+<linearGradient id="f-xa" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3730A3"/>
+  <stop offset="1" stop-color="#4F46E5"/>
+</linearGradient>
+<linearGradient id="f-xb" x1="1" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#6F76F7"/>
+  <stop offset="1" stop-color="#6366F1"/>
+</linearGradient>
+<radialGradient id="f-glow" cx="0.82" cy="0.08" r="0.9">
+  <stop offset="0" stop-color="#C7CDFF" stop-opacity="0.6"/>
+  <stop offset="0.65" stop-color="#C7CDFF" stop-opacity="0"/>
+</radialGradient></defs>
+<rect x="0" y="0" width="1500" height="740" fill="#F4F4F5"/>
+<text x="64" y="70" font-family="Inter,DejaVu Sans,sans-serif" font-size="34" font-weight="700" fill="#18181B">CalendarX — app icon concepts (set 2: beyond the paper calendar)</text>
+<text x="64" y="104" font-family="Inter,DejaVu Sans,sans-serif" font-size="16" fill="#52525B">Year as an orbit · day as a timeline · the X as a monogram. Same ramp, same 108dp grid.</text>
+<rect x="64" y="140" width="432" height="540" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<text x="96" y="186" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" font-weight="700" fill="#4F46E5">OPTION D</text>
+<text x="96" y="218" font-family="Inter,DejaVu Sans,sans-serif" font-size="24" font-weight="700" fill="#18181B">Year Orbit</text>
+<text x="96" y="244" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">No paper page: the year as an orbit — 12 month marks on a ring, one lit, today at the centre</text>
+<clipPath id="chD"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(156,268) scale(2.2962962962962963)"><g clip-path="url(#chD)"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></g></g>
+<rect x="92" y="552" width="376" height="104" rx="20" fill="#0A0A0B"/>
+<clipPath id="cmD88"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(112,564) scale(0.8148148148148148)"><g clip-path="url(#cmD88)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="156.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">88</text>
+<clipPath id="cmD64"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(236,564) scale(0.5925925925925926)"><g clip-path="url(#cmD64)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="268.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">64</text>
+<clipPath id="cmD48"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(336,564) scale(0.4444444444444444)"><g clip-path="url(#cmD48)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<text x="360.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">48</text>
+<clipPath id="csD"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(386,566) scale(0.7037037037037037)"><g clip-path="url(#csD)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#d-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#d-glow)"/>
+<!-- year ring + 12 month marks, one lit -->
+<circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.34"/>
+<circle cx="54.00" cy="30.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="42.00" r="10.5" fill="url(#d-hit)"/>
+<circle cx="74.78" cy="42.00" r="4.9" fill="#FFFFFF"/>
+<circle cx="74.78" cy="42.00" r="2.0" fill="#4F46E5"/>
+<circle cx="78.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="74.78" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="66.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="54.00" cy="78.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="74.78" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="66.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="30.00" cy="54.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="33.22" cy="42.00" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<circle cx="42.00" cy="33.22" r="2.7" fill="#FFFFFF" opacity="0.88"/>
+<!-- centre = today -->
+<circle cx="54" cy="54" r="6.6" fill="url(#d-hit)"/>
+<circle cx="54" cy="54" r="3.4" fill="#FFFFFF"/></svg></g></g>
+<rect x="528" y="140" width="432" height="540" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<text x="560" y="186" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" font-weight="700" fill="#4F46E5">OPTION E</text>
+<text x="560" y="218" font-family="Inter,DejaVu Sans,sans-serif" font-size="24" font-weight="700" fill="#18181B">Day Rail</text>
+<text x="560" y="244" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">The day view: hour rail, one event block, a white now-line with its dot</text>
+<clipPath id="chE"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(620,268) scale(2.2962962962962963)"><g clip-path="url(#chE)"><rect x="0" y="0" width="108" height="108" fill="url(#e-bg)"/>
+<circle cx="54" cy="44" r="44" fill="url(#e-glow)"/>
+<!-- hour rail -->
+<rect x="37.6" y="27" width="3.6" height="54" rx="1.8" fill="#FFFFFF" opacity="0.34"/>
+<!-- hour ticks (left of rail) -->
+<rect x="29.5" y="33" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="45" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="73" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<!-- ghost later event -->
+<rect x="44" y="68" width="20" height="11.5" rx="5.75" fill="#FFFFFF" opacity="0.20"/>
+<!-- the event -->
+<rect x="44" y="38.5" width="31" height="14.5" rx="7.25" fill="url(#e-ev)"/>
+<rect x="49.5" y="43.75" width="14" height="3.6" rx="1.8" fill="#FFFFFF" opacity="0.92"/>
+<!-- now line + its dot on the rail -->
+<rect x="29.5" y="59.4" width="49" height="3.2" rx="1.6" fill="#FFFFFF"/>
+<circle cx="39.4" cy="61" r="4.4" fill="#FFFFFF"/></g></g>
+<rect x="556" y="552" width="376" height="104" rx="20" fill="#0A0A0B"/>
+<clipPath id="cmE88"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(576,564) scale(0.8148148148148148)"><g clip-path="url(#cmE88)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#e-bg)"/>
+<circle cx="54" cy="44" r="44" fill="url(#e-glow)"/>
+<!-- hour rail -->
+<rect x="37.6" y="27" width="3.6" height="54" rx="1.8" fill="#FFFFFF" opacity="0.34"/>
+<!-- hour ticks (left of rail) -->
+<rect x="29.5" y="33" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="45" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="73" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<!-- ghost later event -->
+<rect x="44" y="68" width="20" height="11.5" rx="5.75" fill="#FFFFFF" opacity="0.20"/>
+<!-- the event -->
+<rect x="44" y="38.5" width="31" height="14.5" rx="7.25" fill="url(#e-ev)"/>
+<rect x="49.5" y="43.75" width="14" height="3.6" rx="1.8" fill="#FFFFFF" opacity="0.92"/>
+<!-- now line + its dot on the rail -->
+<rect x="29.5" y="59.4" width="49" height="3.2" rx="1.6" fill="#FFFFFF"/>
+<circle cx="39.4" cy="61" r="4.4" fill="#FFFFFF"/></svg></g></g>
+<text x="620.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">88</text>
+<clipPath id="cmE64"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(700,564) scale(0.5925925925925926)"><g clip-path="url(#cmE64)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#e-bg)"/>
+<circle cx="54" cy="44" r="44" fill="url(#e-glow)"/>
+<!-- hour rail -->
+<rect x="37.6" y="27" width="3.6" height="54" rx="1.8" fill="#FFFFFF" opacity="0.34"/>
+<!-- hour ticks (left of rail) -->
+<rect x="29.5" y="33" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="45" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="73" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<!-- ghost later event -->
+<rect x="44" y="68" width="20" height="11.5" rx="5.75" fill="#FFFFFF" opacity="0.20"/>
+<!-- the event -->
+<rect x="44" y="38.5" width="31" height="14.5" rx="7.25" fill="url(#e-ev)"/>
+<rect x="49.5" y="43.75" width="14" height="3.6" rx="1.8" fill="#FFFFFF" opacity="0.92"/>
+<!-- now line + its dot on the rail -->
+<rect x="29.5" y="59.4" width="49" height="3.2" rx="1.6" fill="#FFFFFF"/>
+<circle cx="39.4" cy="61" r="4.4" fill="#FFFFFF"/></svg></g></g>
+<text x="732.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">64</text>
+<clipPath id="cmE48"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(800,564) scale(0.4444444444444444)"><g clip-path="url(#cmE48)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#e-bg)"/>
+<circle cx="54" cy="44" r="44" fill="url(#e-glow)"/>
+<!-- hour rail -->
+<rect x="37.6" y="27" width="3.6" height="54" rx="1.8" fill="#FFFFFF" opacity="0.34"/>
+<!-- hour ticks (left of rail) -->
+<rect x="29.5" y="33" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="45" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="73" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<!-- ghost later event -->
+<rect x="44" y="68" width="20" height="11.5" rx="5.75" fill="#FFFFFF" opacity="0.20"/>
+<!-- the event -->
+<rect x="44" y="38.5" width="31" height="14.5" rx="7.25" fill="url(#e-ev)"/>
+<rect x="49.5" y="43.75" width="14" height="3.6" rx="1.8" fill="#FFFFFF" opacity="0.92"/>
+<!-- now line + its dot on the rail -->
+<rect x="29.5" y="59.4" width="49" height="3.2" rx="1.6" fill="#FFFFFF"/>
+<circle cx="39.4" cy="61" r="4.4" fill="#FFFFFF"/></svg></g></g>
+<text x="824.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">48</text>
+<clipPath id="csE"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(850,566) scale(0.7037037037037037)"><g clip-path="url(#csE)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#e-bg)"/>
+<circle cx="54" cy="44" r="44" fill="url(#e-glow)"/>
+<!-- hour rail -->
+<rect x="37.6" y="27" width="3.6" height="54" rx="1.8" fill="#FFFFFF" opacity="0.34"/>
+<!-- hour ticks (left of rail) -->
+<rect x="29.5" y="33" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="45" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<rect x="29.5" y="73" width="5.2" height="3" rx="1.5" fill="#FFFFFF" opacity="0.30"/>
+<!-- ghost later event -->
+<rect x="44" y="68" width="20" height="11.5" rx="5.75" fill="#FFFFFF" opacity="0.20"/>
+<!-- the event -->
+<rect x="44" y="38.5" width="31" height="14.5" rx="7.25" fill="url(#e-ev)"/>
+<rect x="49.5" y="43.75" width="14" height="3.6" rx="1.8" fill="#FFFFFF" opacity="0.92"/>
+<!-- now line + its dot on the rail -->
+<rect x="29.5" y="59.4" width="49" height="3.2" rx="1.6" fill="#FFFFFF"/>
+<circle cx="39.4" cy="61" r="4.4" fill="#FFFFFF"/></svg></g></g>
+<rect x="992" y="140" width="432" height="540" rx="28" fill="#FFFFFF" stroke="#E4E4E7"/>
+<text x="1024" y="186" font-family="Inter,DejaVu Sans,sans-serif" font-size="14" font-weight="700" fill="#4F46E5">OPTION F</text>
+<text x="1024" y="218" font-family="Inter,DejaVu Sans,sans-serif" font-size="24" font-weight="700" fill="#18181B">X Mark</text>
+<text x="1024" y="244" font-family="Inter,DejaVu Sans,sans-serif" font-size="12" fill="#71717A">Typographic monogram: a two-tone indigo X on a soft light plate — no calendar cliché</text>
+<clipPath id="chF"><rect x="0" y="0" width="108" height="108" rx="24.5"/></clipPath><g transform="translate(1084,268) scale(2.2962962962962963)"><g clip-path="url(#chF)"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></g></g>
+<rect x="1020" y="552" width="376" height="104" rx="20" fill="#0A0A0B"/>
+<clipPath id="cmF88"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(1040,564) scale(0.8148148148148148)"><g clip-path="url(#cmF88)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="1084.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">88</text>
+<clipPath id="cmF64"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(1164,564) scale(0.5925925925925926)"><g clip-path="url(#cmF64)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="1196.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">64</text>
+<clipPath id="cmF48"><circle cx="54" cy="54" r="36"/></clipPath><g transform="translate(1264,564) scale(0.4444444444444444)"><g clip-path="url(#cmF48)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+<text x="1288.0" y="648" text-anchor="middle" font-family="Inter,DejaVu Sans,sans-serif" font-size="10" fill="#A1A1AA">48</text>
+<clipPath id="csF"><rect x="18" y="18" width="72" height="72" rx="23"/></clipPath><g transform="translate(1314,566) scale(0.7037037037037037)"><g clip-path="url(#csF)"><svg x="0" y="0" width="108" height="108" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="url(#f-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#f-glow)"/>
+<!-- crossing strokes; draw the lighter one first so the darker arm sits on top -->
+<path d="M39.5 37.5 L68.5 70.5" fill="none" stroke="url(#f-xb)" stroke-width="12.4" stroke-linecap="round"/>
+<path d="M68.5 37.5 L39.5 70.5" fill="none" stroke="url(#f-xa)" stroke-width="12.4" stroke-linecap="round"/></svg></g></g>
+</svg>
