@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
@@ -225,8 +226,23 @@ fun AgendaScreen(
                     val densityPx = this.density
                     val slopDp = viewConfiguration.touchSlop / densityPx
                     awaitEachGesture {
-                        if (phase != SwipePhase.Idle) return@awaitEachGesture
+                        // Wait for a real down before gating on phase: returning from the
+                        // block without suspending busy-spins awaitEachGesture (awaitAllPointersUp
+                        // returns immediately with no pointer down), starving the slide frames.
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        if (phase != SwipePhase.Idle) {
+                            // A slide is running: drop this press instead of queuing it (§12.2).
+                            // Consume the rest of the stream on the Initial pass so child tap
+                            // detectors never see an unconsumed up, then wait for pointer-up.
+                            val blockedId = down.id
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == blockedId } ?: break
+                                change.consume()
+                                if (!change.pressed) break
+                            }
+                            return@awaitEachGesture
+                        }
                         val pointerId = down.id
                         val startX = down.position.x
                         val startY = down.position.y
