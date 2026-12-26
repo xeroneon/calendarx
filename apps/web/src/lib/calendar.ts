@@ -538,16 +538,20 @@ export function parseLocalKey(key: string): { ymd: YMD; hms: HMS | null } | null
 
 /** Local (wall-clock) day an occurrence lands on, for grid placement. */
 export function occDay(o: Occurrence): YMD {
+  // `startLocal` is the authored wall-clock key and is timezone-deterministic
+  // across the SSR server and browsers — prefer it over the host TZ.
   const local = parseLocalKey(o.startLocal)
-  if (o.allDay && local) return local!.ymd
+  if (local) return local.ymd
   const d = new Date(o.startUtc)
-  if (Number.isNaN(d.getTime())) return local?.ymd ?? { year: 1970, month: 1, day: 1 }
+  if (Number.isNaN(d.getTime())) return { year: 1970, month: 1, day: 1 }
   return dateToYmd(d)
 }
 
 /** Local (wall-clock) time of a timed occurrence. */
 export function occTime(o: Occurrence): HMS | null {
   if (o.allDay) return null
+  const local = parseLocalKey(o.startLocal)
+  if (local?.hms) return local.hms
   const d = new Date(o.startUtc)
   if (Number.isNaN(d.getTime())) return null
   return { hour: d.getHours(), minute: d.getMinutes(), second: 0 }
