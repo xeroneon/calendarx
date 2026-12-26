@@ -91,6 +91,34 @@ describe('collectReminders', () => {
     expect(new Set(rems.map((r) => r.key)).size).toBe(rems.length) // no duplicate keys
   })
 
+  it('keeps at-event-time alarms (TRIGGER:PT0S / -PT0M), firing at the occurrence start', () => {
+    const now = Date.now()
+    const start = Math.floor((now + 10 * 60_000) / 1000) * 1000
+    const item: CalendarEvent = {
+      kind: 'event',
+      uid: 'at0',
+      summary: 'Get AA batteries',
+      dtstart: utcCalTime(start),
+      alarms: [{ action: 'DISPLAY', trigger: 'PT0S' }],
+    }
+    const rems = collectReminders('u1', 'cal/main', [item], { nowMs: now })
+    expect(rems).toHaveLength(1)
+    expect(rems[0]!.at).toBe(start)
+  })
+
+  it('still drops after-start alarms', () => {
+    const now = Date.now()
+    const start = now + 10 * 60_000
+    const item: CalendarEvent = {
+      kind: 'event',
+      uid: 'after',
+      summary: 'After start',
+      dtstart: utcCalTime(start),
+      alarms: [{ action: 'DISPLAY', trigger: 'PT5M' }],
+    }
+    expect(collectReminders('u1', 'cal/main', [item], { nowMs: now })).toHaveLength(0)
+  })
+
   it('respects the horizon window (drops fires beyond it)', () => {
     const now = Date.now()
     // a: fires in ~5 min (inside the 3-day horizon); b: fires ~4 days out (beyond it).

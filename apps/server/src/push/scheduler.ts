@@ -120,7 +120,7 @@ export function collectReminders(
       if (Number.isNaN(occStartMs)) continue
       for (const alarm of alarms) {
         const mins = alarmMinutesFromTrigger(alarm.trigger)
-        if (mins === null || mins <= 0) continue // only "before" reminders for now
+        if (mins === null || mins < 0) continue // after-start triggers unsupported; 0 = at event time
         const at = occStartMs - mins * 60_000
         if (at <= nowMs || at > horizonEnd) continue // already passed or beyond horizon
         out.push({
