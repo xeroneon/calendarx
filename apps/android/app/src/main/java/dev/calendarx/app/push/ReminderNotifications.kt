@@ -53,6 +53,37 @@ object ReminderNotifications {
         }
     }
 
+    /** Geofenced (arrival/departure) reminder posted locally when a fence is crossed. */
+    @JvmStatic
+    fun showGeofence(context: Context, eventUid: String?, title: String, body: String, fenceId: String) {
+        NotificationChannels.ensureChannel(context)
+        if (!NotificationChannels.hasNotificationPermission(context)) return
+
+        val eventKey = PushRules.parseEventKey(eventUid)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            if (eventKey != null) putExtra(EXTRA_EVENT_KEY, eventKey)
+        }
+        val pending = PendingIntent.getActivity(
+            context,
+            (eventKey ?: fenceId).hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val notification: Notification = Notification.Builder(context, NotificationChannels.EVENT_REMINDERS)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setSmallIcon(NotificationChannels.ICON)
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .build()
+
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(TAG, fenceId.hashCode(), notification)
+    }
+
     fun fromPushContent(content: ByteArray?): ReminderPayload =
         PushRules.parseReminderPayload(content?.let { String(it, Charsets.UTF_8) })
 }

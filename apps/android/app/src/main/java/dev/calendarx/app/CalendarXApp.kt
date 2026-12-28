@@ -70,6 +70,7 @@ import dev.calendarx.app.data.cache.CollectionSyncOutcome
 import dev.calendarx.app.data.cache.SnapshotRepository
 import dev.calendarx.app.data.cache.SnapshotSync
 import dev.calendarx.app.data.cache.SyncOutcome
+import dev.calendarx.app.geofence.GeofenceManager
 import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.EditorDraft
@@ -105,9 +106,11 @@ import dev.calendarx.app.ui.theme.CalendarXTheme
 import dev.calendarx.app.ui.theme.CxMotion
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -152,6 +155,12 @@ fun CalendarXApp(
     var token by remember { mutableStateOf(tokenStore.readToken().orEmpty()) }
     var optimistic by remember { mutableStateOf(machine.start(null)) }
     val snapshot = optimistic.visible
+    // Keep the platform geofence plan in step with the synced snapshot (events
+    // with geo + ARRIVE/DEPART alarms). Runs off-main (SharedPreferences + LM).
+    LaunchedEffect(snapshot) {
+        val snap = snapshot ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) { GeofenceManager.sync(context, snap) }
+    }
     val persistQueue = remember { Channel<String>(Channel.UNLIMITED) }
     val persistKey: (String) -> Unit = remember(persistQueue) { { key -> persistQueue.trySend(key) } }
     var syncUi by remember { mutableStateOf(SyncUi()) }
@@ -340,11 +349,13 @@ fun CalendarXApp(
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
+    val latestSnapshot by rememberUpdatedState(snapshot)
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 latestRefresh()
                 latestReconcilePush()
+                latestSnapshot?.let { snap -> scope.launch(Dispatchers.IO) { GeofenceManager.sync(context, snap) } }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

@@ -7,6 +7,13 @@
          never on install. No SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM: reminders are
          scheduled server-side and delivered over UnifiedPush. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Geofenced (arrive/depart) reminders: platform proximity alerts need fine
+         location; background location lets them fire while the app is closed;
+         BOOT_COMPLETED re-registers fences after a reboot. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Self-hosters may run a LAN CalendarX server on plain http://; the origin screen warns when
          the entered URL is cleartext. P0 only talks to the user's own CalendarX server. -->
@@ -41,6 +48,19 @@
                 <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
             </intent-filter>
         </service>
+
+        <receiver
+            android:name=".geofence.GeofenceReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".geofence.GeofenceBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

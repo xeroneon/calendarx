@@ -1,6 +1,9 @@
 package dev.calendarx.app.ui.screens
 
+import android.Manifest
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -56,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.calendarx.app.data.api.GeoDto
 import dev.calendarx.app.data.api.ItemWriteRequest
 import dev.calendarx.app.data.api.toWriteRequest
 import dev.calendarx.app.data.cache.CachedSnapshot
@@ -66,6 +70,8 @@ import dev.calendarx.app.domain.EditorSession
 import dev.calendarx.app.domain.EditorTarget
 import dev.calendarx.app.domain.RecurChoice
 import dev.calendarx.app.domain.WriteOutcome
+import dev.calendarx.app.geofence.GeofenceLocation
+import dev.calendarx.app.geofence.GeofencePermissions
 import dev.calendarx.app.ui.components.CxDatePicker
 import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.components.CxField
@@ -98,6 +104,7 @@ fun EditorScreen(
     onSave: suspend (calendarKey: String, uid: String?, request: ItemWriteRequest, draft: EditorDraft) -> WriteOutcome,
 ) {
     val c = LocalCxColors.current
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val collections = remember(snapshot?.collections) { snapshot?.collections.orEmpty() }
     val initial = remember(target, collections) {
@@ -113,9 +120,69 @@ fun EditorScreen(
     var showCalendar by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var geoBusy by remember(target) { mutableStateOf(false) }
+    var geoNotice by remember(target) { mutableStateOf<String?>(null) }
+    val geofenceRadii = listOf(100.0, 150.0, 300.0, 500.0)
 
     fun update(block: (EditorDraft) -> EditorDraft) {
         session = EditorRules.draftChanged(session, block(session.draft))
+    }
+
+    fun setGeofenceFromCurrentLocation() {
+        if (geoBusy) return
+        geoBusy = true
+        geoNotice = null
+        GeofenceLocation.request(
+            context = ctx,
+            onResult = { lat, lon ->
+                geoBusy = false
+                update { current ->
+                    val place = current.location.trim().ifBlank { current.title.trim() }
+                    current.copy(
+                        geo = GeoDto(
+                            lat = lat,
+                            lon = lon,
+                            radius = current.geo?.radius ?: 150.0,
+                            title = current.geo?.title?.takeIf { it.isNotBlank() } ?: place.takeIf { it.isNotBlank() },
+                            address = current.geo?.address,
+                        ),
+                        arrive = if (current.arrive || current.depart) current.arrive else true,
+                    )
+                }
+                geoNotice = if (!GeofencePermissions.hasBackgroundLocation(ctx)) {
+                    "Set from your current location. Allow all-the-time location in Android Settings so alerts work when CalendarX is closed."
+                } else {
+                    "Set from your current location."
+                }
+            },
+            onError = { msg ->
+                geoBusy = false
+                geoNotice = msg
+            },
+        )
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            GeofencePermissions.hasFineLocation(ctx)
+        if (granted) setGeofenceFromCurrentLocation()
+        else geoNotice = "Precise location permission is needed to set a geofence."
+    }
+    val useCurrentLocation: () -> Unit = {
+        if (!geoBusy) {
+            if (GeofencePermissions.hasFineLocation(ctx)) {
+                setGeofenceFromCurrentLocation()
+            } else {
+                locationPermissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    ),
+                )
+            }
+        }
     }
 
     val attemptClose: () -> Unit = {
@@ -365,6 +432,116 @@ fun EditorScreen(
                 label = Copy.LOCATION,
                 placeholder = "Room, link, or address",
             )
+
+            if (!draft.isTask) {
+                Spacer(Modifier.height(8.dp))
+                Text(Copy.GEOFENCE, style = CxType.overline, color = c.textMuted)
+                val geo = draft.geo
+                if (geo == null) {
+                    Spacer(Modifier.height(4.dp))
+                    CxPrimaryButton(
+                        if (geoBusy) "Locating…" else "Use current location",
+                        { useCurrentLocation() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        "Creates a geofence here for arrival/departure reminders on this phone. For an address search, edit on the web.",
+                        style = CxType.xs,
+                        color = c.textMuted,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                } else {
+                    val placeLabel = geo.title?.takeIf { it.isNotBlank() }
+                        ?: geo.address?.takeIf { it.isNotBlank() }
+                        ?: "Saved place"
+                    Text(placeLabel, style = CxType.mdSemi, color = c.text)
+                    Text(
+                        "%.4f, %.4f · %d m radius".format(geo.lat, geo.lon, (geo.radius ?: 150.0).toInt()),
+                        style = CxType.xs,
+                        color = c.textMuted,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    val nearest = geofenceRadii.indices
+                        .minByOrNull { kotlin.math.abs(geofenceRadii[it] - (geo.radius ?: 150.0)) } ?: 1
+                    CxSegmented(
+                        options = geofenceRadii.map { "${it.toInt()} m" },
+                        selectedIndex = nearest,
+                        onSelect = { index ->
+                            update { it.copy(geo = it.geo?.copy(radius = geofenceRadii[index])) }
+                        },
+                    )
+                    SwitchRow("Remind on arrival", draft.arrive) { update { it.copy(arrive = !it.arrive) } }
+                    SwitchRow("Remind on departure", draft.depart) { update { it.copy(depart = !it.depart) } }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(enabled = !geoBusy, role = Role.Button, onClick = useCurrentLocation)
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Text(
+                                if (geoBusy) "Locating…" else "Update to current location",
+                                style = CxType.smSemi,
+                                color = c.accent,
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Box(
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(role = Role.Button) {
+                                    geoNotice = null
+                                    update { it.copy(geo = null, arrive = false, depart = false) }
+                                }
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) {
+                            Text("Remove geofence", style = CxType.smSemi, color = c.dangerText)
+                        }
+                    }
+                }
+                val geoError = session.geoError
+                if (geoError != null) {
+                    Text(
+                        geoError,
+                        style = CxType.xs,
+                        color = c.dangerText,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                val notice = geoNotice
+                if (notice != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            notice,
+                            style = CxType.xs,
+                            color = c.textMuted,
+                            modifier = Modifier.weight(1f).padding(top = 4.dp),
+                        )
+                        if (geo != null && !GeofencePermissions.hasBackgroundLocation(ctx)) {
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable(role = Role.Button) { GeofencePermissions.openAppSettings(ctx) }
+                                    .padding(horizontal = 6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("Settings", style = CxType.smSemi, color = c.accent)
+                            }
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
 
             if (!draft.isTask) {
@@ -888,3 +1065,4 @@ private fun CxTimePicker(
         },
     )
 }
+
