@@ -17,13 +17,15 @@ import type { CalendarItem, CalendarTask } from '@calendarx/sdk'
 export interface AgendaViewProps {
   agenda: Agenda
   byUid: Map<string, CalendarItem>
+  /** Colour of the item's owning calendar (multi-calendar agenda dots). */
+  colorForUid?: (uid: string) => string | undefined
   rows?: number
   onOpen: (entry: AgendaEntry) => void
   onToggleTask: (task: CalendarTask) => void
   onCreate: () => void
 }
 
-export function AgendaView({ agenda, byUid, onOpen, onToggleTask, onCreate }: AgendaViewProps): React.ReactElement {
+export function AgendaView({ agenda, byUid, colorForUid, onOpen, onToggleTask, onCreate }: AgendaViewProps): React.ReactElement {
   if (agenda.total === 0 && agenda.undated.length === 0) {
     return (
       <div className="cl-empty">
@@ -59,7 +61,11 @@ export function AgendaView({ agenda, byUid, onOpen, onToggleTask, onCreate }: Ag
                       />
                     </span>
                   ) : (
-                    <span className="cl-agenda-dot" aria-hidden style={{ background: 'var(--span-color, var(--cx-accent))' }} />
+                    <span
+                      className="cl-agenda-dot"
+                      aria-hidden
+                      style={{ background: colorForUid?.(entry.id.split('|')[0]!) ?? 'var(--cx-accent)' }}
+                    />
                   )}
                   <button
                     type="button"

@@ -49,6 +49,8 @@ import { durationFromMinutes, itemDurationMinutes, spanEndLabel, spanTimeLabel }
 export interface EditTarget {
   kind: 'event' | 'task'
   item?: CalendarItem
+  /** Collection the item belongs to (editing) — defaults to the active calendar. */
+  calKey?: string
   /** Optional pre-filled creation date (set when creating from a grid cell). */
   date?: YMD
   /** Optional pre-filled time range (set when a drag drew a block). */
@@ -88,8 +90,12 @@ export function ItemDialog({
   const ruleState = ruleToState(existing?.recurrence)
 
   // Resolve the calendar the item actually lives on (an edited item is fixed to
-  // its source collection; a new item can be sent to any loaded calendar).
-  const effectiveCalKey = existing ? calKey : calendars.length ? calendars[0]!.key : calKey
+  // its source collection; a new item goes to the active calendar when visible).
+  const effectiveCalKey = existing
+    ? (target.calKey ?? calKey)
+    : calendars.some((c) => c.key === calKey)
+      ? calKey
+      : (calendars[0]?.key ?? calKey)
 
   const [summary, setSummary] = React.useState(existing?.summary ?? '')
   const [kind, setKind] = React.useState<'event' | 'task'>(editKind)

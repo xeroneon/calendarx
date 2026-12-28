@@ -130,15 +130,19 @@ export function occToSpan(occurrence: Occurrence, item: CalendarItem | undefined
   }
 }
 
+/** A fixed colour or a per-occurrence resolver (multi-calendar views). */
+export type OccurrenceColor = string | ((occurrence: Occurrence) => string)
+
 /** Everything on the grid for a set of occurrences. */
 export function occurrencesToSpans(
   occurrences: Occurrence[],
   byUid: Map<string, CalendarItem>,
-  color: string,
+  color: OccurrenceColor,
 ): EventSpan[] {
   const spans: EventSpan[] = []
+  const resolve = typeof color === 'function' ? color : () => color
   for (const o of occurrences) {
-    const span = occToSpan(o, byUid.get(o.uid), color)
+    const span = occToSpan(o, byUid.get(o.uid), resolve(o))
     if (span) spans.push(span)
   }
   return spans

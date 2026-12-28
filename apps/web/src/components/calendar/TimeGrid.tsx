@@ -32,7 +32,8 @@ export interface TimeGridProps {
   days: YMD[]
   occurrences: Occurrence[]
   byUid: Map<string, CalendarItem>
-  calColor: string
+  /** Per-occurrence colour resolver (each item painted from its own calendar). */
+  colorFor: (o: Occurrence) => string
   locale: string
   selected: { uid: string; startLocal: string } | null
   /** Tap/click/Enter on an event: open its details (XER-695). */
@@ -50,7 +51,7 @@ export function TimeGrid({
   days,
   occurrences,
   byUid,
-  calColor,
+  colorFor,
   locale,
   selected,
   onOpen,
@@ -64,8 +65,8 @@ export function TimeGrid({
   const dayKeys = React.useMemo(() => days.map((d) => ymdKey(d)), [days])
 
   const spans = React.useMemo(
-    () => occurrencesToSpans(occurrences, byUid, calColor),
-    [occurrences, byUid, calColor],
+    () => occurrencesToSpans(occurrences, byUid, colorFor),
+    [occurrences, byUid, colorFor],
   )
 
   // The occurrence each span belongs to, so a commit knows what to patch.
@@ -214,7 +215,7 @@ export function TimeGrid({
                     key={`${o.uid}${o.startLocal}`}
                     type="button"
                     className={`cl-chip${selected && selected.uid === o.uid && selected.startLocal === o.startLocal ? ' sel' : ''}`}
-                    style={{ ['--span-color' as string]: calColor }}
+                    style={{ ['--span-color' as string]: colorFor(o) }}
                     onClick={() => onOpen(o)}
                   >
                     <span className="cl-chip-summary">{item?.summary ?? o.uid}</span>

@@ -121,6 +121,15 @@ describe('span model (XER-549)', () => {
     const locked = occToSpan(occ(), item({ recurrence: { freq: 'WEEKLY' } as CalendarItem['recurrence'] }), '#fff')!
     expect(locked.locked).toBe(true)
     expect(occurrencesToSpans([occ({ allDay: true }), occ()], new Map([['a', item()]]), '#fff')).toHaveLength(1)
+    const colored = occurrencesToSpans(
+      [occ({ uid: 'a' }), occ({ uid: 'b' })],
+      new Map([
+        ['a', item()],
+        ['b', item({ uid: 'b' })],
+      ]),
+      (o) => (o.uid === 'a' ? '#111111' : '#222222'),
+    )
+    expect(colored.map((s) => s.color)).toEqual(['#111111', '#222222'])
   })
 
   it('turns a span back into a CalTime + duration', () => {

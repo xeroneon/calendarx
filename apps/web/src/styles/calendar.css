@@ -554,7 +554,7 @@
 .cl-task-list { list-style: none; margin: 0; padding: var(--cx-sp-1); flex: 1; overflow-y: auto; }
 .cl-task-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
   gap: var(--cx-sp-2);
   align-items: center;
   padding: var(--cx-sp-2) var(--cx-sp-4);
@@ -571,8 +571,71 @@
 .cl-task-due { font-size: var(--cx-text-xs); color: var(--cx-text-faint); font-variant-numeric: tabular-nums; }
 
 /* ── Toolbar calendar picker (XER-306 multi-calendar) ───────────────────── */
-.cl-cal-picker { display: flex; align-items: center; gap: var(--cx-sp-2); margin-left: var(--cx-sp-2); }
-.cl-cal-dot { width: 10px; height: 10px; border-radius: var(--cx-radius-full); flex-shrink: 0; }
+.cl-cal-picker { position: relative; display: flex; align-items: center; gap: var(--cx-sp-2); margin-left: var(--cx-sp-2); }
+.cl-cal-dot { width: 10px; height: 10px; border-radius: var(--cx-radius-full); flex-shrink: 0; display: inline-block; }
+.cl-cal-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cx-sp-2);
+  min-height: 28px;
+  padding: 0 var(--cx-sp-2);
+  border: 1px solid var(--cx-border-strong);
+  border-radius: var(--cx-radius-sm);
+  background: var(--cx-surface);
+  color: var(--cx-text);
+  font: inherit;
+  font-size: var(--cx-text-sm);
+  cursor: pointer;
+}
+.cl-cal-trigger:hover { background: var(--cx-surface-hover); }
+.cl-cal-trigger:focus-visible { box-shadow: 0 0 0 2px var(--cx-ring-color); outline: none; }
+.cl-cal-dots { display: inline-flex; align-items: center; gap: 2px; }
+.cl-cal-trigger-label { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-cal-caret { font-size: var(--cx-text-xs); color: var(--cx-text-subtle); }
+.cl-cal-menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  z-index: 30;
+  min-width: 230px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: var(--cx-sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--cx-surface-raised);
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  box-shadow: var(--cx-elev-2);
+}
+.cl-cal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cx-sp-2);
+  min-height: 36px;
+  padding: 0 var(--cx-sp-2);
+  border-radius: var(--cx-radius-sm);
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text);
+  cursor: pointer;
+}
+.cl-cal-row:hover { background: var(--cx-surface-hover); }
+.cl-cal-check { width: 18px; height: 18px; margin: 0; accent-color: var(--cx-accent); cursor: pointer; }
+.cl-cal-check:disabled { cursor: not-allowed; opacity: 0.5; }
+.cl-cal-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-cal-active-tag { font-size: var(--cx-text-xs); color: var(--cx-text-subtle); white-space: nowrap; }
+.cl-cal-menu-foot {
+  margin-top: var(--cx-sp-1);
+  padding-top: var(--cx-sp-2);
+  border-top: 1px solid var(--cx-border);
+  display: flex;
+  align-items: center;
+  gap: var(--cx-sp-2);
+  font-size: var(--cx-text-xs);
+  color: var(--cx-text-subtle);
+}
+.cl-cal-menu-foot label { white-space: nowrap; }
+.cl-cal-menu-foot select { flex: 1; min-width: 0; }
 
 /* ── Click-to-create affordances (XER-306) ──────────────────────────────── */
 .cl-day-head { display: flex; align-items: center; justify-content: center; gap: 2px; }

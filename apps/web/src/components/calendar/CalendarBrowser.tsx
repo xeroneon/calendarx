@@ -1,10 +1,11 @@
 import * as React from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Checkbox, CommandMenu, Dialog, Kbd, Select, useDialog } from '@calendarx/ui'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button, Checkbox, CommandMenu, Dialog, Kbd, useDialog } from '@calendarx/ui'
 import type { CalTime, CalendarItem, CalendarTask, Occurrence } from '@calendarx/sdk'
 import { createCalendarController } from '@ui-sdk/react/calendar'
 import { deleteItem, expand, listCalendars, listItems, updateItem, DEFAULT_CAL_KEY } from '~/server/calendar'
 import { authCall } from '~/lib/auth-call'
+import { calendarColorMap, resolveCalendarColor, type CalOccurrence } from '~/lib/calendar-colors'
 import {
   addDays,
   appWeekStartsOn,
@@ -32,6 +33,7 @@ import { AgendaView } from './AgendaView'
 import { ItemDialog, type EditTarget } from './ItemDialog'
 import { ItemDetails, type ItemDetailTarget } from './ItemDetails'
 import { QuickRanges, quickRangeDay } from './QuickRanges'
+import { CalendarPicker } from './CalendarPicker'
 
 export type CalendarView = 'agenda' | 'month' | 'week' | 'day' | 'tasks'
 
@@ -49,6 +51,61 @@ function errorMessage(error: unknown): string {
   if (!error) return ''
   if (error instanceof Error && error.message) return error.message
   return String(error)
+}
+
+/* ── multi-calendar combine helpers (stable identities via useQueries `combine`) ── */
+
+interface ItemQueryResult {
+  data?: { items: CalendarItem[] }
+  dataUpdatedAt?: number
+  isLoading?: boolean
+  error?: unknown
+}
+
+interface OccQueryResult {
+  data?: Occurrence[]
+  dataUpdatedAt?: number
+  isLoading?: boolean
+  error?: unknown
+}
+
+function combineItems(keys: string[], results: ItemQueryResult[]) {
+  const items: CalendarItem[] = []
+  const byUid = new Map<string, CalendarItem>()
+  const calByUid = new Map<string, string>()
+  let error: unknown = null
+  let updatedAt = 0
+  let loading = false
+  keys.forEach((key, i) => {
+    const r = results[i]
+    if (!r) return
+    updatedAt = Math.max(updatedAt, r.dataUpdatedAt ?? 0)
+    if (r.isLoading) loading = true
+    if (r.error && !error) error = r.error
+    for (const item of r.data?.items ?? []) {
+      if (byUid.has(item.uid)) continue // UIDs are unique; first collection wins
+      byUid.set(item.uid, item)
+      calByUid.set(item.uid, key)
+      items.push(item)
+    }
+  })
+  return { items, byUid, calByUid, error, updatedAt, loading }
+}
+
+function combineOccurrences(keys: string[], results: OccQueryResult[]) {
+  const occurrences: CalOccurrence[] = []
+  let error: unknown = null
+  let updatedAt = 0
+  let loading = false
+  keys.forEach((key, i) => {
+    const r = results[i]
+    if (!r) return
+    updatedAt = Math.max(updatedAt, r.dataUpdatedAt ?? 0)
+    if (r.isLoading) loading = true
+    if (r.error && !error) error = r.error
+    for (const o of r.data ?? []) occurrences.push({ ...o, calKey: key })
+  })
+  return { occurrences, error, updatedAt, loading }
 }
 
 /* ── main component -------------------------------------------------------- */
@@ -78,10 +135,11 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
     retry: 1,
     retryDelay: 800,
   })
-  const calendars = calsQuery.data ?? []
+  const calendars = React.useMemo(() => calsQuery.data ?? [], [calsQuery.data])
+  const calColors = React.useMemo(() => calendarColorMap(calendars), [calendars])
 
-  // Active calendar collection — resolved to the first real collection once it
-  // loads (XER-306 multi-calendar picker), falling back to the demo default key.
+  // Active calendar collection (destination for new items) — resolved to the
+  // first real collection once it loads, falling back to the demo default key.
   const [calKey, setCalKey] = React.useState<string>(DEFAULT_CAL_KEY)
   React.useEffect(() => {
     if (calendars.length && !calendars.some((c) => c.key === calKey)) {
@@ -89,20 +147,66 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
     }
   }, [calendars, calKey])
 
+  // Every calendar is visible by default; the picker hides/shows collections.
+  const [hiddenCalKeys, setHiddenCalKeys] = React.useState<ReadonlySet<string>>(() => new Set())
+  const visibleCalKeys = React.useMemo(
+    () => calendars.map((c) => c.key).filter((k) => !hiddenCalKeys.has(k)),
+    [calendars, hiddenCalKeys],
+  )
+  // Drop hidden keys for collections that no longer exist.
+  React.useEffect(() => {
+    setHiddenCalKeys((prev) => {
+      if (!prev.size) return prev
+      const valid = new Set(calendars.map((c) => c.key))
+      const next = new Set([...prev].filter((k) => valid.has(k)))
+      return next.size === prev.size ? prev : next
+    })
+  }, [calendars])
+
+  const toggleCalendar = React.useCallback(
+    (key: string): void => {
+      if (hiddenCalKeys.has(key)) {
+        const next = new Set(hiddenCalKeys)
+        next.delete(key)
+        setHiddenCalKeys(next)
+        return
+      }
+      const remaining = visibleCalKeys.filter((k) => k !== key)
+      if (!remaining.length) return // keep at least one calendar visible
+      const next = new Set(hiddenCalKeys)
+      next.add(key)
+      setHiddenCalKeys(next)
+      if (key === calKey) setCalKey(remaining[0]!)
+    },
+    [hiddenCalKeys, visibleCalKeys, calKey],
+  )
+
   // XER-686: keep the grid honest without a reload — refetch on focus and every
   // minute while the calendar is open (quiet refetches, no loading flash).
   const liveOptions = { refetchOnWindowFocus: true, refetchInterval: 60_000, staleTime: 30_000, retry: 1, retryDelay: 800 } as const
-  const itemsQuery = useQuery({
-    queryKey: ['calendar', 'items', calKey],
-    queryFn: () => authCall(() => listItems({ data: { key: calKey, kind: 'all' } })),
-    ...liveOptions,
+
+  // Stable `combine` callbacks let react-query memoise the merged results.
+  const combineItemResults = React.useCallback(
+    (results: ItemQueryResult[]) => combineItems(visibleCalKeys, results),
+    [visibleCalKeys],
+  )
+  const combineOccResults = React.useCallback(
+    (results: OccQueryResult[]) => combineOccurrences(visibleCalKeys, results),
+    [visibleCalKeys],
+  )
+
+  // Multi-calendar: items + occurrences are fetched for every visible
+  // collection; `combine` merges them with a stable identity and remembers
+  // which collection each item came from (color + write target).
+  const itemQueries = useQueries({
+    queries: visibleCalKeys.map((key) => ({
+      queryKey: ['calendar', 'items', key],
+      queryFn: () => authCall(() => listItems({ data: { key, kind: 'all' } })),
+      ...liveOptions,
+    })),
+    combine: combineItemResults,
   })
-  const items = itemsQuery.data?.items ?? []
-  const byUid = React.useMemo(() => {
-    const map = new Map<string, CalendarItem>()
-    for (const it of items) map.set(it.uid, it)
-    return map
-  }, [items])
+  const { items, byUid, calByUid: itemCal, error: itemsError, updatedAt: itemsUpdatedAt } = itemQueries
 
   const visibleDays = React.useMemo<YMD[]>(() => {
     switch (viewState) {
@@ -120,15 +224,31 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
   }, [viewState, anchor, weekStartsOn])
 
   const viewWindow = React.useMemo(() => windowUtc(visibleDays), [visibleDays])
-  const occQuery = useQuery({
-    queryKey: ['calendar', 'occ', calKey, viewWindow.start, viewWindow.end],
-    queryFn: () => authCall(() => expand({ data: { key: calKey, start: viewWindow.start, end: viewWindow.end } })),
-    enabled: viewState !== 'tasks',
-    ...liveOptions,
+  const occQueries = useQueries({
+    queries: visibleCalKeys.map((key) => ({
+      queryKey: ['calendar', 'occ', key, viewWindow.start, viewWindow.end],
+      queryFn: () => authCall(() => expand({ data: { key, start: viewWindow.start, end: viewWindow.end } })),
+      enabled: viewState !== 'tasks',
+      ...liveOptions,
+    })),
+    combine: combineOccResults,
   })
-  const occurrences = occQuery.data ?? []
+  const { occurrences, error: occError, updatedAt: occUpdatedAt, loading: occLoading } = occQueries
 
-  const calColor = calendars.find((c) => c.key === calKey)?.color ?? '#6366f1'
+  const colorForOcc = React.useCallback(
+    (o: Occurrence): string => {
+      const key = (o as CalOccurrence).calKey
+      return (key && calColors[key]) || resolveCalendarColor(key ?? '', undefined)
+    },
+    [calColors],
+  )
+  const colorForUid = React.useCallback(
+    (uid: string): string | undefined => {
+      const key = itemCal.get(uid)
+      return key ? calColors[key] : undefined
+    },
+    [itemCal, calColors],
+  )
 
   const refresh = React.useCallback((): void => {
     void qc.invalidateQueries({ queryKey: ['calendar', 'occ'] })
@@ -183,7 +303,8 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
   /* ---- mutations ---------------------------------------------------------- */
 
   const remove = useMutation({
-    mutationFn: (o: { uid: string }) => authCall(() => deleteItem({ data: { key: calKey, uid: o.uid } })),
+    mutationFn: (o: { uid: string; calKey: string }) =>
+      authCall(() => deleteItem({ data: { key: o.calKey, uid: o.uid } })),
     onSuccess: () => {
       confirmDel.close()
       setSel(null)
@@ -197,7 +318,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
       return authCall(() =>
         updateItem({
           data: {
-            key: calKey,
+            key: itemCal.get(t.uid) ?? calKey,
             uid: t.uid,
             patch: { status: done ? 'COMPLETED' : 'NEEDS-ACTION', percentComplete: done ? 100 : 0 },
           },
@@ -209,29 +330,30 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
 
   /** Move or resize from the time grid: patch the occurrence's start/duration. */
   const patchSpan = useMutation({
-    mutationFn: (payload: { uid: string; start: CalTime | undefined; duration: string }) =>
+    mutationFn: (payload: { uid: string; calKey: string; start: CalTime | undefined; duration: string }) =>
       authCall(() =>
-        updateItem({ data: { key: calKey, uid: payload.uid, patch: { dtstart: payload.start, duration: payload.duration } } }),
+        updateItem({ data: { key: payload.calKey, uid: payload.uid, patch: { dtstart: payload.start, duration: payload.duration } } }),
       ),
     onSuccess: () => refresh(),
   })
 
   const deleteSpan = useMutation({
-    mutationFn: (uid: string) => authCall(() => deleteItem({ data: { key: calKey, uid } })),
+    mutationFn: (payload: { uid: string; calKey: string }) =>
+      authCall(() => deleteItem({ data: { key: payload.calKey, uid: payload.uid } })),
     onSuccess: () => refresh(),
   })
 
   /* ---- grid commit handlers ---------------------------------------------- */
 
-  const commitSpan = (span: EventSpan, uid: string): void => {
+  const commitSpan = (span: EventSpan, uid: string, calKeyForItem: string): void => {
     const times = spanToTimes({ track: span.track, start: span.start, end: span.end })
     if (!times) return
-    patchSpan.mutate({ uid, start: times.start, duration: times.duration })
+    patchSpan.mutate({ uid, calKey: calKeyForItem, start: times.start, duration: times.duration })
   }
 
   const handleMove = (span: EventSpan, original: EventSpan): void => {
     const uid = original.id.split('|')[0]!
-    commitSpan(span, uid)
+    commitSpan(span, uid, itemCal.get(uid) ?? calKey)
   }
 
   const handleDraw = (span: EventSpan): void => {
@@ -240,7 +362,8 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
   }
 
   const handleDelete = (span: EventSpan): void => {
-    deleteSpan.mutate(span.id.split('|')[0]!)
+    const uid = span.id.split('|')[0]!
+    deleteSpan.mutate({ uid, calKey: itemCal.get(uid) ?? calKey })
   }
 
   /* ---- navigation --------------------------------------------------------- */
@@ -310,9 +433,9 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           navigate(1)
           break
         case 'c':
-          if (calendars.length > 1) {
-            const idx = calendars.findIndex((c) => c.key === calKey)
-            setCalKey(calendars[(idx + 1) % calendars.length]!.key)
+          if (visibleCalKeys.length > 1) {
+            const idx = visibleCalKeys.indexOf(calKey)
+            setCalKey(visibleCalKeys[(idx + 1) % visibleCalKeys.length]!)
           }
           break
         case 'n':
@@ -321,7 +444,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
         case 'e':
           if (sel) {
             const it = byUid.get(sel.uid)
-            if (it) setEditTarget({ kind: it.kind, item: it, occurrenceStart: occurrenceStartFor(sel) })
+            if (it) setEditTarget({ kind: it.kind, item: it, calKey: itemCal.get(it.uid), occurrenceStart: occurrenceStartFor(sel) })
           }
           break
         case 'Delete':
@@ -346,14 +469,14 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           if (inGrid) break
           if (sel) {
             const it = byUid.get(sel.uid)
-            if (it) setEditTarget({ kind: it.kind, item: it, occurrenceStart: occurrenceStartFor(sel) })
+            if (it) setEditTarget({ kind: it.kind, item: it, calKey: itemCal.get(it.uid), occurrenceStart: occurrenceStartFor(sel) })
           } else {
             setEditTarget({ kind: viewState === 'tasks' ? 'task' : 'event', date: anchor })
           }
           break
       }
     },
-    [viewState, anchor, calendars, calKey, sel, byUid, occurrences, visibleOcc, taskList],
+    [viewState, anchor, visibleCalKeys, calKey, sel, byUid, itemCal, occurrences, visibleOcc, taskList],
   )
 
     React.useEffect(() => {
@@ -400,8 +523,16 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
   /* ---- render ---------------------------------------------------------------- */
 
   const today = todayYmd()
-  const loadError = calsQuery.error ?? itemsQuery.error ?? occQuery.error
-  const refreshedAt = Math.max(itemsQuery.dataUpdatedAt, occQuery.dataUpdatedAt)
+  const loadError = calsQuery.error ?? itemsError ?? occError
+  const refreshedAt = Math.max(itemsUpdatedAt, occUpdatedAt)
+  const detailCalKey = detail ? itemCal.get(detail.item.uid) : undefined
+  const calendarsLabel = calendars.length
+    ? visibleCalKeys.length === calendars.length
+      ? calendars.length === 1
+        ? ` · ${calendars[0]!.displayName}`
+        : ` · ${calendars.length} calendars`
+      : ` · ${visibleCalKeys.length} of ${calendars.length} calendars`
+    : ''
 
   return (
     <div className="cl-root" tabIndex={0} onKeyDown={onKeyDown}>
@@ -422,7 +553,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
               const item = byUid.get(hit.uid)
               if (!item) return
               setSel({ uid: hit.uid, startLocal: '' })
-              setEditTarget({ kind: item.kind, item })
+              setEditTarget({ kind: item.kind, item, calKey: itemCal.get(item.uid) })
             },
           }))
         }
@@ -434,11 +565,14 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           { id: 'tasks', label: 'Tasks list', group: 'Views', hint: 't', onSelect: () => setViewState('tasks') },
           ...calendars.map((c) => ({
             id: `cal:${c.key}`,
-            label: `Go to calendar: ${c.displayName}`,
+            label: `Use calendar for new items: ${c.displayName}`,
             group: 'Calendars',
             keywords: [c.displayName, c.key],
-            icon: <span style={{ width: 8, height: 8, borderRadius: '50%', background: c.color ?? '#6366f1', display: 'inline-block' }} />,
-            onSelect: () => setCalKey(c.key),
+            icon: <span style={{ width: 8, height: 8, borderRadius: '50%', background: calColors[c.key] ?? resolveCalendarColor(c.key, c.color), display: 'inline-block' }} />,
+            onSelect: () => {
+              if (hiddenCalKeys.has(c.key)) toggleCalendar(c.key)
+              setCalKey(c.key)
+            },
           })),
           { id: 'new-event', label: 'New event', group: 'Actions', hint: 'n', onSelect: () => setEditTarget({ kind: 'event', date: anchor }) },
           { id: 'new-task', label: 'New task', group: 'Actions', hint: 'shift+n', onSelect: () => setEditTarget({ kind: 'task' }) },
@@ -468,16 +602,17 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
         </div>
 
         {calendars.length > 0 && (
-          <div className="cl-cal-picker">
-            <span className="cl-cal-dot" style={{ background: calColor }} aria-hidden />
-            <Select size="sm" value={calKey} aria-label="Calendar" onChange={(e) => setCalKey(e.target.value)}>
-              {calendars.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.displayName}
-                </option>
-              ))}
-            </Select>
-          </div>
+          <CalendarPicker
+            calendars={calendars}
+            colors={calColors}
+            visibleKeys={visibleCalKeys}
+            activeKey={calKey}
+            onToggle={toggleCalendar}
+            onActivate={(key) => {
+              if (hiddenCalKeys.has(key)) toggleCalendar(key)
+              setCalKey(key)
+            }}
+          />
         )}
 
         <div className="cl-views" role="tablist" aria-label="Calendar view">
@@ -544,7 +679,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
       {viewState === 'tasks' ? (
         renderTasks()
       ) : viewState === 'agenda' ? (
-        occQuery.isLoading ? (
+        occLoading ? (
           <div className="cl-skeleton" aria-hidden>
             <span /> <span /> <span />
           </div>
@@ -552,18 +687,24 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           <AgendaView
             agenda={agenda}
             byUid={byUid}
+            colorForUid={colorForUid}
             onOpen={(entry) => {
               const item = byUid.get(entry.kind === 'task' ? entry.id : entry.id.split('|')[0]!)
               if (!item) return
               const startLocal = entry.kind === 'event' ? entry.id.split('|')[1] ?? '' : ''
               setSel({ uid: item.uid, startLocal })
-              setEditTarget({ kind: item.kind, item, occurrenceStart: occurrenceStartFor({ uid: item.uid, startLocal }) })
+              setEditTarget({
+                kind: item.kind,
+                item,
+                calKey: itemCal.get(item.uid),
+                occurrenceStart: occurrenceStartFor({ uid: item.uid, startLocal }),
+              })
             }}
             onToggleTask={(t) => void toggleTask.mutate(t)}
             onCreate={() => setEditTarget({ kind: 'event', date: anchor })}
           />
         )
-      ) : occQuery.isLoading ? (
+      ) : occLoading ? (
         <div className="cl-skeleton" aria-hidden>
           <span /> <span /> <span />
         </div>
@@ -575,12 +716,14 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           onAnchorChange={setAnchor}
           occurrences={visibleOcc}
           byUid={byUid}
-          calColor={calColor}
+          colorFor={colorForOcc}
           locale={locale}
           weekStartsOn={weekStartsOn}
           selected={sel}
           onSelect={(o) => setSel({ uid: o.uid, startLocal: o.startLocal })}
-          onEdit={(item, occurrenceStart) => setEditTarget({ kind: item.kind, item, occurrenceStart })}
+          onEdit={(item, occurrenceStart) =>
+            setEditTarget({ kind: item.kind, item, calKey: itemCal.get(item.uid), occurrenceStart })
+          }
           onCreateOn={(day) => createOn(day)}
           controller={monthController}
         />
@@ -589,7 +732,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           days={visibleDays}
           occurrences={visibleOcc}
           byUid={byUid}
-          calColor={calColor}
+          colorFor={colorForOcc}
           locale={locale}
           selected={sel}
           onOpen={(o) => {
@@ -613,7 +756,7 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
             : viewState === 'agenda'
               ? `${agenda.total} upcoming`
               : `${visibleOcc.length} event${visibleOcc.length === 1 ? '' : 's'}`}
-          {calKey !== DEFAULT_CAL_KEY ? ` · ${calendars.find((c) => c.key === calKey)?.displayName ?? 'calendar'}` : ''}
+          {calendarsLabel}
         </span>
         <span className="cl-sync">
           <span className="cl-sync-label">{lastSyncedLabel(refreshedAt, Date.now(), locale)}</span>
@@ -646,14 +789,19 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
       {detail ? (
         <ItemDetails
           {...detail}
-          calendarName={calendars.find((c) => c.key === calKey)?.displayName}
-          calendarColor={calColor}
+          calendarName={calendars.find((c) => c.key === detailCalKey)?.displayName}
+          calendarColor={detailCalKey ? calColors[detailCalKey] : undefined}
           locale={locale}
           onClose={() => setDetail(null)}
           onEdit={() => {
             const d = detail
             setDetail(null)
-            setEditTarget({ kind: d.item.kind, item: d.item, occurrenceStart: d.occurrenceStart })
+            setEditTarget({
+              kind: d.item.kind,
+              item: d.item,
+              calKey: itemCal.get(d.item.uid),
+              occurrenceStart: d.occurrenceStart,
+            })
           }}
           onDelete={() => {
             setSel({ uid: detail.item.uid, startLocal: detail.occurrence?.startLocal ?? '' })
@@ -676,7 +824,13 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
           <Button type="button" size="sm" variant="ghost" onClick={() => confirmDel.close()}>
             Cancel
           </Button>
-          <Button type="button" size="sm" variant="danger" onClick={() => sel && void remove.mutate({ uid: sel.uid })} disabled={remove.isPending || !sel}>
+          <Button
+            type="button"
+            size="sm"
+            variant="danger"
+            onClick={() => sel && void remove.mutate({ uid: sel.uid, calKey: itemCal.get(sel.uid) ?? calKey })}
+            disabled={remove.isPending || !sel}
+          >
             {remove.isPending ? 'Deleting…' : 'Delete'}
           </Button>
         </div>
@@ -758,15 +912,16 @@ export function CalendarBrowser({ view = 'agenda', date }: CalendarBrowserProps)
                   data-active={isSel ? 'true' : undefined}
                   className={`cl-task-row${done ? ' done' : ''}`}
                   onMouseMove={() => setSel({ uid: t.uid, startLocal: '' })}
-                  onDoubleClick={() => setEditTarget({ kind: 'task', item: t })}
+                  onDoubleClick={() => setEditTarget({ kind: 'task', item: t, calKey: itemCal.get(t.uid) })}
                 >
                   <Checkbox checked={done} onCheckedChange={() => void toggleTask.mutate(t)} />
+                  <span className="cl-cal-dot" style={{ background: colorForUid(t.uid) ?? 'var(--cx-accent)' }} aria-hidden />
                   <span className="cl-task-summary">{t.summary ?? 'Untitled task'}</span>
                   {t.percentComplete != null && t.percentComplete > 0 && t.percentComplete < 100 ? (
                     <span className="cl-task-pct">{t.percentComplete}%</span>
                   ) : null}
                   <span className="cl-task-due">{dueLabel(t)}</span>
-                  <Button size="sm" variant="ghost" onClick={() => setEditTarget({ kind: 'task', item: t })}>
+                  <Button size="sm" variant="ghost" onClick={() => setEditTarget({ kind: 'task', item: t, calKey: itemCal.get(t.uid) })}>
                     Edit
                   </Button>
                 </li>

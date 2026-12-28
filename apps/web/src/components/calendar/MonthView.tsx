@@ -35,7 +35,8 @@ export interface MonthViewProps {
   onAnchorChange: (day: YMD) => void
   occurrences: Occurrence[]
   byUid: Map<string, CalendarItem>
-  calColor: string
+  /** Per-occurrence colour resolver (each item painted from its own calendar). */
+  colorFor: (o: Occurrence) => string
   locale: string
   weekStartsOn: number
   selected: { uid: string; startLocal: string } | null
@@ -63,7 +64,7 @@ export function MonthView({
   onAnchorChange,
   occurrences,
   byUid,
-  calColor,
+  colorFor,
   locale,
   weekStartsOn,
   selected,
@@ -157,7 +158,7 @@ export function MonthView({
                           key={`${o.uid}${o.startLocal}`}
                           type="button"
                           className={`cl-chip${item?.kind === 'task' ? ' task' : ''}${isSel ? ' sel' : ''}`}
-                          style={item?.kind === 'task' ? undefined : { ['--span-color' as string]: calColor }}
+                          style={item?.kind === 'task' ? undefined : { ['--span-color' as string]: colorFor(o) }}
                           title={`${item?.summary ?? o.uid} · ${endLabel(o, item)}`}
                           onClick={(e) => {
                             e.stopPropagation()
