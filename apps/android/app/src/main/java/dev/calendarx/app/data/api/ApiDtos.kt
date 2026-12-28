@@ -149,7 +149,9 @@ data class YmdDto(
 data class HmsDto(
     val hour: Int,
     val minute: Int,
-    val second: Int = 0,
+    // No default: kotlinx serializes with encodeDefaults=false, and omitting
+    // second made the server write "DTSTART:…T2151undefinedZ" (Radicale 400/502).
+    val second: Int,
 )
 
 @Serializable

@@ -118,7 +118,10 @@ export function formatDate(d: YMD): string {
 
 /** RFC 5545 basic DATE-TIME value "YYYYMMDDTHHMMSS" (no zone suffix). */
 export function formatDateTime(y: YMD, hms: HMS): string {
-  return `${formatDate(y)}T${pad2(hms.hour)}${pad2(hms.minute)}${pad2(hms.second)}`
+  // Clients (older Android builds) could omit `second`; default it instead of
+  // emitting the literal "undefined" into DTSTART (which Radicale rejects).
+  const second = hms.second ?? 0
+  return `${formatDate(y)}T${pad2(hms.hour)}${pad2(hms.minute)}${pad2(second)}`
 }
 
 /** Serialize a CalTime to its RFC 5545 text value (without TZID param). */
@@ -317,7 +320,7 @@ export function epochToIsoExtended(epochSeconds: number): string {
 
 /** Convert a UTC YMD+HMS to epoch seconds. */
 export function utcYmdToEpoch(y: YMD, t: HMS): number {
-  return epochDays(y) * 86400 + (t.hour * 3600 + t.minute * 60 + t.second)
+  return epochDays(y) * 86400 + (t.hour * 3600 + t.minute * 60 + (t.second ?? 0))
 }
 
 /** Convert a CalTime whose kind is utc to epoch seconds. */

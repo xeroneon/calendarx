@@ -346,7 +346,7 @@ class PushRulesTest {
 
     @Test
     fun taskTapResolvesItsCollectionAndDueDate() {
-        val due = CalTimeDto(kind = "date", date = YmdDto(2026, 12, 23), time = HmsDto(17, 0))
+        val due = CalTimeDto(kind = "date", date = YmdDto(2026, 12, 23), time = HmsDto(17, 0, 0))
         val snap = snapshot(items = mapOf("home" to listOf(CalendarItemDto(uid = "task1", kind = "task", summary = "Notes", due = due))))
         assertEquals(
             PushTapResolution.Found("home", "task1", "task", LocalDate.of(2026, 12, 23)),

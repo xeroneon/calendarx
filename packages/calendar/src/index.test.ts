@@ -303,6 +303,21 @@ describe('geofenced reminders (structured location + PROXIMITY)', () => {
     expect(geoOnly.geo).toEqual({ lat: 38.1, lon: -122.2 })
   })
 
+  it('serializes a CalTime missing `second` as :00 (old Android payloads)', () => {
+    const ev = {
+      kind: 'event',
+      uid: 'no-sec',
+      dtstart: {
+        kind: 'utc',
+        date: { year: 2026, month: 12, day: 28 },
+        time: { hour: 21, minute: 51 },
+      },
+    }
+    const ics = serializeCalendar([ev as never], {})
+    expect(ics).toContain('DTSTART:20261228T215100Z')
+    expect(ics).not.toContain('undefined')
+  })
+
   it('ignores invalid coordinates and unknown PROXIMITY values', () => {
     const bad = [
       'BEGIN:VCALENDAR',

@@ -106,6 +106,8 @@ class WritePathTest {
         assertTrue(body.contains("\"geo\""))
         assertTrue(body.contains("\"proximity\":\"ARRIVE\""))
         assertTrue(body.contains("-PT15M"))
+        // encodeDefaults=false must not drop second=0 (server wrote ...T2151undefinedZ).
+        assertTrue(body.contains("\"second\":0"))
 
         val cleared = EditorRules.buildWriteFields(base.copy(existingUid = "e1", geo = null, arrive = false), la).toWriteRequest()
         val clearedBody = ApiJson.encodeToString(ItemWriteRequest.serializer(), cleared)

@@ -3,6 +3,7 @@ package dev.calendarx.app.geofence
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import dev.calendarx.app.data.cache.CachedSnapshot
@@ -91,6 +92,14 @@ object GeofenceManager {
     private fun baseIntent(context: Context): Intent =
         Intent(context, GeofenceReceiver::class.java).setAction(ACTION_GEOFENCE)
 
+    /**
+     * `LocationManager.addProximityAlert` requires a *mutable* PendingIntent on
+     * Android 12+ (the system fills in `KEY_PROXIMITY_ENTERING`); an immutable
+     * one silently fails registration with "pending intent must be mutable".
+     */
+    private fun mutabilityFlag(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+
     private fun fireIntent(context: Context, spec: GeofenceSpec): PendingIntent {
         val intent = baseIntent(context).apply {
             putExtra(EXTRA_ID, spec.id)
@@ -105,7 +114,7 @@ object GeofenceManager {
             context,
             spec.id.hashCode(),
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or mutabilityFlag(),
         )
     }
 
@@ -114,6 +123,6 @@ object GeofenceManager {
             context,
             id.hashCode(),
             baseIntent(context),
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_NO_CREATE or mutabilityFlag(),
         )
 }
