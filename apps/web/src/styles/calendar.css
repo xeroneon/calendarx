@@ -637,6 +637,14 @@
 .cl-cal-menu-foot label { white-space: nowrap; }
 .cl-cal-menu-foot select { flex: 1; min-width: 0; }
 
+/* ── Geofenced reminder fields (structured location + arrive/depart) ────── */
+.cl-geo {
+  margin: var(--cx-sp-2) 0 var(--cx-sp-1);
+  padding-top: var(--cx-sp-2);
+  border-top: 1px dashed var(--cx-border);
+}
+.cl-geo-hint { font-size: var(--cx-text-xs); margin: 0 0 var(--cx-sp-2); }
+
 /* ── Click-to-create affordances (XER-306) ──────────────────────────────── */
 .cl-day-head { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .cl-day-add, .cl-col-add {

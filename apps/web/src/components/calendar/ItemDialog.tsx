@@ -13,7 +13,7 @@ import * as React from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Button, Checkbox, Dialog, Select } from '@calendarx/ui'
 import type { CalendarCollection, CalendarItem, CalTime } from '@calendarx/sdk'
-import type { Alarm, HMS, YMD } from '@calendarx/calendar'
+import type { Alarm, GeoLocation, HMS, YMD } from '@calendarx/calendar'
 import {
   DatePicker,
   DatePickerContent,
@@ -22,7 +22,7 @@ import {
   DatePickerTrigger,
 } from '@ui-sdk/react/date-picker'
 import { TimeInput } from '@ui-sdk/react/time-input'
-import { createItem, updateItem } from '~/server/calendar'
+import { createItem, geocodePlace, updateItem } from '~/server/calendar'
 import { authCall } from '~/lib/auth-call'
 import {
   ALARM_PRESETS,
@@ -122,8 +122,23 @@ export function ItemDialog({
   const [freq, setFreq] = React.useState<RecurFreq>(ruleState.freq)
   const [interval, setInterval] = React.useState(ruleState.interval)
   const [byday, setByday] = React.useState<ByDayEntry[]>(ruleState.byday)
-  // Alarms list — display minutes-before per alarm (XER-306 full dialog).
-  const [alarms, setAlarms] = React.useState<number[]>((existing?.alarms ?? []).map((a) => alarmMinutesFrom(a)))
+  // Alarms list — display minutes-before per time-based alarm (XER-306 full dialog).
+  // Geofenced alarms (proximity) are tracked separately below.
+  const [alarms, setAlarms] = React.useState<number[]>(
+    (existing?.alarms ?? []).filter((a) => !a.proximity).map((a) => alarmMinutesFrom(a)),
+  )
+
+  // Geofenced reminders: structured location + RFC 9074 PROXIMITY alarms.
+  const initialGeo = existing?.geo
+  const [geoLat, setGeoLat] = React.useState(initialGeo ? String(initialGeo.lat) : '')
+  const [geoLon, setGeoLon] = React.useState(initialGeo ? String(initialGeo.lon) : '')
+  const [geoRadius, setGeoRadius] = React.useState(String(initialGeo?.radius ?? 150))
+  const [geoTitle, setGeoTitle] = React.useState(initialGeo?.title ?? '')
+  const [geoAddress, setGeoAddress] = React.useState(initialGeo?.address ?? '')
+  const [arrive, setArrive] = React.useState((existing?.alarms ?? []).some((a) => a.proximity === 'ARRIVE'))
+  const [depart, setDepart] = React.useState((existing?.alarms ?? []).some((a) => a.proximity === 'DEPART'))
+  const [geoNotice, setGeoNotice] = React.useState<string | null>(null)
+  const [geoBusy, setGeoBusy] = React.useState(false)
 
   const [destCal, setDestCal] = React.useState<string>(effectiveCalKey)
 
@@ -168,6 +183,55 @@ export function ItemDialog({
     },
   })
 
+  const useMyLocation = (): void => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGeoNotice('Location is not available in this browser.')
+      return
+    }
+    setGeoBusy(true)
+    setGeoNotice(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGeoLat(pos.coords.latitude.toFixed(6))
+        setGeoLon(pos.coords.longitude.toFixed(6))
+        setGeoBusy(false)
+        setGeoNotice('Coordinates filled from your current location.')
+      },
+      (err) => {
+        setGeoBusy(false)
+        setGeoNotice(err.message ? `Couldn’t get location: ${err.message}` : 'Couldn’t get location.')
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    )
+  }
+
+  const findCoordinates = (): void => {
+    const query = location.trim()
+    if (!query) {
+      setGeoNotice('Type an address or place in Location first.')
+      return
+    }
+    setGeoBusy(true)
+    setGeoNotice(null)
+    void authCall(() => geocodePlace({ data: { query } }))
+      .then((res) => {
+        setGeoBusy(false)
+        if (!res.place) {
+          setGeoNotice(`No match for “${query}”.`)
+          return
+        }
+        setGeoLat(res.place.lat.toFixed(6))
+        setGeoLon(res.place.lon.toFixed(6))
+        if (!geoAddress.trim()) setGeoAddress(res.place.displayName)
+        if (!geoTitle.trim()) setGeoTitle(location.trim())
+        setGeoNotice(`Found: ${res.place.displayName || query}`)
+      })
+      .catch((err: unknown) => {
+        setGeoBusy(false)
+        setGeoNotice(`Couldn’t look up that place: ${err instanceof Error ? err.message : String(err)}`)
+      })
+  }
+
   const submit = (): void => {
     if (!summary.trim()) {
       setError(kind === 'task' ? 'Give the task a title before saving.' : 'Give the event a title before saving.')
@@ -180,6 +244,21 @@ export function ItemDialog({
       setError('Pick a valid date (for example 31.12.2026).')
       return
     }
+    // Geofence validation: lat+lon must be a valid pair; arrive/depart needs one.
+    const latRaw = geoLat.trim()
+    const lonRaw = geoLon.trim()
+    const hasGeoInput = latRaw !== '' || lonRaw !== ''
+    const lat = Number(latRaw)
+    const lon = Number(lonRaw)
+    const geoValid = latRaw !== '' && lonRaw !== '' && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+    if (hasGeoInput && !geoValid) {
+      setGeoNotice('Latitude must be -90..90 and longitude -180..180 (or clear both to remove the geofence).')
+      return
+    }
+    if ((arrive || depart) && !geoValid) {
+      setGeoNotice('Set coordinates (or use “Find coordinates”) for the arrive/depart reminder.')
+      return
+    }
     const body: Record<string, unknown> = {
       summary: summary.trim(),
       description: desc,
@@ -188,8 +267,27 @@ export function ItemDialog({
     if (locationTrim) body.location = locationTrim
     const attendees = parseAttendeeEmails(attendeesText)
     if (attendees.length) body.attendees = attendees
-    if (alarms.length && alarms.some((m) => m > 0)) {
-      body.alarms = alarms.filter((m) => m > 0).map((m) => ({ action: 'DISPLAY' as Alarm['action'], trigger: triggerForMinutes(m) }))
+    const alarmList: Alarm[] = alarms
+      .filter((m) => m >= 0)
+      .map((m) => ({ action: 'DISPLAY' as Alarm['action'], trigger: triggerForMinutes(m) }))
+    if (geoValid && arrive) alarmList.push({ action: 'DISPLAY', trigger: 'PT0S', proximity: 'ARRIVE' })
+    if (geoValid && depart) alarmList.push({ action: 'DISPLAY', trigger: 'PT0S', proximity: 'DEPART' })
+    if (alarmList.length) body.alarms = alarmList
+    else if (existing?.alarms?.length) body.alarms = []
+    if (geoValid) {
+      const radius = Math.round(Number(geoRadius))
+      const geo: GeoLocation = {
+        lat: Number(lat.toFixed(6)),
+        lon: Number(lon.toFixed(6)),
+        radius: Number.isFinite(radius) && radius > 0 ? Math.max(50, radius) : 150,
+      }
+      const address = geoAddress.trim()
+      if (address) geo.address = address
+      const title = geoTitle.trim() || summary.trim()
+      if (title) geo.title = title
+      body.geo = geo
+    } else if (existing?.geo) {
+      body.geo = null // explicit clear — server mergeItemPatch removes the property
     }
     const rule = buildRule(freq, { interval, byday })
     body.recurrence = rule
@@ -412,6 +510,108 @@ export function ItemDialog({
         </div>
 
         {kind === 'event' && (
+          <div className="cl-geo">
+            <div className="cl-form-row split">
+              <label>Geofenced reminder</label>
+              <div className="cl-inline-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                <Button type="button" size="sm" variant="ghost" onClick={findCoordinates} disabled={geoBusy}>
+                  Find coordinates
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={useMyLocation} disabled={geoBusy}>
+                  Use my location
+                </Button>
+                {geoLat || geoLon ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setGeoLat('')
+                      setGeoLon('')
+                      setArrive(false)
+                      setDepart(false)
+                      setGeoNotice('Geofence cleared.')
+                    }}
+                  >
+                    Clear
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+            <div className="cl-form-row split">
+              <label htmlFor="cl-geo-lat">Latitude</label>
+              <input
+                id="cl-geo-lat"
+                className="cl-input"
+                inputMode="decimal"
+                placeholder="38.3566"
+                value={geoLat}
+                onChange={(e) => setGeoLat(e.target.value)}
+              />
+            </div>
+            <div className="cl-form-row split">
+              <label htmlFor="cl-geo-lon">Longitude</label>
+              <input
+                id="cl-geo-lon"
+                className="cl-input"
+                inputMode="decimal"
+                placeholder="-121.9877"
+                value={geoLon}
+                onChange={(e) => setGeoLon(e.target.value)}
+              />
+            </div>
+            <div className="cl-form-row split">
+              <label htmlFor="cl-geo-radius">Radius (m)</label>
+              <input
+                id="cl-geo-radius"
+                className="cl-input cl-num-input"
+                type="number"
+                min={50}
+                max={5000}
+                value={geoRadius}
+                onChange={(e) => setGeoRadius(e.target.value)}
+              />
+            </div>
+            <div className="cl-form-row split">
+              <label htmlFor="cl-geo-title">Place name</label>
+              <input
+                id="cl-geo-title"
+                className="cl-input"
+                placeholder="Defaults to the event title"
+                value={geoTitle}
+                onChange={(e) => setGeoTitle(e.target.value)}
+              />
+            </div>
+            <div className="cl-form-row split">
+              <label htmlFor="cl-geo-address">Address</label>
+              <input
+                id="cl-geo-address"
+                className="cl-input"
+                placeholder="Filled by Find coordinates"
+                value={geoAddress}
+                onChange={(e) => setGeoAddress(e.target.value)}
+              />
+            </div>
+            <div className="cl-form-row" style={{ gap: 12 }}>
+              <label className="cl-check-label">
+                <Checkbox checked={arrive} onCheckedChange={setArrive} /> Remind me on arrival
+              </label>
+              <label className="cl-check-label">
+                <Checkbox checked={depart} onCheckedChange={setDepart} /> Remind me on departure
+              </label>
+            </div>
+            <p className="cl-muted cl-geo-hint">
+              Arrive/depart reminders fire on your phone when it crosses this geofence (radius in metres, min 50). They need coordinates — use “Find coordinates” with a Location typed above, or “Use my location”.
+            </p>
+            {geoNotice ? (
+              <p className="cl-muted" role="status">
+                {geoNotice}
+              </p>
+            ) : null}
+          </div>
+        )}
+
+        {kind === 'event' && (
           <div className="cl-form-row split">
             <label htmlFor="cl-attendees">Attendees</label>
             <input id="cl-attendees" className="cl-input" placeholder="alice@example.com, bob@…" value={attendeesText} onChange={(e) => setAttendeesText(e.target.value)} />
@@ -494,7 +694,7 @@ export function ItemDialog({
               </ul>
             )}
             <div className="cl-form-row" style={{ gap: 4, flexWrap: 'wrap' }}>
-              {ALARM_PRESETS.filter((p) => p.minutes > 0).map((p) => (
+              {ALARM_PRESETS.map((p) => (
                 <button key={p.minutes} type="button" className="cl-alarm-add" onClick={() => addAlarm(p.minutes)} disabled={alarms.includes(p.minutes)}>
                   {p.label}
                 </button>

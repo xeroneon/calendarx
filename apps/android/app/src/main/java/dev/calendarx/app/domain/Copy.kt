@@ -173,6 +173,7 @@ object Copy {
     const val DUE = "Due"
     const val REPEATS = "Repeats"
     const val LOCATION = "Location"
+    const val GEOFENCE = "Geofence"
     const val ATTENDEES = "Attendees"
     const val NOTES = "NOTES"
     const val COMPLETED = "Completed"

@@ -228,6 +228,103 @@ describe('iCal serialize / parse round-trip', () => {
   })
 })
 
+describe('geofenced reminders (structured location + PROXIMITY)', () => {
+  it('round-trips X-APPLE-STRUCTURED-LOCATION and VALARM PROXIMITY', () => {
+    const ev = {
+      kind: 'event',
+      uid: 'grocery-run',
+      summary: 'Pickup order',
+      location: 'Target, Vacaville',
+      geo: { lat: 38.3566, lon: -121.9877, radius: 150, address: '300 Nut Tree Pkwy, Vacaville, CA', title: 'Target' },
+      dtstart: utc(2026, 12, 29, 17),
+      alarms: [
+        { action: 'DISPLAY', trigger: 'PT0S', proximity: 'ARRIVE' },
+        { action: 'DISPLAY', trigger: '-PT15M' },
+      ],
+    }
+    const ics = serializeCalendar([ev as never], {})
+    expect(ics).toContain('X-APPLE-STRUCTURED-LOCATION;VALUE=URI;')
+    expect(ics).toContain('X-APPLE-RADIUS=150')
+    expect(ics).toContain('geo:38.3566,-121.9877')
+    expect(ics).toContain('PROXIMITY:ARRIVE')
+
+    const parsed = parseCalendar(ics)[0] as unknown as {
+      geo?: { lat: number; lon: number; radius?: number; address?: string; title?: string }
+      alarms?: { trigger: string; proximity?: string }[]
+    }
+    expect(parsed.geo).toEqual({
+      lat: 38.3566,
+      lon: -121.9877,
+      radius: 150,
+      address: '300 Nut Tree Pkwy, Vacaville, CA',
+      title: 'Target',
+    })
+    expect(parsed.alarms).toHaveLength(2)
+    expect(parsed.alarms![0]).toMatchObject({ trigger: 'PT0S', proximity: 'ARRIVE' })
+    expect(parsed.alarms![1]!.proximity).toBeUndefined()
+  })
+
+  it('parses a real Apple-style ICS and falls back to RFC 5545 GEO', () => {
+    const apple = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:apple-1',
+      'DTSTART:20261229T170000Z',
+      'SUMMARY:Dentist',
+      'X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS=1 Main St, Vacaville, CA;X-APPLE-RADIUS=141.71;X-TITLE=Dentist Office:geo:38.35,-121.98',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Reminder',
+      'TRIGGER:PT0S',
+      'PROXIMITY:DEPART',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+    const item = parseCalendar(apple)[0] as unknown as {
+      geo?: { lat: number; lon: number; radius?: number; address?: string; title?: string }
+      alarms?: { proximity?: string }[]
+    }
+    expect(item.geo).toEqual({
+      lat: 38.35,
+      lon: -121.98,
+      radius: 141.71,
+      address: '1 Main St, Vacaville, CA',
+      title: 'Dentist Office',
+    })
+    expect(item.alarms?.[0]?.proximity).toBe('DEPART')
+
+    const geoOnly = parseCalendar(
+      ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:g1', 'DTSTART:20261229T170000Z', 'GEO:38.1;-122.2', 'END:VEVENT', 'END:VCALENDAR'].join(
+        '\r\n',
+      ),
+    )[0] as unknown as { geo?: { lat: number; lon: number } }
+    expect(geoOnly.geo).toEqual({ lat: 38.1, lon: -122.2 })
+  })
+
+  it('ignores invalid coordinates and unknown PROXIMITY values', () => {
+    const bad = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'UID:bad',
+      'DTSTART:20261229T170000Z',
+      'X-APPLE-STRUCTURED-LOCATION:geo:999,0',
+      'GEO:not;a-coord',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'TRIGGER:PT0S',
+      'PROXIMITY:SOMEWHERE',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+    const item = parseCalendar(bad)[0] as unknown as { geo?: unknown; alarms?: { proximity?: string }[] }
+    expect(item.geo).toBeUndefined()
+    expect(item.alarms?.[0]?.proximity).toBeUndefined()
+  })
+})
+
 describe('tasks model (VTODO folded into calendar)', () => {
   it('completes a task and serializes COMPLETED + PERCENT-COMPLETE', () => {
     const t = {

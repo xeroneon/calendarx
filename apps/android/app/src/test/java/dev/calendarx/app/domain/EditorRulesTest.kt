@@ -6,6 +6,7 @@ import dev.calendarx.app.data.api.ApiResult
 import dev.calendarx.app.data.api.ByDayDto
 import dev.calendarx.app.data.api.CalTimeDto
 import dev.calendarx.app.data.api.CalendarItemDto
+import dev.calendarx.app.data.api.GeoDto
 import dev.calendarx.app.data.api.HmsDto
 import dev.calendarx.app.data.api.RecurrenceDto
 import dev.calendarx.app.data.api.YmdDto
@@ -405,6 +406,56 @@ class EditorRulesTest {
         assertEquals("At time of event", EditorRules.alarmLabel(AlarmDto(trigger = null)))
         assertNotNull(EditorRules.alarmMinutes("PT0S"))
         assertTrue(EditorRules.alarmsToDto(emptySet()).isEmpty())
+    }
+
+    @Test
+    fun geofenceAndProximityAlarmsRoundTripThroughTheEditor() {
+        val geo = GeoDto(lat = 38.3566, lon = -121.9877, radius = 150.0, address = "300 Nut Tree Pkwy", title = "Target")
+        val item = CalendarItemDto(
+            uid = "e-geo",
+            kind = "event",
+            summary = "Pickup order",
+            dtstart = CalTimeDto("utc", YmdDto(2026, 12, 22), HmsDto(17, 0, 0)),
+            geo = geo,
+            alarms = listOf(
+                AlarmDto(action = "DISPLAY", trigger = "PT0S", proximity = "ARRIVE"),
+                AlarmDto(action = "DISPLAY", trigger = "-PT15M"),
+            ),
+        )
+        // Proximity alarms are not time presets; only the timed alarm shows in the sheet.
+        assertEquals(setOf(15), EditorRules.alarmsFromDto(item.alarms))
+        assertTrue(EditorRules.arriveFromDto(item.alarms))
+        assertFalse(EditorRules.departFromDto(item.alarms))
+
+        val draft = EditorRules.initialDraft(
+            EditorTarget(kind = "event", calendarKey = "/c/main/", item = item),
+            listOf("/c/main/"),
+            LocalDate.of(2026, 12, 22),
+            la,
+        )
+        assertEquals(geo, draft.geo)
+        assertTrue(draft.arrive)
+        assertFalse(draft.depart)
+
+        val fields = EditorRules.buildWriteFields(draft, la)
+        assertEquals(geo, fields.geo)
+        assertFalse(fields.clearGeo)
+        val alarms = fields.alarms.orEmpty()
+        assertTrue(alarms.any { it.proximity == "ARRIVE" && it.trigger == "PT0S" })
+        assertTrue(alarms.any { it.proximity == null && it.trigger == "-PT15M" })
+    }
+
+    @Test
+    fun clearingAGeofenceSendsNullAndProximityWithoutAGeoIsRejected() {
+        val draft = draft().copy(existingUid = "e1")
+        val fields = EditorRules.buildWriteFields(draft, la)
+        assertNull(fields.geo)
+        assertTrue(fields.clearGeo)
+
+        val bad = draft().copy(arrive = true, geo = null)
+        val errors = EditorRules.validate(bad)
+        assertNotNull(errors.geo)
+        assertTrue(errors.hasErrors)
     }
 
     private fun draft(): EditorDraft = EditorDraft(

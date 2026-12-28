@@ -132,6 +132,13 @@ fun CxDetailSheet(
         val location = item.location?.takeIf { it.isNotBlank() }
         val attendees = item.attendees.orEmpty().joinToString(", ") { it.cn?.takeIf { n -> n.isNotBlank() } ?: it.uri.removePrefix("mailto:") }
         val reminders = item.alarms.orEmpty().joinToString(", ") { CachedSnapshot.alarmLabel(it) }
+        val geo = item.geo
+        val geofence = geo?.let { g ->
+            val name = g.title?.takeIf { it.isNotBlank() } ?: g.address?.takeIf { it.isNotBlank() }
+                ?: "%.4f, %.4f".format(g.lat, g.lon)
+            val radius = g.radius?.let { " · ${it.toInt()} m radius" } ?: ""
+            name + radius
+        }
         val notes = item.description?.takeIf { it.isNotBlank() }
         val completed = isTask && item.status == "COMPLETED"
 
@@ -173,6 +180,7 @@ fun CxDetailSheet(
             if (repeatsLabel != null) DetailRow(Copy.REPEATS, repeatsLabel)
             else if (taskRepeat != null) DetailRow(Copy.REPEATS, taskRepeat.detail)
             if (location != null) DetailRow(Copy.LOCATION, location)
+            if (geofence != null) DetailRow(Copy.GEOFENCE, geofence)
             if (attendees.isNotBlank()) DetailRow(Copy.ATTENDEES, attendees)
             if (reminders.isNotBlank()) DetailRow(Copy.NOTIFICATIONS, reminders)
             if (notes != null) {

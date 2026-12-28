@@ -156,6 +156,32 @@ export interface Alarm {
   /** ISO 8601 duration relative trigger, e.g. "-PT15M". */
   trigger: string
   description?: string
+  /**
+   * RFC 9074 PROXIMITY — a location-triggered alarm: fire when the device
+   * arrives at (`ARRIVE`) or leaves (`DEPART`) the item's geofence (`geo`).
+   * Paired with the normal `trigger` (typically `PT0S`); evaluated on-device.
+   */
+  proximity?: AlarmProximity
+}
+
+export type AlarmProximity = 'ARRIVE' | 'DEPART'
+
+/**
+ * Structured coordinates for a geofenced event (de-facto Apple Calendar
+ * `X-APPLE-STRUCTURED-LOCATION`: `geo:lat,lon` plus radius/address/title
+ * params; also parsed from RFC 5545 `GEO`).
+ */
+export interface GeoLocation {
+  /** Latitude in decimal degrees (-90..90). */
+  lat: number
+  /** Longitude in decimal degrees (-180..180). */
+  lon: number
+  /** Geofence radius in metres (Apple's `X-APPLE-RADIUS`). */
+  radius?: number
+  /** Street address (`X-ADDRESS`). */
+  address?: string
+  /** Place name (`X-TITLE`). */
+  title?: string
 }
 
 /* ------------------------------------------------------------------ */
@@ -170,6 +196,8 @@ export interface CalendarItemBase {
   description?: string
   /** `LOCATION`. */
   location?: string
+  /** Structured venue coordinates for geofenced (arrive/depart) reminders. */
+  geo?: GeoLocation
   /** `CATEGORIES`. */
   categories?: string[]
   /** `URL`. */

@@ -12,6 +12,7 @@ import { authMiddleware, requireAuth } from './auth.js'
 import { bearerAuthMiddleware } from './bearer-auth.js'
 import { connectionRouter, calendarRouter, sweepAllSubscribedUsers } from './routes/calendar-and-connections.js'
 import { pushRouter } from './routes/push.js'
+import { geocodeRouter } from './routes/geocode.js'
 
 const VERSION = '0.1.0'
 
@@ -50,6 +51,7 @@ function buildApp(silent = false): Express {
   app.use('/api/v1/connections', bearerAuthMiddleware, requireAuth, connectionRouter)
   app.use('/api/v1/calendar', bearerAuthMiddleware, requireAuth, calendarRouter)
   app.use('/api/v1/push', bearerAuthMiddleware, requireAuth, pushRouter)
+  app.use('/api/v1/geocode', bearerAuthMiddleware, requireAuth, geocodeRouter)
 
   // Cookie /api/* surface — unchanged byte-for-byte for the web/PWA. Cookie
   // auth is mounted per route so it can never apply to /api/v1.
@@ -58,6 +60,7 @@ function buildApp(silent = false): Express {
   app.use('/api/connections', authMiddleware, requireAuth, connectionRouter)
   app.use('/api/calendar', authMiddleware, requireAuth, calendarRouter)
   app.use('/api/push', authMiddleware, requireAuth, pushRouter)
+  app.use('/api/geocode', authMiddleware, requireAuth, geocodeRouter)
 
   // Central error handler — respond 500 JSON, never leak a stack.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

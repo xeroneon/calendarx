@@ -404,20 +404,25 @@ export const ALARM_PRESETS: readonly { minutes: number; label: string }[] = [
   { minutes: 1440, label: '1 day before' },
 ]
 
-/** Parse an RFC 5545 relative trigger (e.g. "-PT15M", "-PT1H30M") → minutes before. */
+/** Parse an RFC 5545 relative trigger (e.g. "-PT15M", "-PT1H30M", "PT0S") → minutes before. */
 export function alarmMinutes(trigger: string): number | null {
-  const m = /^(-?)P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?$/.exec(trigger.trim())
+  const m = /^(-?)P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(trigger.trim())
   if (!m) return null
-  const days = m[2] ? Number(m[2]) : 0
-  const hours = m[3] ? Number(m[3]) : 0
-  const mins = m[4] ? Number(m[4]) : 0
-  const total = days * 1440 + hours * 60 + mins
+  if (!m[2] && !m[3] && !m[4] && !m[5] && !m[6]) return null
+  const weeks = m[2] ? Number(m[2]) : 0
+  const days = m[3] ? Number(m[3]) : 0
+  const hours = m[4] ? Number(m[4]) : 0
+  const mins = m[5] ? Number(m[5]) : 0
+  const secs = m[6] ? Number(m[6]) : 0
+  const total = weeks * 10080 + days * 1440 + hours * 60 + mins + Math.ceil(secs / 60)
+  if (total === 0) return 0
   return m[1] ? total : -total
 }
 
-/** Build a relative "minutes before" trigger string (negative, ISO 8601). */
+/** Build a relative "minutes before" trigger string (ISO 8601; 0 → `PT0S`). */
 export function triggerForMinutes(minutes: number): string {
-  const m = Math.max(1, Math.round(minutes))
+  const m = Math.max(0, Math.round(minutes))
+  if (m === 0) return 'PT0S'
   const d = Math.floor(m / 1440)
   const h = Math.floor((m % 1440) / 60)
   const mm = m % 60
@@ -428,7 +433,7 @@ export function triggerForMinutes(minutes: number): string {
     if (h) s += `${h}H`
     if (mm) s += `${mm}M`
   }
-  return s === '-P' ? '-PT0M' : s
+  return s
 }
 
 /** Human label for an alarm's negative minutes (e.g. 15 → "15 minutes before"). */

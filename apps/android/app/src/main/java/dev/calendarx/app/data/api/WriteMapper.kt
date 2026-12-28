@@ -23,11 +23,17 @@ fun WriteFields.toWriteRequest(): ItemWriteRequest {
         else -> null
     }
     val completedJson: JsonElement? = if (clearCompleted) JsonNull else null
+    val geoJson: JsonElement? = when {
+        geo != null -> WriteJson.encodeToJsonElement(GeoDto.serializer(), geo)
+        clearGeo -> JsonNull
+        else -> null
+    }
     return ItemWriteRequest(
         kind = kind,
         summary = summary,
         description = description,
         location = location,
+        geo = geoJson,
         dtstart = dtstart,
         due = dueJson,
         duration = duration,

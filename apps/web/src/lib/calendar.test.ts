@@ -123,18 +123,22 @@ describe('alarm helpers (XER-306)', () => {
     expect(alarmMinutes('-PT1H30M')).toBe(90)
     expect(alarmMinutes('-P1D')).toBe(1440)
     expect(alarmMinutes('-PT0M')).toBe(0)
+    expect(alarmMinutes('PT0S')).toBe(0)
+    expect(alarmMinutes('-PT0S')).toBe(0)
     expect(alarmMinutes('PT10M')).toBe(-10)
     expect(alarmMinutes('garbage')).toBeNull()
+    expect(alarmMinutes('P')).toBeNull()
   })
 
   it('builds ISO triggers for minutes-before', () => {
+    expect(triggerForMinutes(0)).toBe('PT0S')
     expect(triggerForMinutes(15)).toBe('-PT15M')
     expect(triggerForMinutes(90)).toBe('-PT1H30M')
     expect(triggerForMinutes(1440)).toBe('-P1D')
   })
 
   it('round-trips a trigger string through minutes', () => {
-    for (const mins of [5, 15, 60, 120, 1440]) {
+    for (const mins of [0, 5, 15, 60, 120, 1440]) {
       expect(alarmMinutes(triggerForMinutes(mins))).toBe(mins)
     }
   })

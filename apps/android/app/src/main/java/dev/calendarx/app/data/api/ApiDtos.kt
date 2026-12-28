@@ -196,6 +196,18 @@ data class AlarmDto(
     val action: String? = null,
     val trigger: String? = null,
     val description: String? = null,
+    /** RFC 9074 PROXIMITY: "ARRIVE" / "DEPART" for a geofenced alarm. */
+    val proximity: String? = null,
+)
+
+/** `GeoLocation` from `packages/calendar/src/types.ts` (X-APPLE-STRUCTURED-LOCATION). */
+@Serializable
+data class GeoDto(
+    val lat: Double,
+    val lon: Double,
+    val radius: Double? = null,
+    val address: String? = null,
+    val title: String? = null,
 )
 
 @Serializable
@@ -221,6 +233,7 @@ data class CalendarItemDto(
     val summary: String? = null,
     val description: String? = null,
     val location: String? = null,
+    val geo: GeoDto? = null,
     val status: String? = null,
     val dtstart: CalTimeDto? = null,
     val dtend: CalTimeDto? = null,
@@ -292,6 +305,7 @@ data class ItemWriteRequest(
     val summary: String? = null,
     val description: String? = null,
     val location: String? = null,
+    val geo: JsonElement? = null,
     val dtstart: CalTimeDto? = null,
     val dtend: CalTimeDto? = null,
     val due: JsonElement? = null,

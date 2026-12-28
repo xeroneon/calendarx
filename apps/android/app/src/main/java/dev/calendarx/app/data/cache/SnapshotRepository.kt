@@ -137,6 +137,10 @@ data class CachedSnapshot(
         }
 
         fun alarmLabel(alarm: AlarmDto): String {
+            when (alarm.proximity?.uppercase()) {
+                "ARRIVE" -> return "On arrival"
+                "DEPART" -> return "On departure"
+            }
             val trigger = alarm.trigger ?: return "At time of event"
             return when {
                 trigger == "PT0S" || trigger == "P0D" -> "At time of event"

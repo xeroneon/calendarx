@@ -9,7 +9,7 @@
 import type { CalendarItem } from '@calendarx/calendar'
 
 /** Fields where an explicit `null` in the patch body removes the stored property. */
-const CLEARABLE_FIELDS = ['due', 'dtstart', 'dtend', 'recurrence'] as const
+const CLEARABLE_FIELDS = ['due', 'dtstart', 'dtend', 'recurrence', 'geo'] as const
 
 export function mergeItemPatch(base: CalendarItem, patchBody: Record<string, unknown>): CalendarItem {
   const merged = { ...base, ...patchBody } as CalendarItem & Record<string, unknown>

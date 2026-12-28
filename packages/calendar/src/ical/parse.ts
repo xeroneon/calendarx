@@ -14,6 +14,7 @@ import type {
   CalendarItem,
   CalendarTask,
   CalTime,
+  GeoLocation,
   Organizer,
   ParticipationRole,
   ParticipationStatus,
@@ -196,9 +197,46 @@ function alarmsOf(comp: RawComponent): Alarm[] | undefined {
     const alarm: Alarm = { action: action as Alarm['action'], trigger }
     const desc = textOf(firstProp(child, 'DESCRIPTION'))
     if (desc) alarm.description = desc
+    const proximity = textOf(firstProp(child, 'PROXIMITY'))?.trim().toUpperCase()
+    if (proximity === 'ARRIVE' || proximity === 'DEPART') alarm.proximity = proximity
     alarms.push(alarm)
   }
   return alarms.length ? alarms : undefined
+}
+
+function validCoord(lat: number, lon: number): boolean {
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180
+}
+
+/**
+ * Structured location: prefer `X-APPLE-STRUCTURED-LOCATION` (geo:lat,lon with
+ * X-ADDRESS/X-APPLE-RADIUS/X-TITLE params), fall back to RFC 5545 `GEO:lat;lon`.
+ */
+function geoOf(comp: RawComponent): GeoLocation | undefined {
+  for (const p of comp.props) {
+    if (p.name !== 'X-APPLE-STRUCTURED-LOCATION') continue
+    const m = /^geo:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i.exec(p.value.trim())
+    if (!m) continue
+    const lat = Number(m[1])
+    const lon = Number(m[2])
+    if (!validCoord(lat, lon)) continue
+    const geo: GeoLocation = { lat, lon }
+    const radius = Number(p.params['X-APPLE-RADIUS'])
+    if (p.params['X-APPLE-RADIUS'] !== undefined && Number.isFinite(radius) && radius > 0) geo.radius = radius
+    if (p.params['X-ADDRESS']) geo.address = p.params['X-ADDRESS']
+    if (p.params['X-TITLE']) geo.title = p.params['X-TITLE']
+    return geo
+  }
+  const geoProp = firstProp(comp, 'GEO')
+  if (geoProp) {
+    const m = /^\s*(-?\d+(?:\.\d+)?)\s*;\s*(-?\d+(?:\.\d+)?)\s*$/.exec(geoProp.value)
+    if (m) {
+      const lat = Number(m[1])
+      const lon = Number(m[2])
+      if (validCoord(lat, lon)) return { lat, lon }
+    }
+  }
+  return undefined
 }
 
 function parseEvent(comp: RawComponent): CalendarEvent | null {
@@ -257,6 +295,7 @@ function applyCommon(item: CalendarEvent | CalendarTask, comp: RawComponent): vo
   item.summary = textOf(firstProp(comp, 'SUMMARY'))
   item.description = textOf(firstProp(comp, 'DESCRIPTION'))
   item.location = textOf(firstProp(comp, 'LOCATION'))
+  item.geo = geoOf(comp)
   item.url = textOf(firstProp(comp, 'URL'))
   const cls = textOf(firstProp(comp, 'CLASS'))
   if (cls === 'PUBLIC' || cls === 'PRIVATE' || cls === 'CONFIDENTIAL') item.class = cls

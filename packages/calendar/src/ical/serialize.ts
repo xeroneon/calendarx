@@ -5,7 +5,7 @@
  * folding, TEXT/param escaping, RFC 4791-ish properties) and emits a VTIMEZONE
  * for each distinct TZID actually used, derived from the committed IANA table.
  */
-import type { Alarm, Attendee, CalendarEvent, CalendarItem, CalendarTask, CalTime, Organizer } from '../types.js'
+import type { Alarm, Attendee, CalendarEvent, CalendarItem, CalendarTask, CalTime, GeoLocation, Organizer } from '../types.js'
 import { calTimeToIcal, calTimeTzidParam, nowIsoUtc } from '../datetime.js'
 import { serializeRule } from '../recurrence/rrule.js'
 import { offsetAtUtc, zoneTransitions } from '../timezone/index.js'
@@ -113,6 +113,7 @@ export function serializeEvent(ev: CalendarEvent, now: string): string[] {
   if (ev.summary) l.push(contentLine('SUMMARY', escapeText(ev.summary)))
   if (ev.description) l.push(contentLine('DESCRIPTION', escapeText(ev.description)))
   if (ev.location) l.push(contentLine('LOCATION', escapeText(ev.location)))
+  if (ev.geo) l.push(serializeGeo(ev.geo))
   if (ev.categories && ev.categories.length) l.push(contentLine('CATEGORIES', ev.categories.map(escapeText).join(',')))
   if (ev.url) l.push(contentLine('URL', ev.url))
   if (ev.class) l.push(`CLASS:${ev.class}`)
@@ -149,6 +150,7 @@ function serializeTask(t: CalendarTask, now: string): string[] {
   if (t.summary) l.push(contentLine('SUMMARY', escapeText(t.summary)))
   if (t.description) l.push(contentLine('DESCRIPTION', escapeText(t.description)))
   if (t.location) l.push(contentLine('LOCATION', escapeText(t.location)))
+  if (t.geo) l.push(serializeGeo(t.geo))
   if (t.categories && t.categories.length) l.push(contentLine('CATEGORIES', t.categories.map(escapeText).join(',')))
   if (t.url) l.push(contentLine('URL', t.url))
   if (t.class) l.push(`CLASS:${t.class}`)
@@ -189,10 +191,22 @@ function serializeRecurrenceId(t: CalTime): string {
   return contentLine('RECURRENCE-ID', calTimeToIcal(t), datetimeParams(t))
 }
 
+/** `X-APPLE-STRUCTURED-LOCATION;VALUE=URI;...:geo:lat,lon` (Apple/iOS convention). */
+function serializeGeo(g: GeoLocation): string {
+  const params: Array<[string, string]> = [['VALUE', 'URI']]
+  if (g.address) params.push(['X-ADDRESS', g.address])
+  if (g.radius !== undefined && Number.isFinite(g.radius) && g.radius > 0) {
+    params.push(['X-APPLE-RADIUS', String(Math.round(g.radius))])
+  }
+  if (g.title) params.push(['X-TITLE', g.title])
+  return contentLine('X-APPLE-STRUCTURED-LOCATION', `geo:${g.lat},${g.lon}`, params)
+}
+
 function serializeAlarm(a: Alarm): string[] {
   const l: string[] = ['BEGIN:VALARM']
   l.push(`ACTION:${a.action}`)
   l.push(contentLine('TRIGGER', a.trigger))
+  if (a.proximity) l.push(`PROXIMITY:${a.proximity}`)
   if (a.description) l.push(contentLine('DESCRIPTION', escapeText(a.description)))
   l.push('END:VALARM')
   return l

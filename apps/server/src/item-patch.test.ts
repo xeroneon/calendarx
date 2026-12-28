@@ -33,4 +33,11 @@ describe('mergeItemPatch — explicit-null clearing', () => {
     const merged = mergeItemPatch(recurring, { recurrence: null })
     expect('recurrence' in merged).toBe(false)
   })
+
+  it('clears a geofence with an explicit null and keeps it when omitted', () => {
+    const geo = { lat: 38.35, lon: -121.98, radius: 150 }
+    const fenced = { ...base, geo } as unknown as CalendarItem
+    expect((mergeItemPatch(fenced, { summary: 'x' }) as { geo?: unknown }).geo).toEqual(geo)
+    expect('geo' in mergeItemPatch(fenced, { geo: null })).toBe(false)
+  })
 })

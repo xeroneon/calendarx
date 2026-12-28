@@ -54,6 +54,16 @@ export const deleteItem = createServerFn({ method: 'POST' })
     await clientFor().calendar.deleteItem(_ctx.data.key, _ctx.data.uid)
   })
 
+/** Resolve a location/address string to coordinates (Nominatim via the server). */
+export const geocodePlace = createServerFn({ method: 'GET' })
+  .validator((d: { query: string }) => d)
+  .handler(
+    async (_ctx: { context?: unknown; data: { query: string } }): Promise<{ place: { lat: number; lon: number; displayName: string } | null }> =>
+      clientFor().call<{ place: { lat: number; lon: number; displayName: string } | null }>(
+        `/api/geocode?q=${encodeURIComponent(_ctx.data.query)}`,
+      ),
+  )
+
 /** Expand recurring items into concrete occurrences over a UTC window. */
 export const expand = createServerFn({ method: 'GET' })
   .validator((d: { key: string; start: string; end: string }) => d)

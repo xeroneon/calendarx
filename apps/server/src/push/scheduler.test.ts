@@ -76,6 +76,25 @@ describe('collectReminders', () => {
     expect(r.at).toBeGreaterThan(now)
   })
 
+  it('skips geofenced (proximity) alarms — those fire on-device, not on a timer', () => {
+    const now = Date.now()
+    const start = now + 10 * 60_000
+    const item: CalendarEvent = {
+      kind: 'event',
+      uid: 'e-geo',
+      summary: 'Grocery pickup',
+      dtstart: utcCalTime(start),
+      geo: { lat: 38.3566, lon: -121.9877 },
+      alarms: [
+        { action: 'DISPLAY', trigger: 'PT0S', proximity: 'ARRIVE' },
+        { action: 'DISPLAY', trigger: '-PT5M' },
+      ],
+    }
+    const rems = collectReminders('u1', 'cal/main', [item], { nowMs: now })
+    expect(rems).toHaveLength(1)
+    expect(rems[0]!.body).toContain('5 minutes before')
+  })
+
   it('expands recurring items so each occurrence schedules its own reminder', () => {
     const now = Date.now()
     const item: CalendarEvent = {

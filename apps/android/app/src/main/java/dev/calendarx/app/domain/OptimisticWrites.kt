@@ -374,6 +374,7 @@ class OptimisticWriteMachine(private val zone: ZoneId) {
                 recurrence = if (fields.clearRecurrence) null else fields.recurrence ?: src.recurrence,
                 attendees = fields.attendees,
                 alarms = fields.alarms,
+                geo = if (fields.clearGeo) null else fields.geo ?: src.geo,
             )
         }
     }

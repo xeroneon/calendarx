@@ -97,10 +97,17 @@ export function ItemDetails({
   const when = whenParts(item, occurrence)
   const whenLabel = detailWhenLabel(when, locale)
   const repeats = recurrenceText(item.recurrence, locale)
-  const reminders = (item.alarms ?? [])
-    .map((a) => alarmMinutesFrom(a))
-    .filter((m): m is number => m !== null)
-    .map((m) => alarmLabelFor(m))
+  const reminders = (item.alarms ?? []).map((a) =>
+    a.proximity === 'ARRIVE'
+      ? 'On arrival'
+      : a.proximity === 'DEPART'
+        ? 'On departure'
+        : alarmLabelFor(alarmMinutesFrom(a)),
+  )
+  const geo = item.geo
+  const geofence = geo
+    ? `${geo.title || geo.address || `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)}`}${geo.radius ? ` · ${geo.radius} m radius` : ''}`
+    : ''
   const attendees = (item.attendees ?? []).map(attendeeLabel)
   const notes = item.description?.trim()
 
@@ -108,6 +115,7 @@ export function ItemDetails({
     [isTask ? 'Due' : 'When', whenLabel],
     ['Repeats', repeats],
     ['Location', item.location?.trim() ?? ''],
+    ['Geofence', geofence],
     ['Attendees', attendees.join(', ')],
     ['Reminders', reminders.join(', ')],
   ]

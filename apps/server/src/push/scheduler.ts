@@ -119,6 +119,7 @@ export function collectReminders(
       const occStartMs = Date.parse(oc.startUtc)
       if (Number.isNaN(occStartMs)) continue
       for (const alarm of alarms) {
+        if (alarm.proximity) continue // geofenced alarms fire on-device on arrival/departure, not on a timer
         const mins = alarmMinutesFromTrigger(alarm.trigger)
         if (mins === null || mins < 0) continue // after-start triggers unsupported; 0 = at event time
         const at = occStartMs - mins * 60_000

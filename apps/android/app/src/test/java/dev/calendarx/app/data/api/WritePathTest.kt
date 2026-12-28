@@ -77,6 +77,43 @@ class WritePathTest {
     }
 
     @Test
+    fun writeRequestCarriesGeofenceAndProximityAlarmsAndCanClearGeo() {
+        val geo = GeoDto(lat = 38.3566, lon = -121.9877, radius = 150.0, title = "Target")
+        val base = EditorDraft(
+            kind = "event",
+            calendarKey = "/c/main/",
+            title = "Pickup",
+            allDay = false,
+            date = LocalDate.of(2026, 12, 22),
+            time = LocalTime.of(9, 0),
+            durationMinutes = 60,
+            completed = false,
+            location = "Target",
+            attendeesText = "",
+            description = "",
+            freq = RecurChoice.NONE,
+            interval = 1,
+            byday = emptySet(),
+            alarms = setOf(15),
+            scopeThis = false,
+            occurrenceStart = null,
+            existingUid = null,
+            geo = geo,
+            arrive = true,
+        )
+        val created = EditorRules.buildWriteFields(base, la).toWriteRequest()
+        val body = ApiJson.encodeToString(ItemWriteRequest.serializer(), created)
+        assertTrue(body.contains("\"geo\""))
+        assertTrue(body.contains("\"proximity\":\"ARRIVE\""))
+        assertTrue(body.contains("-PT15M"))
+
+        val cleared = EditorRules.buildWriteFields(base.copy(existingUid = "e1", geo = null, arrive = false), la).toWriteRequest()
+        val clearedBody = ApiJson.encodeToString(ItemWriteRequest.serializer(), cleared)
+        assertTrue(clearedBody.contains("\"geo\":null"))
+        assertFalse(clearedBody.contains("proximity"))
+    }
+
+    @Test
     fun patchScopeThisResponseDecodesFromRealRouteShape() {
         val raw = """
             {

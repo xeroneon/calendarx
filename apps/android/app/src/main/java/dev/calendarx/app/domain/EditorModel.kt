@@ -5,6 +5,7 @@ import dev.calendarx.app.data.api.AttendeeDto
 import dev.calendarx.app.data.api.ByDayDto
 import dev.calendarx.app.data.api.CalTimeDto
 import dev.calendarx.app.data.api.CalendarItemDto
+import dev.calendarx.app.data.api.GeoDto
 import dev.calendarx.app.data.api.HmsDto
 import dev.calendarx.app.data.api.RecurrenceDto
 import dev.calendarx.app.data.api.YmdDto
@@ -30,8 +31,8 @@ enum class RecurChoice(val wire: String?, val label: String, val unit: String) {
 
 data class AlarmPreset(val minutes: Int, val label: String)
 
-data class FieldErrors(val title: String? = null, val date: String? = null) {
-    val hasErrors: Boolean get() = title != null || date != null
+data class FieldErrors(val title: String? = null, val date: String? = null, val geo: String? = null) {
+    val hasErrors: Boolean get() = title != null || date != null || geo != null
 }
 
 /** What opened the editor (new item, tapped slot, or an existing item/occurrence). */
@@ -71,6 +72,10 @@ data class EditorDraft(
     val scopeThis: Boolean,
     val occurrenceStart: CalTimeDto?,
     val existingUid: String?,
+    /** Geofence carried with the event; proximity alarms arrive/depart need one. */
+    val geo: GeoDto? = null,
+    val arrive: Boolean = false,
+    val depart: Boolean = false,
 ) {
     val isTask: Boolean get() = kind == "task"
     val isEdit: Boolean get() = existingUid != null
@@ -88,13 +93,14 @@ data class EditorSession(
     val failure: WriteFailure? = null,
     val titleError: String? = null,
     val dateError: String? = null,
+    val geoError: String? = null,
     val deleting: Boolean = false,
     val deleteError: String? = null,
     val deleteTarget: Boolean = false,
     val discardPrompt: Boolean = false,
 ) {
     val dirty: Boolean get() = draft != initialDraft
-    val hasBlockingError: Boolean get() = titleError != null || dateError != null
+    val hasBlockingError: Boolean get() = titleError != null || dateError != null || geoError != null
 }
 
 /** Fields the server accepts on create/patch, derived from the editor form. */
@@ -117,6 +123,9 @@ data class WriteFields(
     val clearCompleted: Boolean,
     val scope: String?,
     val occurrenceStart: CalTimeDto?,
+    val geo: GeoDto? = null,
+    /** PATCH sends an explicit `geo: null` when the geofence is removed. */
+    val clearGeo: Boolean = false,
 )
 
 /**
@@ -338,7 +347,22 @@ object EditorRules {
         minutes.filter { it >= 0 }.sorted().map { AlarmDto(action = "DISPLAY", trigger = triggerForMinutes(it)) }
 
     fun alarmsFromDto(alarms: List<AlarmDto>?): Set<Int> =
-        alarms.orEmpty().map { alarmMinutes(it.trigger) ?: 0 }.toSet()
+        alarms.orEmpty().filter { it.proximity.isNullOrBlank() }.map { alarmMinutes(it.trigger) ?: 0 }.toSet()
+
+    fun arriveFromDto(alarms: List<AlarmDto>?): Boolean =
+        alarms.orEmpty().any { it.proximity?.equals("ARRIVE", ignoreCase = true) == true }
+
+    fun departFromDto(alarms: List<AlarmDto>?): Boolean =
+        alarms.orEmpty().any { it.proximity?.equals("DEPART", ignoreCase = true) == true }
+
+    /** Proximity alarms are only written when the event actually carries a geofence. */
+    fun proximityAlarmsToDto(geo: GeoDto?, arrive: Boolean, depart: Boolean): List<AlarmDto> {
+        if (geo == null) return emptyList()
+        val out = mutableListOf<AlarmDto>()
+        if (arrive) out += AlarmDto(action = "DISPLAY", trigger = "PT0S", proximity = "ARRIVE")
+        if (depart) out += AlarmDto(action = "DISPLAY", trigger = "PT0S", proximity = "DEPART")
+        return out
+    }
 
     /* ---- attendees ---- */
 
@@ -432,6 +456,9 @@ object EditorRules {
             scopeThis = false,
             occurrenceStart = occurrence,
             existingUid = item?.uid,
+            geo = item?.geo,
+            arrive = arriveFromDto(item?.alarms),
+            depart = departFromDto(item?.alarms),
         )
     }
 
@@ -441,7 +468,10 @@ object EditorRules {
         } else null
         // A reminder with no due date is valid; an event must have a date.
         val dateError = if (draft.date == null && !draft.isTask) Copy.VALID_DATE_REQUIRED else null
-        return FieldErrors(titleError, dateError)
+        val geoError = if (!draft.isTask && (draft.arrive || draft.depart) && draft.geo == null) {
+            "Add a geofence location for the arrive/depart reminder."
+        } else null
+        return FieldErrors(titleError, dateError, geoError)
     }
 
     /** Deep-link/cold-cache states and no-collection save block (design §4.7 / §9). */
@@ -473,6 +503,8 @@ object EditorRules {
                 clearCompleted = !draft.completed && draft.isEdit,
                 scope = null,
                 occurrenceStart = null,
+                geo = null,
+                clearGeo = false,
             )
         }
         val useThis = draft.scopeThis && draft.canChooseScope
@@ -482,7 +514,7 @@ object EditorRules {
             description = draft.description,
             location = draft.location.trim(),
             attendees = parseAttendeeEmails(draft.attendeesText),
-            alarms = alarmsToDto(draft.alarms),
+            alarms = alarmsToDto(draft.alarms) + proximityAlarmsToDto(draft.geo, draft.arrive, draft.depart),
             recurrence = rule,
             clearRecurrence = clearRecurrence,
             dtstart = calTimeFromInputs(draft.allDay, draft.date, draft.time, zone),
@@ -494,6 +526,8 @@ object EditorRules {
             clearCompleted = false,
             scope = if (useThis) "this" else null,
             occurrenceStart = if (useThis) draft.occurrenceStart else null,
+            geo = draft.geo,
+            clearGeo = draft.geo == null && draft.isEdit,
         )
     }
 
@@ -506,6 +540,7 @@ object EditorRules {
             failure = null,
             titleError = errors.title,
             dateError = errors.date,
+            geoError = errors.geo,
         )
         return next to errors
     }
@@ -528,5 +563,5 @@ object EditorRules {
         )
 
     fun draftChanged(session: EditorSession, draft: EditorDraft): EditorSession =
-        session.copy(draft = draft, titleError = null, dateError = null)
+        session.copy(draft = draft, titleError = null, dateError = null, geoError = null)
 }
