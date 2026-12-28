@@ -89,11 +89,14 @@ fun TasksScreen(
     val tasks = remember(snapshot, zone) { snapshot?.tasks(zone).orEmpty() }
     val all = remember(tasks) { TaskOrder.groupReminders(tasks) }
     val shown = remember(all, query) { TaskOrder.filterGroups(all, query) }
+    // Reminders are stored collection-wide in the snapshot (not date-windowed), so
+    // browsing Month/Week to another month must never render this list as offline.
     val inWindow = snapshot?.windowCovers(today, today) ?: false
     val state = syncUi.readState(
         hasCachedRows = snapshot?.hasAnyRows == true,
         visibleInWindow = inWindow,
         rowCount = if (tasks.isNotEmpty()) 1 else 0,
+        windowScoped = false,
     )
     val cold = (state is ReadState.Failed && !state.cached) || (state is ReadState.Offline && !state.cached)
 

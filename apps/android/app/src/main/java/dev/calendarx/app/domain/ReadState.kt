@@ -35,6 +35,14 @@ object ReadStates {
         hasCachedRows: Boolean,
         visibleInWindow: Boolean,
         rowCount: Int,
+        /**
+         * Whether this screen's rows depend on the synced date window. Calendar
+         * views do (an unsynced month is "Offline — not saved"); collection-wide
+         * lists like Reminders do not — their rows are in the snapshot no matter
+         * which month was last synced, so an out-of-window sync must not render
+         * them as offline.
+         */
+        windowScoped: Boolean = true,
     ): ReadState = when {
         loading && !hasCachedRows -> ReadState.Loading
         error != null -> {
@@ -45,7 +53,7 @@ object ReadStates {
             }
         }
         !succeeded -> ReadState.Loading
-        !visibleInWindow -> ReadState.Offline(cached = hasCachedRows, inWindow = false)
+        windowScoped && !visibleInWindow -> ReadState.Offline(cached = hasCachedRows, inWindow = false)
         rowCount == 0 -> ReadState.Empty
         else -> ReadState.Loaded
     }

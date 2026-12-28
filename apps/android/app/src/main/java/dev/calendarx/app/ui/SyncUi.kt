@@ -21,6 +21,7 @@ data class SyncUi(
         hasCachedRows: Boolean,
         visibleInWindow: Boolean,
         rowCount: Int,
+        windowScoped: Boolean = true,
     ): ReadState = ReadStates.resolve(
         loading = initialLoad || (syncing && !hasCachedRows),
         succeeded = succeeded,
@@ -28,6 +29,7 @@ data class SyncUi(
         hasCachedRows = hasCachedRows,
         visibleInWindow = visibleInWindow,
         rowCount = rowCount,
+        windowScoped = windowScoped,
     )
 
     fun syncLabel(now: Long, zone: ZoneId): String =

@@ -125,6 +125,33 @@ class ReadStateTest {
         )
         assertEquals(ReadState.Offline(cached = false, inWindow = false), state)
     }
+
+    @Test
+    fun nonWindowScopedListIsNotOfflineWhenLastSyncWasForAnotherMonth() {
+        // Reminders tab after browsing Month/Week ahead: sync succeeded, the cached
+        // window just doesn't cover today. The snapshot rows are still live data.
+        val loaded = ReadStates.resolve(
+            loading = false,
+            succeeded = true,
+            error = null,
+            hasCachedRows = true,
+            visibleInWindow = false,
+            rowCount = 1,
+            windowScoped = false,
+        )
+        assertEquals(ReadState.Loaded, loaded)
+
+        val empty = ReadStates.resolve(
+            loading = false,
+            succeeded = true,
+            error = null,
+            hasCachedRows = true,
+            visibleInWindow = false,
+            rowCount = 0,
+            windowScoped = false,
+        )
+        assertEquals(ReadState.Empty, empty)
+    }
 }
 
 class SyncLabelTest {
