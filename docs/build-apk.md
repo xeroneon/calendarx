@@ -11,11 +11,12 @@ in or create an account. Agenda / Month / Week / Day / Tasks, create/edit/delete
 recurring events, offline cache, and UnifiedPush reminders all live in the
 native UI.
 
-## Latest release — v1.3.0 Paper Signal (2026-12-29)
+## Latest release — v1.3.1 Paper Signal readability + icon (2026-12-29)
 
-- Tag `android-v1.3.0`, release id `242`, asset id `216`, `calendarx-native-v1.3.0.apk`, **10,314,967 bytes**, SHA-256 `5abc272848d207a42e64e00e86532b9ffbec5c1c5ba18116070c006be532ef10`, versionCode `10300`, versionName `1.3.0`, 252/252 JVM tests, release cert `5bea7ce9…3d4c9`.
-- Source commit `8af5fb6` (`feat(android): Paper Signal visual redesign across CalendarX`); built from detached worktree `~/calx-v1.3.0-wk`; release page `https://git.xeroneon.dev/xeroneon/calendarx-releases/releases/tag/android-v1.3.0`.
-- Visual overhaul only — no API/auth/CalDAV/push changes. Screenshots: `docs/screenshots/paper-signal/android/`.
+- Tag `android-v1.3.1`, release id `244`, asset id `217`, `calendarx-native-v1.3.1.apk`, **10,312,895 bytes**, SHA-256 `352a681e569f5bde2c0984f6e8fab987f693842a7a71a087897a3f4d55007de8`, versionCode `10301`, versionName `1.3.1`, 252/252 JVM tests, release cert `5bea7ce9…3d4c9`.
+- Source commit `fbc8ae8` (`fix(android): Paper Signal readability pass, Week stacking and launcher icon`); built from detached worktree `~/calx-v1.3.1-wk`; release page `https://git.xeroneon.dev/xeroneon/calendarx-releases/releases/tag/android-v1.3.1`.
+- Adds the Paper Signal adaptive launcher icon, raises micro-label sizes/contrast, stacks Week overlaps with `+N` and compact times, separates Settings cards/badges, and adds ON/OFF to All Day. Independently reviewed by Mac Hermes (PASS / SHIP; no blocking issues). Screenshots: `docs/screenshots/paper-signal/android/`.
+- Previous visual overhaul: `android-v1.3.0` (release id `242`, source `8af5fb6`).
 
 ## Prerequisites
 
