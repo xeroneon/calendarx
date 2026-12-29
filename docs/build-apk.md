@@ -11,6 +11,12 @@ in or create an account. Agenda / Month / Week / Day / Tasks, create/edit/delete
 recurring events, offline cache, and UnifiedPush reminders all live in the
 native UI.
 
+## Latest release — v1.3.2 Paper Signal review nits (2026-12-29)
+
+- Tag `android-v1.3.2`, release id `246`, asset id `218`, `calendarx-native-v1.3.2.apk`, **10,312,899 bytes**, SHA-256 `d5077e3be8e05b82ef8bb50d97ab5b8ed17881c4ad6d191bee9ccb6dcc2a5ccb`, versionCode `10302`, versionName `1.3.2`, 252/252 JVM tests, source `9c75089`.
+- Review-nit pass: Week ink edges + now-line on top; Reminders NO DUE DATE header-only; Detail title casing; Settings server-row gap. Icon unchanged pending approval; agenda icon mockups A/B/C live in `docs/icon-concepts/paper-signal-agenda/`.
+- Previous: `android-v1.3.1` (release 244, source `fbc8ae8`); initial redesign `android-v1.3.0` (release 242, source `8af5fb6`).
+
 ## Latest release — v1.3.1 Paper Signal readability + icon (2026-12-29)
 
 - Tag `android-v1.3.1`, release id `244`, asset id `217`, `calendarx-native-v1.3.1.apk`, **10,312,895 bytes**, SHA-256 `352a681e569f5bde2c0984f6e8fab987f693842a7a71a087897a3f4d55007de8`, versionCode `10301`, versionName `1.3.1`, 252/252 JVM tests, release cert `5bea7ce9…3d4c9`.
