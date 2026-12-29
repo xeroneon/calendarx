@@ -173,7 +173,7 @@ fun CxDetailSheet(
             }
             Spacer(Modifier.height(2.dp))
             Text(
-                title.uppercase(),
+                title,
                 style = CxType.sheetTitle,
                 color = PaperInk,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },

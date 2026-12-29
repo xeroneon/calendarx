@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+<defs>
+<clipPath id="b-wedge"><path d="M108,12 V108 H12 Z"/></clipPath>
+<linearGradient id="b-card" x1="0.1" y1="0" x2="0.9" y2="1">
+  <stop offset="0" stop-color="#FFFEF9"/>
+  <stop offset="1" stop-color="#FBFAF4"/>
+</linearGradient>
+</defs>
+<defs><clipPath id="tile"><rect x="0" y="0" width="108" height="108" rx="24"/></clipPath></defs><g clip-path="url(#tile)"><rect x="0" y="0" width="108" height="108" fill="#F0EFE8"/>
+<rect x="0" y="0" width="108" height="108" fill="#C8FF14" clip-path="url(#b-wedge)"/>
+<!-- hour rail + ticks -->
+<rect x="37.4" y="26" width="5.6" height="56" fill="#0A0B09"/>
+<rect x="29.5" y="32.5" width="5.6" height="4" fill="#0A0B09"/>
+<rect x="29.5" y="45.4" width="5.6" height="4" fill="#0A0B09"/>
+<rect x="29.5" y="70.5" width="5.6" height="4" fill="#0A0B09"/>
+<!-- ghost later event: paper card with ink edge -->
+<path d="M47,67.5 L65.4,67.5 L69,71.1 L69,79 L50.6,79 L47,75.4 L47,67.5 Z" fill="#FBFAF4"/>
+<path d="M47,67.5 L65.4,67.5 L69,71.1 L69,79 L50.6,79 L47,75.4 L47,67.5 Z" fill="none" stroke="#0A0B09" stroke-width="1.8"/>
+<!-- event ticket: ink hard shadow + paper card with lime tab -->
+<path d="M49,39.2 L75.8,39.2 L80,43.4 L80,55.8 L53.2,55.8 L49,51.6 L49,39.2 Z" fill="#0A0B09"/>
+<path d="M46,36.8 L72.8,36.8 L77,41 L77,53.4 L50.2,53.4 L46,49.2 L46,36.8 Z" fill="url(#b-card)"/>
+<path d="M46,36.8 L72.8,36.8 L77,41 L77,53.4 L50.2,53.4 L46,49.2 L46,36.8 Z" fill="none" stroke="#0A0B09" stroke-width="2"/>
+<rect x="52" y="41.8" width="18" height="4.4" fill="#0A0B09"/>
+<rect x="52" y="48.4" width="10" height="2.6" fill="#0A0B09" opacity="0.6"/>
+<rect x="69" y="41.8" width="4.6" height="4.4" fill="#C8FF14"/>
+<!-- now line + dot -->
+<rect x="29.5" y="58.4" width="51" height="4.2" fill="#0A0B09"/>
+<circle cx="40.6" cy="60.5" r="5.8" fill="#FBFAF4" stroke="#0A0B09" stroke-width="2.2"/>
+</g>
+</svg>

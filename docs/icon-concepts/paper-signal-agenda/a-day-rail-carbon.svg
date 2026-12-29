@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+<defs>
+<radialGradient id="a-bg" cx="0.45" cy="0.38" r="0.9">
+  <stop offset="0" stop-color="#1D2118"/>
+  <stop offset="0.55" stop-color="#11130E"/>
+  <stop offset="1" stop-color="#0A0B09"/>
+</radialGradient>
+<radialGradient id="a-halo" cx="0.55" cy="0.42" r="0.42">
+  <stop offset="0" stop-color="#C8FF14" stop-opacity="0.16"/>
+  <stop offset="1" stop-color="#C8FF14" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<defs><clipPath id="tile"><rect x="0" y="0" width="108" height="108" rx="24"/></clipPath></defs><g clip-path="url(#tile)"><rect x="0" y="0" width="108" height="108" fill="url(#a-bg)"/>
+<rect x="0" y="0" width="108" height="108" fill="url(#a-halo)"/>
+<!-- hour rail + left ticks -->
+<rect x="37.4" y="26" width="5.2" height="56" fill="#FBFAF4" opacity="0.46"/>
+<rect x="29.5" y="33" width="5.6" height="3.8" fill="#FBFAF4" opacity="0.66"/>
+<rect x="29.5" y="45.8" width="5.6" height="3.8" fill="#C8FF14"/>
+<rect x="29.5" y="72" width="5.6" height="3.8" fill="#FBFAF4" opacity="0.66"/>
+<!-- ghost later event -->
+<path d="M46,68 L64.4,68 L68,71.6 L68,79.5 L49.6,79.5 L46,75.9 L46,68 Z" fill="#FBFAF4" opacity="0.30"/>
+<!-- event ticket: paper back + lime front -->
+<path d="M49,39.4 L75.8,39.4 L80,43.6 L80,56 L53.2,56 L49,51.8 L49,39.4 Z" fill="#FBFAF4" opacity="0.28"/>
+<path d="M46,37 L72.8,37 L77,41.2 L77,53.6 L50.2,53.6 L46,49.4 L46,37 Z" fill="#C8FF14"/>
+<rect x="52" y="42" width="18" height="4.4" fill="#0A0B09"/>
+<rect x="52" y="48.6" width="10" height="2.6" fill="#0A0B09" opacity="0.62"/>
+<!-- now line + dot on the rail -->
+<rect x="29.5" y="58.4" width="50.5" height="4.2" fill="#FBFAF4"/>
+<circle cx="40" cy="60.5" r="5.6" fill="#C8FF14"/>
+<circle cx="40" cy="60.5" r="2.4" fill="#0A0B09"/>
+</g>
+</svg>

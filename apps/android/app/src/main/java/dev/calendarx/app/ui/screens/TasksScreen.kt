@@ -231,6 +231,7 @@ fun TasksScreen(
                                             task = task,
                                             today = today,
                                             showDivider = index < shown.undated.lastIndex,
+                                            showDueBadge = false,
                                             onClick = { onOpenDetail(task.calendarKey, task.uid, task.dueDate) },
                                             onToggle = { onTaskToggle(task.calendarKey, task.uid, !task.completed) },
                                         )
@@ -450,6 +451,7 @@ private fun TaskCardRow(
     showDivider: Boolean,
     onClick: () -> Unit,
     onToggle: () -> Unit,
+    showDueBadge: Boolean = true,
 ) {
     val c = LocalCxColors.current
     val done = task.completed || task.cancelled
@@ -533,23 +535,25 @@ private fun TaskCardRow(
                 Spacer(Modifier.width(6.dp))
                 Text("${task.percentComplete}%", style = CxType.xsMedium.tabular, color = c.textMuted)
             }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                modifier = Modifier
-                    .clip(CxCutSmall)
-                    .background(dueBg)
-                    .then(
-                        if (!done && task.dueDate != null) Modifier.border(1.dp, if (task.dueDate == today) PaperInk else c.borderStrong, CxCutSmall)
-                        else Modifier
+            if (showDueBadge) {
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(CxCutSmall)
+                        .background(dueBg)
+                        .then(
+                            if (!done && task.dueDate != null) Modifier.border(1.dp, if (task.dueDate == today) PaperInk else c.borderStrong, CxCutSmall)
+                            else Modifier
+                        )
+                        .padding(horizontal = 7.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        dueLabel.uppercase(Locale.US),
+                        style = CxType.xsSemi.copy(fontSize = 8.8.sp, letterSpacing = 0.03.em),
+                        color = dueFg,
+                        maxLines = 1,
                     )
-                    .padding(horizontal = 7.dp, vertical = 4.dp),
-            ) {
-                Text(
-                    dueLabel.uppercase(Locale.US),
-                    style = CxType.xsSemi.copy(fontSize = 8.8.sp, letterSpacing = 0.03.em),
-                    color = dueFg,
-                    maxLines = 1,
-                )
+                }
             }
         }
         if (showDivider) {

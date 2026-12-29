@@ -505,6 +505,7 @@ private fun WeekTimeGrid(
                                     else -> PaperHi
                                 }
                             )
+                            .border(1.dp, PaperInk, CxCutSmall)
                             .semantics(mergeDescendants = true) {
                                 role = Role.Button
                                 contentDescription = "Open ${occ.summary.ifBlank { "(untitled)" }}"
@@ -547,8 +548,8 @@ private fun WeekTimeGrid(
                                 Text(
                                     occ.summary.ifBlank { "(untitled)" },
                                     style = CxType.inSpanTitle.copy(
-                                        fontSize = if (ultraShort) 7.sp else 9.sp,
-                                        lineHeight = if (ultraShort) 7.sp else 10.5.sp,
+                                        fontSize = if (ultraShort) 6.8.sp else 9.sp,
+                                        lineHeight = if (ultraShort) 6.9.sp else 10.5.sp,
                                     ),
                                     color = PaperInk,
                                     maxLines = titleLines,
@@ -575,28 +576,30 @@ private fun WeekTimeGrid(
                         }
                     }
                 }
-                if (date == today) {
-                    val y = SpanModel.contentTopFor(
-                        nowMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
-                    )
-                    Box(
-                        Modifier
-                            .offset(x = gutter, y = y.dp)
-                            .width(fullWidth - gutter)
-                            .height(3.5.dp)
-                            .background(PaperInk),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperLime))
-                    }
-                    Box(
-                        Modifier
-                            .offset(x = colX.dp + columnWidth / 2 - 4.dp, y = y.dp - 3.dp)
-                            .size(8.dp)
-                            .background(PaperLime)
-                            .border(1.dp, PaperInk),
-                    )
+            }
+            // Draw the now-line after every day's spans so it stays on top of lime tickets too.
+            val todayIndex = days.indexOf(today)
+            if (todayIndex >= 0) {
+                val y = SpanModel.contentTopFor(
+                    nowMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
+                )
+                Box(
+                    Modifier
+                        .offset(x = gutter, y = y.dp)
+                        .width(fullWidth - gutter)
+                        .height(3.5.dp)
+                        .background(PaperInk),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperLime))
                 }
+                Box(
+                    Modifier
+                        .offset(x = (gutter + columnWidth * todayIndex + columnWidth / 2 - 4.dp), y = y.dp - 3.dp)
+                        .size(8.dp)
+                        .background(PaperLime)
+                        .border(1.dp, PaperInk),
+                )
             }
         }
     }
