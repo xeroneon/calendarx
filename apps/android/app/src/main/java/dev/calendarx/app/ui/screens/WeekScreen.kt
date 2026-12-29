@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Agenda
@@ -231,6 +232,13 @@ fun WeekScreen(
     }
 }
 
+/** "7:00 AM" -> "7a", "12:30 PM" -> "12:30p": compact gutter for narrow week lanes. */
+private fun compactWeekTime(label: String): String =
+    label.substringBefore(" – ")
+        .replace(":00", "")
+        .replace(" AM", "a")
+        .replace(" PM", "p")
+
 @Composable
 private fun WeekDayHeaders(
     days: List<LocalDate>,
@@ -264,7 +272,7 @@ private fun WeekDayHeaders(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(label, style = CxType.monthWeekday, color = c.textMuted, maxLines = 1)
+                Text(label, style = CxType.monthWeekday.copy(fontSize = 9.5.sp), color = c.textSubtle, maxLines = 1)
                 Spacer(Modifier.height(2.dp))
                 Box(
                     modifier = Modifier
@@ -303,7 +311,22 @@ private fun WeekAllDayStrip(
             .background(c.surfaceHover),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(Modifier.width(CxDims.weekGutter))
+        Box(
+            modifier = Modifier
+                .width(CxDims.weekGutter)
+                .fillMaxHeight()
+                .padding(end = 5.dp),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            if (visible) {
+                Text(
+                    "ALL DAY",
+                    style = CxType.xsSemi.copy(fontSize = 7.4.sp, letterSpacing = 0.04.em),
+                    color = c.textMuted,
+                    maxLines = 1,
+                )
+            }
+        }
         days.forEach { date ->
             Column(
                 modifier = Modifier
@@ -370,7 +393,7 @@ private fun WeekTimeGrid(
     BoxWithConstraints(
         modifier = modifier
             .verticalScroll(scroll)
-            .padding(bottom = CxDims.bottomBar + CxDims.bottomBarLift + 24.dp),
+            .padding(bottom = CxDims.bottomBar + CxDims.bottomBarLift + 64.dp),
     ) {
         val gutter = CxDims.weekGutter
         val fullWidth = maxWidth
@@ -387,9 +410,11 @@ private fun WeekTimeGrid(
                         span.startMinute, SpanModel.WEEK_ORIGIN_MINUTES, SpanModel.WEEK_HOUR_DP,
                     )
                     val height = SpanModel.weekDrawnHeightFor(span.endMinute - span.startMinute)
-                    val laneWidth = (columnWidthValue - 3f) / span.lanes
-                    val x = colX + 1.5f + laneWidth * span.lane
-                    val width = if (span.lanes > 1) laneWidth - 1f else laneWidth
+                    // Narrow phone columns: overlapping events stack on one full-width ticket
+                    // (lane 0 carries the "+N" badge) instead of splitting into unreadable slivers.
+                    if (span.lanes > 1 && span.lane > 0) return@forEach
+                    val x = colX + 1.5f
+                    val width = columnWidthValue - 3f
                     targets += WeekTapTarget(
                         box = WeekTapBox(x, top, width, height),
                         calendarKey = span.occurrence.calendarKey,
@@ -445,8 +470,8 @@ private fun WeekTimeGrid(
                     ) {
                         Text(
                             "%02d:00".format(hour),
-                            style = CxType.hourLabel.tabular,
-                            color = c.textMuted,
+                            style = CxType.hourLabel.tabular.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+                            color = c.textSubtle,
                         )
                     }
                 }
@@ -463,9 +488,10 @@ private fun WeekTimeGrid(
                     )
                     val height = SpanModel.weekDrawnHeightFor(span.endMinute - span.startMinute)
                     val color = parseCxColor(occ.calendarColor) ?: c.accent
-                    val laneWidth = (columnWidth.value - 3f) / span.lanes
-                    val x = colX + 1.5f + laneWidth * span.lane
-                    val width = if (span.lanes > 1) laneWidth - 1f else laneWidth
+                    if (span.lanes > 1 && span.lane > 0) return@forEach
+                    val x = colX + 1.5f
+                    val width = columnWidth.value - 3f
+                    val extraCount = (span.lanes - 1).coerceAtLeast(0)
                     Box(
                         modifier = Modifier
                             .offset(x = x.dp, y = top.dp)
@@ -494,16 +520,24 @@ private fun WeekTimeGrid(
                                 .fillMaxHeight()
                                 .background(PaperInk.copy(alpha = 0.35f)),
                         )
+                        // Narrow day columns: scale the label to the lane and wrap words when the block has room.
+                        // Overlapping lanes get a smaller single-line ellipsis so a word never splits mid-letter.
+                        val showTime = height >= 28f
+                        val ultraShort = height < 21f
+                        val titleLines = when {
+                            showTime -> if (height >= 32f) 2 else 1
+                            else -> 2
+                        }
                         Column(
                             Modifier
                                 .fillMaxSize()
-                                .padding(start = 3.dp, end = 1.dp, top = 1.dp),
+                                .padding(start = 3.dp, end = 2.dp, top = if (ultraShort) 0.dp else 1.dp),
                         ) {
-                            if (height >= SpanModel.WEEK_TIME_MIN_HEIGHT_DP) {
+                            if (showTime) {
                                 Text(
-                                    Agenda.timeLabel(occ, zone).substringBefore(" – "),
+                                    compactWeekTime(Agenda.timeLabel(occ, zone)),
                                     style = CxType.inSpanTime.tabular.copy(fontSize = 8.sp, lineHeight = 9.5.sp),
-                                    color = PaperInk.copy(alpha = 0.72f),
+                                    color = PaperInk,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
@@ -512,11 +546,30 @@ private fun WeekTimeGrid(
                             if (height >= SpanModel.WEEK_TITLE_MIN_HEIGHT_DP) {
                                 Text(
                                     occ.summary.ifBlank { "(untitled)" },
-                                    style = CxType.inSpanTitle.copy(fontSize = 9.5.sp, lineHeight = 11.sp),
+                                    style = CxType.inSpanTitle.copy(
+                                        fontSize = if (ultraShort) 7.sp else 9.sp,
+                                        lineHeight = if (ultraShort) 7.sp else 10.5.sp,
+                                    ),
                                     color = PaperInk,
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = titleLines,
+                                    softWrap = true,
                                     overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (extraCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(bottom = 1.dp, end = 1.dp)
+                                    .background(PaperInk)
+                                    .padding(horizontal = 3.dp, vertical = 1.dp),
+                            ) {
+                                Text(
+                                    "+$extraCount",
+                                    style = CxType.xsSemi.copy(fontSize = 6.8.sp, lineHeight = 8.sp),
+                                    color = PaperLime,
+                                    maxLines = 1,
                                 )
                             }
                         }
@@ -530,9 +583,12 @@ private fun WeekTimeGrid(
                         Modifier
                             .offset(x = gutter, y = y.dp)
                             .width(fullWidth - gutter)
-                            .height(1.5.dp)
-                            .background(PaperLime),
-                    )
+                            .height(3.5.dp)
+                            .background(PaperInk),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperLime))
+                    }
                     Box(
                         Modifier
                             .offset(x = colX.dp + columnWidth / 2 - 4.dp, y = y.dp - 3.dp)

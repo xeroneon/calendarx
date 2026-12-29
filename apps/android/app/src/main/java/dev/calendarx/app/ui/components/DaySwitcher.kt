@@ -111,15 +111,15 @@ fun DaySwitcher(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     "AGENDA / ${if (isToday) "TODAY" else viewed.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale).uppercase(locale)}",
-                    style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.09.em),
+                    style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.08.em),
                     color = PaperLime,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
                     "WEEK $weekNumber · DAY $dayOfYear",
-                    style = CxType.xs.copy(fontSize = 8.5.sp, letterSpacing = 0.07.em),
-                    color = PaperHi.copy(alpha = 0.78f),
+                    style = CxType.xs.copy(fontSize = 9.2.sp, letterSpacing = 0.06.em),
+                    color = PaperHi.copy(alpha = 0.92f),
                     maxLines = 1,
                 )
             }
@@ -169,8 +169,8 @@ fun DaySwitcher(
                         Spacer(Modifier.height(3.dp))
                         Text(
                             monthYear,
-                            style = CxType.xs.copy(fontSize = 8.5.sp, letterSpacing = 0.09.em),
-                            color = PaperHi.copy(alpha = 0.72f),
+                            style = CxType.xs.copy(fontSize = 9.2.sp, letterSpacing = 0.08.em),
+                            color = PaperHi.copy(alpha = 0.86f),
                             maxLines = 1,
                         )
                         if (eventCount != null) {
@@ -178,8 +178,8 @@ fun DaySwitcher(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     "${eventCount.toString().padStart(2, '0')} EVENTS",
-                                    style = CxType.xs.copy(fontSize = 8.sp, letterSpacing = 0.06.em),
-                                    color = PaperHi.copy(alpha = 0.62f),
+                                    style = CxType.xs.copy(fontSize = 8.8.sp, letterSpacing = 0.05.em),
+                                    color = PaperHi.copy(alpha = 0.82f),
                                     maxLines = 1,
                                 )
                                 if (reminderCount != null) {
@@ -227,10 +227,10 @@ fun DaySwitcher(
                         Text(
                             date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale).take(2).uppercase(locale),
                             style = CxType.xs.copy(
-                                fontSize = 6.8.sp, lineHeight = 8.sp, letterSpacing = 0.06.em,
+                                fontSize = 7.6.sp, lineHeight = 9.sp, letterSpacing = 0.05.em,
                                 fontWeight = FontWeight.Medium,
                             ),
-                            color = if (active) PaperInk.copy(alpha = 0.62f) else PaperHi.copy(alpha = 0.5f),
+                            color = if (active) PaperInk.copy(alpha = 0.86f) else PaperHi.copy(alpha = 0.74f),
                             maxLines = 1,
                         )
                         Spacer(Modifier.height(2.dp))
@@ -242,7 +242,7 @@ fun DaySwitcher(
                                 fontSize = 14.sp,
                                 lineHeight = 15.sp,
                             ),
-                            color = if (active) PaperInk else PaperHi.copy(alpha = 0.86f),
+                            color = if (active) PaperInk else PaperHi.copy(alpha = 0.95f),
                             maxLines = 1,
                         )
                         Spacer(Modifier.height(3.dp))
@@ -280,7 +280,7 @@ fun DaySwitcher(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         "WK",
-                        style = CxType.xsSemi.copy(fontSize = 6.5.sp, lineHeight = 8.sp, letterSpacing = 0.06.em),
+                        style = CxType.xsSemi.copy(fontSize = 7.4.sp, lineHeight = 9.sp, letterSpacing = 0.05.em),
                         color = PaperInk,
                     )
                     Text(
@@ -305,7 +305,7 @@ private fun DayArrowButton(icon: CxIcon, description: String, onClick: () -> Uni
         modifier = Modifier
             .size(30.dp)
             .clip(CxCutSmall)
-            .border(1.dp, PaperHi.copy(alpha = 0.42f), CxCutSmall)
+            .border(1.dp, PaperHi.copy(alpha = 0.68f), CxCutSmall)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,

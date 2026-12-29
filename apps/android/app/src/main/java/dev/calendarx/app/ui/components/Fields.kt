@@ -70,7 +70,7 @@ fun CxField(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             label.uppercase(),
-            style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.08.em),
+            style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.07.em),
             color = c.textSubtle,
         )
         Spacer(Modifier.height(5.dp))

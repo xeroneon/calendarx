@@ -201,8 +201,8 @@ fun CxTopBar(
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         subtitle.uppercase(),
-                        style = CxType.xs.copy(fontWeight = FontWeight.Medium, fontSize = 9.sp, lineHeight = 11.sp, letterSpacing = 0.08.em),
-                        color = c.textSubtle,
+                        style = CxType.xs.copy(fontWeight = FontWeight.SemiBold, fontSize = 9.8.sp, lineHeight = 12.sp, letterSpacing = 0.07.em),
+                        color = c.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -245,7 +245,7 @@ fun CxToolRow(
         ) {
             Text(
                 Copy.TODAY.uppercase(),
-                style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.06.em),
+                style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.06.em),
                 color = PaperLime,
             )
         }
@@ -273,7 +273,7 @@ fun CxToolRow(
             Spacer(Modifier.width(7.dp))
             Text(
                 calendarName.uppercase(),
-                style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.05.em),
+                style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.05.em),
                 color = PaperInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -331,7 +331,7 @@ fun CxSyncRow(
         Spacer(Modifier.width(7.dp))
         Text(
             label.uppercase(),
-            style = CxType.xs.copy(fontSize = 8.5.sp, lineHeight = 11.sp, letterSpacing = 0.06.em),
+            style = CxType.xs.copy(fontSize = 9.4.sp, lineHeight = 12.sp, letterSpacing = 0.06.em, fontWeight = FontWeight.Medium),
             color = accent,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -466,15 +466,23 @@ fun CxTextAction(
     color: Color = LocalCxColors.current.accent,
     enabled: Boolean = true,
 ) {
+    val c = LocalCxColors.current
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(CxCutSmall)
+            .background(PaperHi)
+            .border(1.dp, if (enabled) PaperInk else c.border, CxCutSmall)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = CxType.smSemi, color = if (enabled) color else LocalCxColors.current.textFaint)
+        Text(
+            label.uppercase(),
+            style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.06.em),
+            color = if (enabled) color else c.textFaint,
+            maxLines = 1,
+        )
     }
 }
 

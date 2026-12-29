@@ -305,7 +305,7 @@ private fun WeekdayRow(weekStart: java.time.DayOfWeek) {
     ) {
         order.forEach { letter ->
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Text(letter, style = CxType.monthWeekday.copy(fontSize = 7.5.sp, letterSpacing = 0.08.em), color = c.textSubtle)
+                Text(letter, style = CxType.monthWeekday.copy(fontSize = 9.sp, letterSpacing = 0.06.em), color = c.textMuted)
             }
         }
     }
@@ -345,7 +345,7 @@ private fun MonthDayCell(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(26.dp)
                     .then(
                         when {
                             selected -> Modifier
@@ -357,10 +357,10 @@ private fun MonthDayCell(
             ) {
                 Text(
                     cell.date.dayOfMonth.toString(),
-                    style = CxType.monthDayNumber,
+                    style = CxType.monthDayNumber.copy(fontSize = 15.5.sp),
                     color = when {
                         selected -> PaperLime
-                        !cell.inMonth -> c.textFaint
+                        !cell.inMonth -> c.textSubtle
                         else -> PaperInk
                     },
                     fontWeight = if (cell.isToday || cell.selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.SemiBold,
@@ -378,14 +378,14 @@ private fun MonthDayCell(
                         if (dot.kind == DotKind.EVENT) {
                             Box(
                                 Modifier
-                                    .size(6.dp)
+                                    .size(7.dp)
                                     .background(color)
                                     .border(1.dp, if (selected) PaperHi else PaperInk),
                             )
                         } else {
                             Box(
                                 Modifier
-                                    .size(6.dp)
+                                    .size(7.dp)
                                     .border(1.5.dp, if (selected) PaperHi else color),
                             )
                         }
@@ -420,12 +420,12 @@ private fun DayPanel(
         ) {
             Text(
                 "SELECTED / ${Labels.shortDate(date).uppercase()}",
-                style = CxType.overline.copy(fontSize = 8.5.sp),
+                style = CxType.overline.copy(fontSize = 9.2.sp),
                 color = PaperInk,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.width(6.dp))
-            Text("· ${events.size.toString().padStart(2, '0')} EVENTS", style = CxType.xs.copy(fontSize = 8.sp), color = c.textMuted)
+            Text("· ${events.size.toString().padStart(2, '0')} EVENTS", style = CxType.xs.copy(fontSize = 9.sp), color = c.textMuted)
             Spacer(Modifier.weight(1f))
             Row(
                 modifier = Modifier
@@ -434,7 +434,7 @@ private fun DayPanel(
                     .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(Copy.OPEN_DAY.uppercase(), style = CxType.xsSemi.copy(fontSize = 8.5.sp), color = c.accent)
+                Text(Copy.OPEN_DAY.uppercase(), style = CxType.xsSemi.copy(fontSize = 9.2.sp), color = c.accent)
                 CxIconView(CxIcon.CHEVRON_RIGHT, tint = c.accent, size = 15.dp)
             }
         }
@@ -549,8 +549,8 @@ private fun PanelRow(row: AgendaRow, onClick: () -> Unit) {
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Box(Modifier.width(54.dp)) {
-                Text(row.timeLabel, style = CxType.xs.tabular.copy(fontSize = 9.sp), color = if (row.overdue) c.dangerText else c.textMuted, maxLines = 1)
+            Box(Modifier.width(58.dp)) {
+                Text(row.timeLabel, style = CxType.xs.tabular.copy(fontSize = 9.8.sp), color = if (row.overdue) c.dangerText else c.textMuted, maxLines = 1)
             }
             Text(
                 row.summary,

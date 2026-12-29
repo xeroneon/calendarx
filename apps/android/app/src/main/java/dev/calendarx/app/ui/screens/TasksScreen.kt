@@ -323,7 +323,7 @@ private fun ReminderSearchRow(
                 if (query.isEmpty()) {
                     Text(
                         Copy.FILTER_TASKS.uppercase(Locale.US),
-                        style = CxType.xs.copy(fontSize = 9.sp, letterSpacing = 0.06.em),
+                        style = CxType.xs.copy(fontSize = 9.8.sp, letterSpacing = 0.06.em),
                         color = c.textSubtle,
                     )
                 }
@@ -331,7 +331,7 @@ private fun ReminderSearchRow(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
-                    textStyle = CxType.xs.copy(color = PaperInk, fontSize = 10.5.sp, letterSpacing = 0.04.em),
+                    textStyle = CxType.xs.copy(color = PaperInk, fontSize = 11.sp, letterSpacing = 0.04.em),
                     cursorBrush = SolidColor(PaperInk),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -369,7 +369,7 @@ private fun ReminderSectionHeader(
     ) {
         Text(
             label.uppercase(Locale.US),
-            style = CxType.overline.copy(fontSize = 9.sp, letterSpacing = 0.1.em),
+            style = CxType.overline.copy(fontSize = 9.8.sp, letterSpacing = 0.09.em),
             color = PaperInk,
         )
         Spacer(Modifier.width(6.dp))
@@ -389,22 +389,26 @@ private fun CompletedSectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp)
             .heightIn(min = 44.dp)
+            .clip(CxCutSmall)
+            .background(PaperHi)
+            .border(1.dp, PaperInk, CxCutSmall)
             .clickable(enabled = canToggle, role = Role.Button, onClick = onToggle)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             Copy.COMPLETED_GROUP.uppercase(Locale.US),
-            style = CxType.overline.copy(fontSize = 8.5.sp, letterSpacing = 0.08.em),
-            color = c.textSubtle,
+            style = CxType.overline.copy(fontSize = 9.8.sp, letterSpacing = 0.08.em),
+            color = PaperInk,
         )
         Spacer(Modifier.width(8.dp))
         SectionCount(count)
         Spacer(Modifier.weight(1f))
         CxIconView(
             if (expanded) CxIcon.CHEVRON_DOWN else CxIcon.CHEVRON_RIGHT,
-            tint = c.textMuted,
+            tint = PaperInk,
             size = 18.dp,
         )
     }
@@ -420,7 +424,7 @@ private fun SectionCount(count: Int) {
             .border(1.dp, PaperInk, CxCutSmall)
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text(count.toString().padStart(2, '0'), style = CxType.xsSemi.tabular.copy(fontSize = 8.sp), color = PaperInk)
+        Text(count.toString().padStart(2, '0'), style = CxType.xsSemi.tabular.copy(fontSize = 9.sp), color = PaperInk)
     }
 }
 
@@ -463,9 +467,9 @@ private fun TaskCardRow(
     val dueFg = when {
         done -> c.textMuted
         overdue -> c.dangerText
-        task.dueDate == null -> c.textSubtle
+        task.dueDate == null -> PaperInk
         task.dueDate == today -> PaperInk
-        else -> c.textSubtle
+        else -> c.textMuted
     }
     Column(Modifier.fillMaxWidth()) {
         Row(
@@ -473,7 +477,7 @@ private fun TaskCardRow(
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(end = 12.dp),
+                .padding(end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CxCheckbox(
@@ -498,8 +502,8 @@ private fun TaskCardRow(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         note.uppercase(Locale.US),
-                        style = CxType.xs.copy(fontSize = 8.5.sp, lineHeight = 12.sp, letterSpacing = 0.05.em),
-                        color = c.textSubtle,
+                        style = CxType.xs.copy(fontSize = 9.2.sp, lineHeight = 13.sp, letterSpacing = 0.04.em),
+                        color = c.textMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -510,7 +514,7 @@ private fun TaskCardRow(
                             .clip(CxCutSmall)
                             .background(PaperLime)
                             .border(1.dp, PaperInk, CxCutSmall)
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CxIconView(CxIcon.REPEAT, tint = PaperInk, size = 12.dp)
@@ -542,7 +546,7 @@ private fun TaskCardRow(
             ) {
                 Text(
                     dueLabel.uppercase(Locale.US),
-                    style = CxType.xsSemi.copy(fontSize = 8.sp, letterSpacing = 0.04.em),
+                    style = CxType.xsSemi.copy(fontSize = 8.8.sp, letterSpacing = 0.03.em),
                     color = dueFg,
                     maxLines = 1,
                 )

@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -65,7 +66,9 @@ import dev.calendarx.app.ui.components.CxTopBar
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxCutTop
 import dev.calendarx.app.ui.theme.CxType
+import dev.calendarx.app.ui.theme.PaperDim
 import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
@@ -229,7 +232,7 @@ fun SettingsScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(Copy.SERVER, style = CxType.mdMedium, color = c.text)
-                        Text(origin, style = CxType.mono, color = c.textMuted, maxLines = 1)
+                        Text(origin, style = CxType.mono.copy(fontSize = 11.5.sp, lineHeight = 16.sp), color = c.textMuted, maxLines = 1)
                     }
                     CxTextAction(Copy.CHANGE, { confirmChangeServer = true })
                 }
@@ -241,7 +244,7 @@ fun SettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 4.dp),
+                        .padding(top = 12.dp, bottom = 10.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -250,22 +253,27 @@ fun SettingsScreen(
                         Text(Copy.PUSH_NOTIFICATIONS, style = CxType.mdMedium, color = c.text)
                         Spacer(Modifier.width(8.dp))
                         Row(
-                            modifier = Modifier.semantics { stateDescription = notificationRow.badge },
+                            modifier = Modifier
+                                .clip(CxCutSmall)
+                                .background(if (notificationRow.success) PaperLime else PaperDim)
+                                .border(1.dp, PaperInk, CxCutSmall)
+                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .semantics { stateDescription = notificationRow.badge },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (notificationRow.success) {
-                                CxIconView(CxIcon.CHECK, size = 14.dp, tint = c.successText)
-                                Spacer(Modifier.width(4.dp))
+                                CxIconView(CxIcon.CHECK, size = 13.dp, tint = PaperInk)
+                                Spacer(Modifier.width(3.dp))
                             }
                             Text(
-                                notificationRow.badge,
-                                style = CxType.xsSemi,
-                                color = if (notificationRow.success) c.successText else c.textMuted,
+                                notificationRow.badge.uppercase(),
+                                style = CxType.xsSemi.copy(fontSize = 8.8.sp),
+                                color = PaperInk,
                             )
                         }
                     }
                     Spacer(Modifier.height(2.dp))
-                    Text(notificationRow.sub, style = CxType.xs, color = c.textMuted)
+                    Text(notificationRow.sub, style = CxType.xs.copy(fontSize = 11.5.sp, lineHeight = 16.sp), color = c.textMuted)
                     if (notificationRow.actions.isNotEmpty()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -285,11 +293,12 @@ fun SettingsScreen(
                 }
             }
 
+            Spacer(Modifier.height(10.dp))
             SettingsCard {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 4.dp),
+                        .padding(top = 12.dp, bottom = 10.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -304,24 +313,29 @@ fun SettingsScreen(
                         }
                         val locationOk = fineLocationGranted && backgroundLocationGranted
                         Row(
-                            modifier = Modifier.semantics { stateDescription = locationBadge },
+                            modifier = Modifier
+                                .clip(CxCutSmall)
+                                .background(if (locationOk) PaperLime else PaperDim)
+                                .border(1.dp, PaperInk, CxCutSmall)
+                                .padding(horizontal = 6.dp, vertical = 3.dp)
+                                .semantics { stateDescription = locationBadge },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (locationOk) {
-                                CxIconView(CxIcon.CHECK, size = 14.dp, tint = c.successText)
-                                Spacer(Modifier.width(4.dp))
+                                CxIconView(CxIcon.CHECK, size = 13.dp, tint = PaperInk)
+                                Spacer(Modifier.width(3.dp))
                             }
                             Text(
-                                locationBadge,
-                                style = CxType.xsSemi,
-                                color = if (locationOk) c.successText else c.textMuted,
+                                locationBadge.uppercase(),
+                                style = CxType.xsSemi.copy(fontSize = 8.8.sp),
+                                color = PaperInk,
                             )
                         }
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "Arrive/departure geofence alerts use this phone's location and work without Google Play Services.",
-                        style = CxType.xs,
+                        style = CxType.xs.copy(fontSize = 11.5.sp, lineHeight = 16.sp),
                         color = c.textMuted,
                     )
                     Row(

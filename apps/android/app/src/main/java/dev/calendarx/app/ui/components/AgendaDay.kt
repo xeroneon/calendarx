@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.ScrollState
 import dev.calendarx.app.domain.Copy
@@ -63,6 +64,7 @@ import dev.calendarx.app.domain.DayBlockTier
 import dev.calendarx.app.domain.DayItem
 import dev.calendarx.app.domain.DayReminder
 import dev.calendarx.app.domain.Labels
+import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxDims
 import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
@@ -450,10 +452,14 @@ fun UnscheduledCaption(
 ) {
     val c = LocalCxColors.current
     Text(
-        Copy.agendaUnscheduledCaption(minutes),
-        style = CxType.agendaCaption,
-        color = c.textMuted,
-        modifier = modifier,
+        Copy.agendaUnscheduledCaption(minutes).uppercase(),
+        style = CxType.xs.copy(fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.06.em),
+        color = c.text,
+        modifier = modifier
+            .clip(CxCutSmall)
+            .background(PaperHi)
+            .border(1.dp, PaperInk, CxCutSmall)
+            .padding(horizontal = 7.dp, vertical = 3.dp),
     )
 }
 

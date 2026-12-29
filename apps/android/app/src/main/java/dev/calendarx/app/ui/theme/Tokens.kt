@@ -112,7 +112,7 @@ val CxInkBoard = CxSurfaceColors(
     surfaceHover = Color(0xFF1B1D18),
     surfaceActive = Color(0xFF252820),
     surfaceRaised = Color(0xFF11130F),
-    border = Color(0x2EFBFAF4),
+    border = Color(0x47FBFAF4),
     borderStrong = Color(0x66FBFAF4),
     borderHover = Color(0x99FBFAF4),
     text = PaperHi,
@@ -202,7 +202,7 @@ object CxType {
 
     val xs = TextStyle(
         fontFamily = Mono, fontWeight = FontWeight.Normal,
-        fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.02.em,
+        fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.02.em,
     )
     val xsMedium = xs.copy(fontWeight = FontWeight.Medium)
     val xsSemi = xs.copy(fontWeight = FontWeight.SemiBold)
@@ -241,11 +241,11 @@ object CxType {
     )
     val overline = TextStyle(
         fontFamily = Mono, fontWeight = FontWeight.SemiBold,
-        fontSize = 9.5.sp, lineHeight = 13.sp, letterSpacing = 0.1.em,
+        fontSize = 10.5.sp, lineHeight = 14.sp, letterSpacing = 0.09.em,
     )
     val tab = TextStyle(
         fontFamily = Mono, fontWeight = FontWeight.Medium,
-        fontSize = 8.2.sp, lineHeight = 10.sp, letterSpacing = 0.04.em,
+        fontSize = 8.8.sp, lineHeight = 11.sp, letterSpacing = 0.04.em,
     )
     val tabActive = tab.copy(fontWeight = FontWeight.SemiBold)
     val inSpanTime = TextStyle(
@@ -265,8 +265,8 @@ object CxType {
         fontSize = 8.sp, lineHeight = 11.sp, letterSpacing = 0.06.em,
     )
     val hourLabel = TextStyle(
-        fontFamily = Mono, fontWeight = FontWeight.Normal,
-        fontSize = 9.sp, lineHeight = 11.sp,
+        fontFamily = Mono, fontWeight = FontWeight.Medium,
+        fontSize = 10.sp, lineHeight = 12.sp,
     )
     val monthDayNumber = TextStyle(
         fontFamily = Sans, fontWeight = FontWeight.SemiBold,
@@ -274,8 +274,8 @@ object CxType {
         fontFeatureSettings = "tnum",
     )
     val monthWeekday = TextStyle(
-        fontFamily = Mono, fontWeight = FontWeight.Medium,
-        fontSize = 9.sp, lineHeight = 13.sp, letterSpacing = 0.08.em,
+        fontFamily = Mono, fontWeight = FontWeight.SemiBold,
+        fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.07.em,
     )
     val mono = TextStyle(
         fontFamily = Mono, fontWeight = FontWeight.Normal,

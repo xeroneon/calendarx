@@ -202,7 +202,7 @@ fun CxDetailSheet(
             if (reminders.isNotBlank()) DetailRow(Copy.NOTIFICATIONS, reminders)
             if (notes != null) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                    Text(Copy.NOTES.uppercase(), style = CxType.overline.copy(fontSize = 8.5.sp), color = c.textMuted)
+                    Text(Copy.NOTES.uppercase(), style = CxType.overline.copy(fontSize = 9.2.sp), color = c.textMuted)
                     Spacer(Modifier.height(4.dp))
                     Text(notes, style = CxType.sm, color = c.text)
                     Spacer(Modifier.height(8.dp))
@@ -306,7 +306,7 @@ private fun DetailRow(label: String, value: String) {
         ) {
             Text(
                 label.uppercase(),
-                style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.08.em),
+                style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.07.em),
                 color = c.textMuted,
                 modifier = Modifier.width(82.dp).padding(top = 2.dp),
             )

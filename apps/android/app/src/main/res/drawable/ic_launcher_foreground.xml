@@ -1,42 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  CalendarX launcher icon foreground (Option E "Day Rail").
-  A single day's timeline: hour rail + ticks, one event block, a white now-line and its dot.
-  Geometry authored on the 108dp adaptive grid; all shapes sit inside the 66dp safe circle.
--->
+<!-- CalendarX launcher icon foreground — Paper Signal.
+     Ink die-cut slab on paper: lime top rule and a bold paper X. Simplified from the
+     in-app brand mark for legibility at launcher sizes; slab corners stay inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#57FFFFFF"
-        android:pathData="M39.4,27 h0.0 a1.8,1.8 0 0,1 1.8,1.8 v50.4 a1.8,1.8 0 0,1 -1.8,1.8 h-0.0 a1.8,1.8 0 0,1 -1.8,-1.8 v-50.4 a1.8,1.8 0 0,1 1.8,-1.8 z" />
+        android:fillColor="#FF0A0B09"
+        android:pathData="M30,29 H78 V66 L67,77 H30 Z" />
     <path
-        android:fillColor="#4DFFFFFF"
-        android:pathData="M31.0,33 h2.2 a1.5,1.5 0 0,1 1.5,1.5 v0.0 a1.5,1.5 0 0,1 -1.5,1.5 h-2.2 a1.5,1.5 0 0,1 -1.5,-1.5 v-0.0 a1.5,1.5 0 0,1 1.5,-1.5 z M31.0,45 h2.2 a1.5,1.5 0 0,1 1.5,1.5 v0.0 a1.5,1.5 0 0,1 -1.5,1.5 h-2.2 a1.5,1.5 0 0,1 -1.5,-1.5 v-0.0 a1.5,1.5 0 0,1 1.5,-1.5 z M31.0,73 h2.2 a1.5,1.5 0 0,1 1.5,1.5 v0.0 a1.5,1.5 0 0,1 -1.5,1.5 h-2.2 a1.5,1.5 0 0,1 -1.5,-1.5 v-0.0 a1.5,1.5 0 0,1 1.5,-1.5 z" />
+        android:fillColor="#FFC8FF14"
+        android:pathData="M30,29 H78 V35 H30 Z" />
     <path
-        android:fillColor="#33FFFFFF"
-        android:pathData="M49.75,68 h8.5 a5.75,5.75 0 0,1 5.75,5.75 v0.0 a5.75,5.75 0 0,1 -5.75,5.75 h-8.5 a5.75,5.75 0 0,1 -5.75,-5.75 v-0.0 a5.75,5.75 0 0,1 5.75,-5.75 z" />
-    <path android:pathData="M51.25,38.5 h16.5 a7.25,7.25 0 0,1 7.25,7.25 v0.0 a7.25,7.25 0 0,1 -7.25,7.25 h-16.5 a7.25,7.25 0 0,1 -7.25,-7.25 v-0.0 a7.25,7.25 0 0,1 7.25,-7.25 z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="44" android:startY="38.5"
-                android:endX="75" android:endY="53"
-                android:startColor="#FFA5ABFB"
-                android:centerColor="#FF6366F1"
-                android:endColor="#FF4F46E5" />
-        </aapt:attr>
-    </path>
-    <path
-        android:fillColor="#EBFFFFFF"
-        android:pathData="M51.3,43.75 h10.4 a1.8,1.8 0 0,1 1.8,1.8 v0.0 a1.8,1.8 0 0,1 -1.8,1.8 h-10.4 a1.8,1.8 0 0,1 -1.8,-1.8 v-0.0 a1.8,1.8 0 0,1 1.8,-1.8 z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M31.1,59.4 h45.8 a1.6,1.6 0 0,1 1.6,1.6 v0.0 a1.6,1.6 0 0,1 -1.6,1.6 h-45.8 a1.6,1.6 0 0,1 -1.6,-1.6 v-0.0 a1.6,1.6 0 0,1 1.6,-1.6 z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M35.0,61 a4.4,4.4 0 1,0 8.8,0 a4.4,4.4 0 1,0 -8.8,0 z" />
+        android:strokeColor="#FFF0EFE8"
+        android:strokeWidth="5.6"
+        android:strokeLineCap="square"
+        android:pathData="M40,41 L68,69 M68,41 L40,69" />
 </vector>

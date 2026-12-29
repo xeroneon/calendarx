@@ -274,7 +274,7 @@ fun EditorScreen(
             ) {
                 Text(
                     if (session.saving) "SAVING…" else Copy.SAVE.uppercase(),
-                    style = CxType.xsSemi.copy(fontSize = 9.sp, letterSpacing = 0.08.em),
+                    style = CxType.xsSemi.copy(fontSize = 9.8.sp, letterSpacing = 0.08.em),
                     color = if (session.saving) c.textMuted else PaperInk,
                     maxLines = 1,
                 )
@@ -308,7 +308,7 @@ fun EditorScreen(
                 .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         ) {
             val blocked = EditorRules.saveBlockedReason(draft)
             if (blocked != null && draft.calendarKey.isNullOrBlank()) {
@@ -817,6 +817,12 @@ private fun SwitchRow(label: String, checked: Boolean, onToggle: () -> Unit) {
             style = CxType.xsSemi.copy(fontSize = 9.5.sp, letterSpacing = 0.07.em),
             color = PaperInk,
             modifier = Modifier.weight(1f),
+        )
+        Text(
+            if (checked) "ON" else "OFF",
+            style = CxType.xsSemi.copy(fontSize = 9.sp, letterSpacing = 0.06.em),
+            color = c.textMuted,
+            modifier = Modifier.padding(end = 7.dp),
         )
         Box(
             modifier = Modifier
