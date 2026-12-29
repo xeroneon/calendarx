@@ -5,7 +5,7 @@ Real 1080×2340 emulator captures of the native Compose app after the Paper Sign
 | File | Screen |
 |---|---|
 | `sheet.png` | 6-up contact sheet (Agenda, Month, Week, Reminders, Detail, Editor) |
-| `icon.png` | New Paper Signal adaptive launcher icon (squircle + circle mask preview) |
+| `icon.png` | Shipped Paper Signal adaptive launcher icon — Paper Daylight Rail (option B, rounded-tile preview) |
 | `agenda.png` | Agenda — ink die-cut date slab, tappable week strip, WK sticker, sync strip, paper event tickets, ink bottom nav |
 | `month.png` | Month — paper-hi calendar card, ink selected day, bigger square markers, selected-day list |
 | `week.png` | Week — ink week board, stacked full-width overlap tickets (+N), compact times, 2-line wrapped titles, ALL DAY label, layered now-line |
@@ -18,7 +18,7 @@ Real 1080×2340 emulator captures of the native Compose app after the Paper Sign
 
 - Tokens in `apps/android/app/src/main/java/dev/calendarx/app/ui/theme/Tokens.kt`: `Paper`, `PaperHi`, `PaperInk`, `PaperLime`, `PaperAlert`, `CxCut*` shapes, `CxFonts.sans/mono/display`, `PaperSignal` + `CxInkBoard` palettes. Base mono metadata is 11sp; screen-specific micro-labels were raised and contrast tightened after the Mac Hermes review.
 - Fonts: `res/font/archivo.ttf`, `anton.ttf`, `plex_mono_{regular,medium,semibold}.ttf`.
-- Launcher icon: `res/drawable/ic_launcher_{foreground,background,monochrome}.xml` — ink cut slab on paper with lime top rule + bold paper X; verified on-device in App info.
+- Launcher icon (v1.4.0): `res/drawable/ic_launcher_{foreground,background,monochrome}.xml` — Paper Daylight Rail: paper plate + lime corner wedge; ink hour rail and ticks; paper-hi event card with ink hard shadow and lime tab; ink now-line with paper dot. Generator + options: `docs/icon-concepts/paper-signal-agenda/`.
 - Chrome in `ui/components/Chrome.kt`: `CxBrandMark`, paper `CxTopBar`, cut `CxIconButton`, ink bottom nav with lime top rule + lime active tab, sticker `CxFab` with hard shadow, square `CxCheckbox`, bordered `CxTextAction`.
 - `DaySwitcher.kt` is the Agenda hero (week strip is tappable, prev/next arrows still present, whole date area opens the date picker).
 - Server calendar colours are remapped into Paper Signal ink/lime/alert tones by `parseCxColor` in `Chrome.kt`.

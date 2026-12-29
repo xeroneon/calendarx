@@ -41,11 +41,19 @@ class AppPrefs(context: Context) {
         prefs.edit().putString(KEY_THEME, mode).apply()
     }
 
+    /** Material You wallpaper accent for the signal colour (Android 12+); on by default. */
+    fun dynamicAccent(): Boolean = prefs.getBoolean(KEY_DYNAMIC_ACCENT, true)
+
+    fun saveDynamicAccent(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DYNAMIC_ACCENT, enabled).apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "calendarx_prefs"
         const val KEY_ORIGIN = "server_origin"
         const val KEY_EMAIL = "account_email"
         const val KEY_LABEL = "device_label"
         const val KEY_THEME = "theme_mode"
+        const val KEY_DYNAMIC_ACCENT = "dynamic_accent"
     }
 }

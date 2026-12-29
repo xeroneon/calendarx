@@ -3,6 +3,7 @@ package dev.calendarx.app.ui.theme
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -22,7 +23,18 @@ val PaperInk = Color(0xFF0A0B09)
 val Paper = Color(0xFFF0EFE8)
 val PaperHi = Color(0xFFFBFAF4)
 val PaperDim = Color(0xFFE6E3D7)
-val PaperLime = Color(0xFFC8FF14)
+val PaperLimeDefault = Color(0xFFC8FF14)
+
+/**
+ * The signal accent. Defaults to Paper Signal lime; the Material You accent preference
+ * swaps it for an accessible wallpaper-derived bright accent while paper/ink stay fixed.
+ * Backed by Compose snapshot state so every direct usage recomposes when it changes.
+ */
+private val CxAccentState = mutableStateOf(PaperLimeDefault)
+val PaperLime: Color get() = CxAccentState.value
+internal fun setPaperAccent(color: Color) {
+    if (CxAccentState.value != color) CxAccentState.value = color
+}
 val PaperAlert = Color(0xFFFF5A1F)
 val PaperAlertDeep = Color(0xFF9D3110)
 
@@ -139,6 +151,25 @@ val CxInkBoard = CxSurfaceColors(
     bannerBorder = Color(0xFF5A3A26),
     inputBorder = Color(0x66FBFAF4),
     mono = Color(0xCCFBFAF4),
+)
+
+/** Light paper palette with the current signal accent (keeps ink surfaces and all text roles). */
+fun paperWithAccent(base: CxSurfaceColors, accent: Color): CxSurfaceColors = base.copy(
+    selection = accent,
+    onAccent = accent,
+    accentSoft = accent,
+    accentSoftStrong = accent.copy(alpha = 0.40f),
+)
+
+/** Ink board palette with the current signal accent (Week header / board). */
+fun inkBoardWithAccent(base: CxSurfaceColors, accent: Color): CxSurfaceColors = base.copy(
+    selection = accent,
+    accent = accent,
+    accentFill = accent,
+    accentSoft = accent,
+    accentSoftStrong = accent.copy(alpha = 0.25f),
+    accentBorder = accent,
+    successText = accent,
 )
 
 val CxLight = PaperSignal

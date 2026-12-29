@@ -151,6 +151,7 @@ fun CalendarXApp(
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     var themeMode by remember { mutableStateOf(ThemeMode.fromPref(prefs.themeMode())) }
+    var dynamicAccent by remember { mutableStateOf(prefs.dynamicAccent()) }
     var origin by remember { mutableStateOf(prefs.origin().orEmpty()) }
     var token by remember { mutableStateOf(tokenStore.readToken().orEmpty()) }
     var optimistic by remember { mutableStateOf(machine.start(null)) }
@@ -667,7 +668,7 @@ fun CalendarXApp(
 
     val tabIndicator = remember { TabIndicatorState() }
 
-    CalendarXTheme(mode = themeMode) {
+    CalendarXTheme(mode = themeMode, dynamicAccent = dynamicAccent) {
         val c = LocalCxColors.current
         val dark = dev.calendarx.app.ui.theme.LocalCxDark.current
         val view = LocalView.current
@@ -873,6 +874,11 @@ fun CalendarXApp(
                     onThemeMode = { mode ->
                         themeMode = mode
                         prefs.saveThemeMode(mode.pref)
+                    },
+                    dynamicAccent = dynamicAccent,
+                    onDynamicAccent = { enabled ->
+                        dynamicAccent = enabled
+                        prefs.saveDynamicAccent(enabled)
                     },
                     onEditConnection = { state.openConnection(true) },
                     onSignOut = signOutSuspend,

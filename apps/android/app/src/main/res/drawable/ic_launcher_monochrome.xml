@@ -1,21 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CalendarX launcher icon monochrome — Paper Signal mark as white silhouette. -->
+<!-- CalendarX launcher icon monochrome — Paper Daylight Rail as a single-white silhouette. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- rail + ticks -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M37.4,26 H43 V82 H37.4 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29.5,32.5 H35.1 V36.5 H29.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29.5,45.4 H35.1 V49.4 H29.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29.5,70.5 H35.1 V74.5 H29.5 Z" />
+    <!-- ghost later event outline -->
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4"
+        android:strokeWidth="2.4"
         android:strokeLineJoin="miter"
-        android:pathData="M32,31 H76 V65 L65,76 H32 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M32,31 H76 V37 H32 Z" />
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="5.6"
-        android:strokeLineCap="square"
-        android:pathData="M41,42 L67,68 M67,42 L41,68" />
+        android:pathData="M47,67.5 H65.4 L69,71.1 V79 H50.6 L47,75.4 Z" />
+    <!-- event ticket -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M46,36.8 H72.8 L77,41 V53.4 H50.2 L46,49.2 Z" />
+    <!-- now line + dot -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M29.5,58.4 H80.5 V62.6 H29.5 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M40.6,54.7 A5.8,5.8 0 1,1 40.6,66.3 A5.8,5.8 0 1,1 40.6,54.7 Z" />
 </vector>

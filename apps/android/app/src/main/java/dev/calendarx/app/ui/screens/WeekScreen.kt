@@ -75,6 +75,7 @@ import dev.calendarx.app.ui.components.softFill
 import dev.calendarx.app.ui.theme.tabular
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxInkBoard
+import dev.calendarx.app.ui.theme.inkBoardWithAccent
 import dev.calendarx.app.ui.theme.CxDims
 import dev.calendarx.app.ui.theme.PaperAlert
 import dev.calendarx.app.ui.theme.PaperHi
@@ -172,7 +173,7 @@ fun WeekScreen(
         offlineLine1 = if (outside) "Offline — this week isn't saved" else Copy.OFFLINE_SHOWING_SAVED,
         offlineLine2 = if (outside && cachedRange.isNotEmpty()) "Saved offline: $cachedRange" else null,
     ) {
-        CompositionLocalProvider(LocalCxColors provides CxInkBoard, LocalCxDark provides true) {
+        CompositionLocalProvider(LocalCxColors provides inkBoardWithAccent(CxInkBoard, PaperLime), LocalCxDark provides true) {
         Column(Modifier.fillMaxSize().background(PaperInk)) {
             WeekDayHeaders(days, byDay, allDayByDay, today, zone, onOpenDay)
             WeekAllDayStrip(

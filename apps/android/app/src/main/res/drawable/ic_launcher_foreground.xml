@@ -1,21 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CalendarX launcher icon foreground — Paper Signal.
-     Ink die-cut slab on paper: lime top rule and a bold paper X. Simplified from the
-     in-app brand mark for legibility at launcher sizes; slab corners stay inside the 66dp safe zone. -->
+<!-- CalendarX launcher icon foreground — Paper Daylight Rail (option B).
+     Ink hour rail + ticks, paper-hi event card with ink hard shadow and lime tab,
+     ink now-line with a paper dot. Glyph ink stays inside the r<=33 safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- hour rail -->
+    <path android:fillColor="#FF0A0B09" android:pathData="M37.4,26 H43 V82 H37.4 Z" />
+    <!-- hour ticks -->
+    <path android:fillColor="#FF0A0B09" android:pathData="M29.5,32.5 H35.1 V36.5 H29.5 Z" />
+    <path android:fillColor="#FF0A0B09" android:pathData="M29.5,45.4 H35.1 V49.4 H29.5 Z" />
+    <path android:fillColor="#FF0A0B09" android:pathData="M29.5,70.5 H35.1 V74.5 H29.5 Z" />
+    <!-- ghost later event: paper card with ink edge -->
     <path
-        android:fillColor="#FF0A0B09"
-        android:pathData="M30,29 H78 V66 L67,77 H30 Z" />
+        android:fillColor="#FFFBFAF4"
+        android:strokeColor="#FF0A0B09"
+        android:strokeWidth="1.8"
+        android:pathData="M47,67.5 H65.4 L69,71.1 V79 H50.6 L47,75.4 Z" />
+    <!-- event ticket: ink hard shadow + paper card -->
+    <path android:fillColor="#FF0A0B09" android:pathData="M49,39.2 H75.8 L80,43.4 V55.8 H53.2 L49,51.6 Z" />
     <path
-        android:fillColor="#FFC8FF14"
-        android:pathData="M30,29 H78 V35 H30 Z" />
+        android:fillColor="#FFFBFAF4"
+        android:strokeColor="#FF0A0B09"
+        android:strokeWidth="2"
+        android:pathData="M46,36.8 H72.8 L77,41 V53.4 H50.2 L46,49.2 Z" />
+    <!-- event bars + lime tab -->
+    <path android:fillColor="#FF0A0B09" android:pathData="M52,41.8 H70 V46.2 H52 Z" />
+    <path android:fillColor="#990A0B09" android:pathData="M52,48.4 H62 V51 H52 Z" />
+    <path android:fillColor="#FFC8FF14" android:pathData="M69,41.8 H73.6 V46.2 H69 Z" />
+    <!-- now line + dot -->
+    <path android:fillColor="#FF0A0B09" android:pathData="M29.5,58.4 H80.5 V62.6 H29.5 Z" />
     <path
-        android:strokeColor="#FFF0EFE8"
-        android:strokeWidth="5.6"
-        android:strokeLineCap="square"
-        android:pathData="M40,41 L68,69 M68,41 L40,69" />
+        android:fillColor="#FFFBFAF4"
+        android:strokeColor="#FF0A0B09"
+        android:strokeWidth="2.2"
+        android:pathData="M40.6,54.7 A5.8,5.8 0 1,1 40.6,66.3 A5.8,5.8 0 1,1 40.6,54.7 Z" />
 </vector>

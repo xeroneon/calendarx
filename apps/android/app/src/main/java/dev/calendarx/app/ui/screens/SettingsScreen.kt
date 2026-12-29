@@ -57,6 +57,7 @@ import dev.calendarx.app.geofence.GeofencePermissions
 import dev.calendarx.app.push.ReminderActionKind
 import dev.calendarx.app.push.ReminderStatus
 import dev.calendarx.app.push.copy
+import dev.calendarx.app.ui.components.CxCheckbox
 import dev.calendarx.app.ui.components.CxDivider
 import dev.calendarx.app.ui.components.CxIcon
 import dev.calendarx.app.ui.components.CxIconView
@@ -73,6 +74,7 @@ import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
+import android.os.Build
 import java.time.ZoneId
 
 @Composable
@@ -81,6 +83,7 @@ fun SettingsScreen(
     email: String,
     deviceLabel: String,
     themeMode: ThemeMode,
+    dynamicAccent: Boolean,
     snapshot: CachedSnapshot?,
     now: Long,
     zone: ZoneId,
@@ -90,6 +93,7 @@ fun SettingsScreen(
     pushEnabled: Boolean,
     onBack: () -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
+    onDynamicAccent: (Boolean) -> Unit,
     onEditConnection: () -> Unit,
     onSignOut: suspend () -> Unit,
     onChangeServer: suspend () -> Unit,
@@ -235,6 +239,37 @@ fun SettingsScreen(
                         Text(origin, style = CxType.mono.copy(fontSize = 11.5.sp, lineHeight = 16.sp), color = c.textMuted, maxLines = 1)
                     }
                     CxTextAction(Copy.CHANGE, { confirmChangeServer = true })
+                }
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                SectionTitle("Appearance")
+                SettingsCard {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp, bottom = 10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Material You accent", style = CxType.mdMedium, color = c.text)
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    "Use your wallpaper colour for the signal accent. Paper, ink, type and layout stay Paper Signal.",
+                                    style = CxType.xs.copy(fontSize = 11.5.sp, lineHeight = 16.sp),
+                                    color = c.textMuted,
+                                )
+                            }
+                            CxCheckbox(
+                                checked = dynamicAccent,
+                                onToggle = { onDynamicAccent(!dynamicAccent) },
+                                contentDescription = "Material You accent",
+                            )
+                        }
+                    }
                 }
             }
 

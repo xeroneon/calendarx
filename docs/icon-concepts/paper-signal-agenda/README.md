@@ -1,6 +1,6 @@
 # CalendarX Paper Signal — agenda icon options (for approval)
 
-Generated from `generate_options.py` on the 108×108 Android adaptive grid. Nothing in `res/` was changed for these options; the shipped v1.3.1 launcher icon remains the ink-slab X until one is approved.
+Generated from `generate_options.py` on the 108×108 Android adaptive grid. **Option B (Paper Daylight Rail) was approved and shipped in v1.4.0**; A and C remain reference options in this folder.
 
 Brief: keep the focus on the **agenda / day timeline** like the old Day Rail logo (hour rail, ticks, one event ticket, now-line + dot), rebuilt in the Paper Signal palette (`paper #F0EFE8`, `paper-hi #FBFAF4`, `ink #0A0B09`, `lime #C8FF14`).
 
