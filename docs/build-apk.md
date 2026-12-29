@@ -11,6 +11,13 @@ in or create an account. Agenda / Month / Week / Day / Tasks, create/edit/delete
 recurring events, offline cache, and UnifiedPush reminders all live in the
 native UI.
 
+## Latest release — v1.4.0 Paper Daylight Rail icon + Material You accent (2026-12-29)
+
+- Tag `android-v1.4.0`, release id `247`, asset id `219`, `calendarx-native-v1.4.0.apk`, **10,313,415 bytes**, SHA-256 `70ecafac7d71cc618643e242638aad44d8476a52ab665971ea166ff8e4701843`, versionCode `10400`, versionName `1.4.0`, 252/252 JVM tests, source `832871b`.
+- Ships approved launcher icon **Option B — Paper Daylight Rail** (paper + lime wedge plate, ink rail/ticks, paper event card with ink shadow + lime tab, ink now-line/paper dot; monochrome layer; safe circle r=32.48).
+- Adds **Settings → Appearance → Material You accent** on Android 12+: wallpaper primary hue lifted to an accessible bright accent (luminance ≥ 0.30, ~6.5:1 against ink), replacing the lime signal accent while paper/ink/type/layout stay Paper Signal. On by default on API 31+; pref `dynamic_accent`; turn off for lime.
+- Previous: `android-v1.3.2` (release 246, source `9c75089`); `android-v1.3.1` (release 244, source `fbc8ae8`); initial redesign `android-v1.3.0` (release 242, source `8af5fb6`).
+
 ## Latest release — v1.3.2 Paper Signal review nits (2026-12-29)
 
 - Tag `android-v1.3.2`, release id `246`, asset id `218`, `calendarx-native-v1.3.2.apk`, **10,312,899 bytes**, SHA-256 `d5077e3be8e05b82ef8bb50d97ab5b8ed17881c4ad6d191bee9ccb6dcc2a5ccb`, versionCode `10302`, versionName `1.3.2`, 252/252 JVM tests, source `9c75089`.
