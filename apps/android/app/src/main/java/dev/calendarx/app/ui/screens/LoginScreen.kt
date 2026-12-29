@@ -1,6 +1,7 @@
 package dev.calendarx.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,7 +44,11 @@ import dev.calendarx.app.ui.components.CxIconButton
 import dev.calendarx.app.ui.components.CxPrimaryButton
 import dev.calendarx.app.ui.components.CxTextAction
 import dev.calendarx.app.ui.components.CxTopBar
+import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxType
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.LocalCxColors
 import kotlinx.coroutines.launch
 
@@ -128,12 +133,13 @@ fun LoginScreen(
             Row(
                 modifier = Modifier
                     .heightIn(min = 32.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(c.surfaceHover)
+                    .clip(CxCutSmall)
+                    .background(PaperHi)
+                    .border(1.dp, PaperInk, CxCutSmall)
                     .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(c.accent))
+                Box(Modifier.size(8.dp).background(PaperLime).border(1.dp, PaperInk))
                 Spacer(Modifier.width(6.dp))
                 Text(host, style = CxType.mono, color = c.text)
             }

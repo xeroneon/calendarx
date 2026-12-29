@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.Copy
@@ -61,7 +63,13 @@ import dev.calendarx.app.ui.components.CxTextAction
 import dev.calendarx.app.ui.components.CxTopBar
 import dev.calendarx.app.ui.components.TabScaffold
 import dev.calendarx.app.ui.theme.tabular
+import dev.calendarx.app.ui.theme.CxCutSmall
+import dev.calendarx.app.ui.theme.CxCutTop
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.PaperDim
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 import java.time.LocalDate
@@ -293,45 +301,53 @@ private fun ReminderSearchRow(
     onClear: () -> Unit,
 ) {
     val c = LocalCxColors.current
-    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(c.surface)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clip(shape)
-                .background(c.bg)
-                .border(1.dp, c.border, shape)
-                .padding(start = 12.dp, end = 2.dp),
+                .heightIn(min = 40.dp)
+                .clip(CxCutSmall)
+                .background(PaperHi)
+                .border(1.dp, PaperInk, CxCutSmall)
+                .padding(start = 10.dp, end = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CxIconView(CxIcon.SEARCH, tint = c.textMuted, size = 18.dp)
+            CxIconView(CxIcon.SEARCH, tint = PaperInk, size = 16.dp)
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(1f).heightIn(min = 40.dp), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
-                    Text(Copy.FILTER_TASKS, style = CxType.md, color = c.textMuted)
+                    Text(
+                        Copy.FILTER_TASKS.uppercase(Locale.US),
+                        style = CxType.xs.copy(fontSize = 9.sp, letterSpacing = 0.06.em),
+                        color = c.textSubtle,
+                    )
                 }
                 BasicTextField(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
-                    textStyle = CxType.md.copy(color = c.text),
-                    cursorBrush = SolidColor(c.accent),
+                    textStyle = CxType.xs.copy(color = PaperInk, fontSize = 10.5.sp, letterSpacing = 0.04.em),
+                    cursorBrush = SolidColor(PaperInk),
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = Copy.FILTER_TASKS },
                 )
             }
             if (query.isNotEmpty()) {
-                CxIconButton(
-                    CxIcon.CLOSE, Copy.CLEAR_FILTER, onClear,
-                    tint = c.textMuted, iconSize = 18,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clickable(role = Role.Button, onClick = onClear)
+                        .semantics { contentDescription = Copy.CLEAR_FILTER },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CxIconView(CxIcon.CLOSE, tint = PaperInk, size = 16.dp)
+                }
             }
         }
     }
@@ -353,10 +369,10 @@ private fun ReminderSectionHeader(
     ) {
         Text(
             label.uppercase(Locale.US),
-            style = CxType.overline,
-            color = c.textMuted,
+            style = CxType.overline.copy(fontSize = 9.sp, letterSpacing = 0.1.em),
+            color = PaperInk,
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         SectionCount(count)
     }
 }
@@ -380,8 +396,8 @@ private fun CompletedSectionHeader(
     ) {
         Text(
             Copy.COMPLETED_GROUP.uppercase(Locale.US),
-            style = CxType.overline,
-            color = c.textMuted,
+            style = CxType.overline.copy(fontSize = 8.5.sp, letterSpacing = 0.08.em),
+            color = c.textSubtle,
         )
         Spacer(Modifier.width(8.dp))
         SectionCount(count)
@@ -399,25 +415,25 @@ private fun SectionCount(count: Int) {
     val c = LocalCxColors.current
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(c.surfaceHover)
-            .padding(horizontal = 6.dp, vertical = 1.dp),
+            .clip(CxCutSmall)
+            .background(PaperLime)
+            .border(1.dp, PaperInk, CxCutSmall)
+            .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text(count.toString(), style = CxType.xsMedium.tabular, color = c.textSubtle)
+        Text(count.toString().padStart(2, '0'), style = CxType.xsSemi.tabular.copy(fontSize = 8.sp), color = PaperInk)
     }
 }
 
 @Composable
 private fun ReminderCard(content: @Composable () -> Unit) {
     val c = LocalCxColors.current
-    val shape = RoundedCornerShape(CxDims.cardRadius)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clip(shape)
-            .background(c.surface)
-            .border(1.dp, c.border, shape),
+            .padding(horizontal = 12.dp)
+            .clip(CxCutTop)
+            .background(PaperHi)
+            .border(1.5.dp, PaperInk, CxCutTop),
     ) {
         content()
     }
@@ -438,17 +454,17 @@ private fun TaskCardRow(
     val repeat = if (done) null else TaskOrder.repeatInfo(task.description)
     val note = if (done || repeat != null) null else TaskOrder.notePreview(task.description)
     val dueBg = when {
-        done -> c.surfaceHover
+        done -> PaperDim
         overdue -> c.dangerSoft
-        task.dueDate == null -> c.surfaceHover
-        task.dueDate == today -> c.accentSoft
-        else -> c.surfaceHover
+        task.dueDate == null -> PaperDim
+        task.dueDate == today -> PaperLime
+        else -> PaperHi
     }
     val dueFg = when {
         done -> c.textMuted
         overdue -> c.dangerText
-        task.dueDate == null -> c.textMuted
-        task.dueDate == today -> c.accentOnSoft
+        task.dueDate == null -> c.textSubtle
+        task.dueDate == today -> PaperInk
         else -> c.textSubtle
     }
     Column(Modifier.fillMaxWidth()) {
@@ -472,7 +488,7 @@ private fun TaskCardRow(
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
                     task.summary.ifBlank { Copy.UNTITLED_TASK },
-                    style = CxType.mdMedium,
+                    style = CxType.mdSemi,
                     color = if (done) c.textMuted else c.text,
                     textDecoration = if (done) TextDecoration.LineThrough else null,
                     maxLines = 1,
@@ -481,9 +497,9 @@ private fun TaskCardRow(
                 if (note != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        note,
-                        style = CxType.xs,
-                        color = c.textMuted,
+                        note.uppercase(Locale.US),
+                        style = CxType.xs.copy(fontSize = 8.5.sp, lineHeight = 12.sp, letterSpacing = 0.05.em),
+                        color = c.textSubtle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -491,17 +507,18 @@ private fun TaskCardRow(
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(c.accentSoft)
-                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                            .clip(CxCutSmall)
+                            .background(PaperLime)
+                            .border(1.dp, PaperInk, CxCutSmall)
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CxIconView(CxIcon.REPEAT, tint = c.accentOnSoft, size = 14.dp)
+                        CxIconView(CxIcon.REPEAT, tint = PaperInk, size = 12.dp)
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            repeat.chip,
-                            style = CxType.xsMedium,
-                            color = c.accentOnSoft,
+                            repeat.chip.uppercase(Locale.US),
+                            style = CxType.xsSemi.copy(fontSize = 8.sp, letterSpacing = 0.04.em),
+                            color = PaperInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -515,13 +532,17 @@ private fun TaskCardRow(
             Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CxCutSmall)
                     .background(dueBg)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .then(
+                        if (!done && task.dueDate != null) Modifier.border(1.dp, if (task.dueDate == today) PaperInk else c.borderStrong, CxCutSmall)
+                        else Modifier
+                    )
+                    .padding(horizontal = 7.dp, vertical = 4.dp),
             ) {
                 Text(
-                    dueLabel,
-                    style = CxType.xsMedium,
+                    dueLabel.uppercase(Locale.US),
+                    style = CxType.xsSemi.copy(fontSize = 8.sp, letterSpacing = 0.04.em),
                     color = dueFg,
                     maxLines = 1,
                 )

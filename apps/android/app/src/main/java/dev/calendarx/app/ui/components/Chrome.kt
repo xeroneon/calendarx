@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +42,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -53,9 +55,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -70,14 +77,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.SyncLabels
 import dev.calendarx.app.ui.Tab
+import dev.calendarx.app.ui.theme.CxCut
+import dev.calendarx.app.ui.theme.CxCutSmall
+import dev.calendarx.app.ui.theme.CxCutTab
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.CxFonts
 import dev.calendarx.app.ui.theme.CxMotion
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
+import dev.calendarx.app.ui.theme.Paper
+import dev.calendarx.app.ui.theme.PaperAlert
+import dev.calendarx.app.ui.theme.PaperDim
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 
 @Composable
 fun CxIconButton(
@@ -89,19 +107,48 @@ fun CxIconButton(
     enabled: Boolean = true,
     iconSize: Int = 24,
 ) {
+    val c = LocalCxColors.current
+    // Paper Signal masthead buttons: a 36dp ink-outlined paper square inside a 48dp target.
+    val iconTint = if (!enabled) c.textFaint else if (tint == c.textMuted || tint == c.textSubtle) c.text else tint
     Box(
         modifier = modifier
             .size(CxDims.iconButton)
-            .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        CxIconView(icon, tint = tint, size = iconSize.dp)
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CxCutSmall)
+                .background(PaperHi)
+                .border(1.dp, PaperInk, CxCutSmall),
+            contentAlignment = Alignment.Center,
+        ) {
+            CxIconView(icon, tint = iconTint, size = (iconSize - 3).coerceAtLeast(14).dp)
+        }
     }
 }
 
-/** Top bar row 1 (56 dp + status inset). */
+@Composable
+fun CxBrandMark(size: androidx.compose.ui.unit.Dp = 32.dp, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val cut = w * 0.22f
+        val slab = Path().apply {
+            moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h - cut); lineTo(w - cut, h); lineTo(0f, h); close()
+        }
+        drawPath(slab, PaperInk)
+        drawRect(PaperLime, topLeft = Offset(0f, 0f), size = Size(w, h * 0.12f))
+        val sw = w * 0.09f
+        drawLine(PaperHi, Offset(w * 0.27f, h * 0.35f), Offset(w * 0.73f, h * 0.77f), strokeWidth = sw, cap = StrokeCap.Square)
+        drawLine(PaperHi, Offset(w * 0.73f, h * 0.35f), Offset(w * 0.27f, h * 0.77f), strokeWidth = sw, cap = StrokeCap.Square)
+        drawRect(PaperLime, topLeft = Offset(w * 0.72f, h * 0.66f), size = Size(w * 0.22f, h * 0.22f))
+    }
+}
+
+/** Top bar — Paper Signal masthead on paper with an ink rule. */
 @Composable
 fun CxTopBar(
     title: String,
@@ -116,49 +163,58 @@ fun CxTopBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(c.surface)
+            .background(Paper)
             .statusBarsPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = CxDims.topBar)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (navigationIcon != null && onNavigation != null) {
                 CxIconButton(navigationIcon, navigationDescription, onNavigation)
+                Spacer(Modifier.width(6.dp))
             } else {
-                Spacer(Modifier.width(12.dp))
+                CxBrandMark(32.dp)
+                Spacer(Modifier.width(8.dp))
             }
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                    .padding(vertical = 4.dp),
             ) {
                 Text(
                     title,
-                    style = CxType.screenTitle,
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontFamily = CxFonts.sans,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 20.sp,
+                        lineHeight = 23.sp,
+                        letterSpacing = (-0.025).em,
+                    ),
                     color = c.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
-                        subtitle,
-                        style = CxType.xs,
-                        color = c.textMuted,
+                        subtitle.uppercase(),
+                        style = CxType.xs.copy(fontWeight = FontWeight.Medium, fontSize = 9.sp, lineHeight = 11.sp, letterSpacing = 0.08.em),
+                        color = c.textSubtle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            actions()
+            Row(verticalAlignment = Alignment.CenterVertically) { actions() }
         }
+        Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperInk))
     }
 }
 
-/** Row 2 tool row on Month / Week / Day (48 dp). */
+/** Row 2 tool row — cut paper calendar chip + ink TODAY stamp. */
 @Composable
 fun CxToolRow(
     calendarName: String,
@@ -174,64 +230,62 @@ fun CxToolRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = CxDims.toolRow)
-            .background(c.surface)
-            .padding(start = 12.dp),
+            .background(Paper)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .heightIn(min = CxDims.chipHit)
-                .clip(RoundedCornerShape(9.dp))
+                .height(32.dp)
+                .clip(CxCutSmall)
+                .background(PaperInk)
                 .clickable(role = Role.Button, onClick = onToday)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .height(CxDims.chip)
-                    .width(56.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(c.surfaceHover),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(Copy.TODAY, style = CxType.smMedium, color = c.text)
-            }
+            Text(
+                Copy.TODAY.uppercase(),
+                style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.06.em),
+                color = PaperLime,
+            )
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Row(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = CxDims.chipHit)
-                .clip(RoundedCornerShape(9.dp))
+                .height(36.dp)
+                .clip(CxCutSmall)
+                .background(PaperHi)
+                .border(1.dp, PaperInk, CxCutSmall)
                 .then(
                     if (calendarClickable) Modifier.clickable(role = Role.Button, onClick = onCalendar)
                     else Modifier
                 )
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(parseCxColor(calendarColor) ?: c.accent),
+                    .size(7.dp)
+                    .background(parseCxColor(calendarColor) ?: PaperLime)
+                    .border(1.dp, PaperInk),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(7.dp))
             Text(
-                calendarName,
-                style = CxType.smMedium,
-                color = c.text,
+                calendarName.uppercase(),
+                style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.05.em),
+                color = PaperInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (calendarClickable) {
-                CxIconView(CxIcon.CHEVRON_DOWN, tint = c.textMuted, size = 16.dp)
+                CxIconView(CxIcon.CHEVRON_DOWN, tint = PaperInk, size = 14.dp)
             }
         }
         CxIconButton(
             CxIcon.SETTINGS, Copy.SETTINGS_CD, onSettings,
-            modifier = Modifier.padding(end = 4.dp),
+            modifier = Modifier.padding(start = 2.dp),
             tint = c.textMuted, iconSize = 22,
         )
     }
@@ -239,7 +293,7 @@ fun CxToolRow(
 
 enum class SyncTone { FRESH, STALE, SYNCING, ERROR }
 
-/** Status slot: sync freshness row (48 dp). */
+/** Status slot — compact mono sync line on paper (34 dp). */
 @Composable
 fun CxSyncRow(
     label: String,
@@ -248,87 +302,60 @@ fun CxSyncRow(
     refreshing: Boolean = false,
 ) {
     val c = LocalCxColors.current
-    val pillBg = when (tone) {
-        SyncTone.FRESH -> c.surfaceHover
-        SyncTone.STALE -> c.bannerBg
-        SyncTone.SYNCING -> c.accentSoft
-        SyncTone.ERROR -> c.dangerSoft
-    }
-    val pillFg = when (tone) {
-        SyncTone.FRESH -> c.textSubtle
-        SyncTone.STALE -> c.warningText
-        SyncTone.SYNCING -> c.accentOnSoft
+    val accent = when (tone) {
+        SyncTone.FRESH -> PaperInk
+        SyncTone.STALE -> Color(0xFF8A3F12)
+        SyncTone.SYNCING -> PaperInk
         SyncTone.ERROR -> c.dangerText
     }
-    val statusIcon = when (tone) {
-        SyncTone.FRESH -> CxIcon.CHECK
-        SyncTone.STALE -> CxIcon.CLOCK
-        SyncTone.SYNCING -> CxIcon.REFRESH
-        SyncTone.ERROR -> CxIcon.ALERT
+    val bg = when (tone) {
+        SyncTone.STALE -> c.bannerBg
+        SyncTone.ERROR -> c.dangerSoft
+        else -> Color.Transparent
     }
-    val iconTint = if (tone == SyncTone.FRESH) c.successText else pillFg
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.surface)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .heightIn(min = CxDims.syncRow)
+            .background(bg)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = CxDims.syncRow)
-                .padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(pillBg)
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CxIconView(statusIcon, tint = iconTint, size = 14.dp)
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        label,
-                        style = CxType.xsMedium,
-                        color = pillFg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+        Box(
+            Modifier
+                .size(6.dp)
+                .background(if (tone == SyncTone.FRESH) PaperLime else accent)
+                .border(1.dp, PaperInk),
+        )
+        Spacer(Modifier.width(7.dp))
+        Text(
+            label.uppercase(),
+            style = CxType.xs.copy(fontSize = 8.5.sp, lineHeight = 11.sp, letterSpacing = 0.06.em),
+            color = accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (refreshing) {
+            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    color = PaperInk,
+                    strokeWidth = 2.dp,
+                )
             }
-            if (refreshing) {
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        color = c.accent,
-                        strokeWidth = 2.dp,
-                    )
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .clickable(role = Role.Button, onClick = onRefresh)
-                        .semantics { contentDescription = Copy.REFRESH_CD },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(c.surfaceHover),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CxIconView(CxIcon.REFRESH, tint = c.textSubtle, size = 17.dp)
-                    }
-                }
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clickable(role = Role.Button, onClick = onRefresh)
+                    .semantics { contentDescription = Copy.REFRESH_CD },
+                contentAlignment = Alignment.Center,
+            ) {
+                CxIconView(CxIcon.REFRESH, tint = PaperInk, size = 15.dp)
             }
         }
-        HorizontalDivider(color = c.border, thickness = 1.dp)
     }
 }
 
@@ -370,7 +397,7 @@ fun CxErrorCard(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalCxColors.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = CxCutSmall
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -462,16 +489,16 @@ fun CxPrimaryButton(
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (enabled) c.accentFill else c.surfaceActive)
+            .clip(CxCutSmall)
+            .background(if (enabled) PaperInk else c.surfaceActive)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            label,
-            style = CxType.mdSemi,
-            color = if (enabled) c.onAccent else c.textMuted,
+            label.uppercase(),
+            style = CxType.button,
+            color = if (enabled) PaperLime else c.textMuted,
             textAlign = TextAlign.Center,
         )
     }
@@ -488,13 +515,19 @@ fun CxSecondaryButton(
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .border(1.dp, c.borderStrong, RoundedCornerShape(10.dp))
+            .clip(CxCutSmall)
+            .background(PaperHi)
+            .border(1.dp, if (enabled) PaperInk else c.border, CxCutSmall)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = CxType.mdSemi, color = c.text, textAlign = TextAlign.Center)
+        Text(
+            label.uppercase(),
+            style = CxType.button,
+            color = if (enabled) PaperInk else c.textFaint,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -505,93 +538,69 @@ class TabIndicatorState(startIndex: Int = 0) {
 
 val LocalTabIndicator = staticCompositionLocalOf<TabIndicatorState?> { null }
 
-/** Floating bottom navigation: a pill lifted off the inset with a sliding accent highlight. */
+/** Bottom navigation — ink bar with lime top rule and a lime cut active tab. */
 @Composable
 fun CxBottomBar(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
-    val c = LocalCxColors.current
-    val shape = RoundedCornerShape(CxDims.bottomBarRadius)
     val tabs = Tab.entries
-    val selectedIndex = tabs.indexOf(selected).coerceAtLeast(0)
-    val fallbackState = remember { TabIndicatorState() }
-    val indicatorState = LocalTabIndicator.current ?: fallbackState
-    LaunchedEffect(indicatorState, selectedIndex) {
-        indicatorState.progress.animateTo(
-            targetValue = selectedIndex.toFloat(),
-            animationSpec = spring(
-                dampingRatio = 0.78f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-        )
-    }
-    val indicator = indicatorState.progress.value
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(
-                start = CxDims.bottomBarMargin,
-                end = CxDims.bottomBarMargin,
-                bottom = CxDims.bottomBarLift,
-            ),
+            .background(PaperInk)
+            .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
+        Box(Modifier.fillMaxWidth().height(CxDims.bottomBar).background(PaperInk)) {
+        Box(
+            Modifier
                 .fillMaxWidth()
-                .height(CxDims.bottomBar)
-                .shadow(elevation = 14.dp, shape = shape)
-                .clip(shape)
-                .background(c.surfaceRaised.copy(alpha = 0.96f))
-                .border(1.dp, c.border, shape)
+                .height(3.dp)
+                .background(PaperLime),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 6.dp, end = 6.dp, top = 3.dp, bottom = 10.dp)
                 .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val itemWidth = maxWidth / tabs.size
-            Box(
-                modifier = Modifier
-                    .offset(
-                        x = itemWidth * indicator + CxDims.bottomBarPad,
-                        y = CxDims.bottomBarPad,
-                    )
-                    .width(itemWidth - CxDims.bottomBarPad * 2)
-                    .height(CxDims.bottomBarItem)
-                    .clip(RoundedCornerShape(CxDims.bottomBarItem / 2))
-                    .background(c.accentSoft),
-            )
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    val active = tab == selected
-                    val activation = (1f - kotlin.math.abs(indicator - index)).coerceIn(0f, 1f)
-                    val tint = lerp(c.textMuted, c.accent, activation)
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .selectable(
-                                selected = active,
-                                role = Role.Tab,
-                                onClick = { onSelect(tab) },
-                            )
-                            .semantics { contentDescription = tab.label },
-                        contentAlignment = Alignment.Center,
+            tabs.forEach { tab ->
+                val active = tab == selected
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(horizontal = 2.dp)
+                        .then(
+                            if (active) Modifier.clip(CxCutTab).background(PaperLime)
+                            else Modifier
+                        )
+                        .selectable(
+                            selected = active,
+                            role = Role.Tab,
+                            onClick = { onSelect(tab) },
+                        )
+                        .semantics { contentDescription = tab.label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            CxIconView(tabIcon(tab), tint = tint, size = 21.dp)
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                tab.label,
-                                style = if (active) CxType.tabActive else CxType.tab,
-                                color = tint,
-                                maxLines = 1,
-                            )
-                        }
+                        CxIconView(
+                            tabIcon(tab),
+                            tint = if (active) PaperInk else PaperHi.copy(alpha = 0.82f),
+                            size = 20.dp,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            tab.label.uppercase(),
+                            style = if (active) CxType.tabActive else CxType.tab,
+                            color = if (active) PaperInk else PaperHi.copy(alpha = 0.82f),
+                            maxLines = 1,
+                        )
                     }
                 }
             }
+        }
         }
     }
 }
@@ -609,7 +618,6 @@ fun CxFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = LocalCxColors.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -624,8 +632,13 @@ fun CxFab(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(18.dp))
-            .background(c.accentFill)
+            .drawBehind {
+                val r = size.minDimension / 2f
+                drawCircle(PaperInk, radius = r - 1.5.dp.toPx(), center = Offset(size.width / 2f + 3.dp.toPx(), size.height / 2f + 3.dp.toPx()))
+            }
+            .clip(CircleShape)
+            .background(PaperLime)
+            .border(1.5.dp, PaperInk, CircleShape)
             .clickable(
                 interactionSource = interaction,
                 indication = LocalIndication.current,
@@ -635,7 +648,7 @@ fun CxFab(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        CxIconView(CxIcon.PLUS, tint = c.onAccent, size = 26.dp)
+        CxIconView(CxIcon.PLUS, tint = PaperInk, size = 24.dp)
     }
 }
 
@@ -648,7 +661,7 @@ fun CxCheckbox(
     enabled: Boolean = true,
 ) {
     val c = LocalCxColors.current
-    val shape = RoundedCornerShape(7.dp)
+    val shape = CxCutSmall
     Box(
         modifier = modifier
             .size(48.dp)
@@ -660,14 +673,12 @@ fun CxCheckbox(
             modifier = Modifier
                 .size(CxDims.checkbox)
                 .clip(shape)
-                .then(
-                    if (checked) Modifier.background(c.accentFill)
-                    else Modifier.border(1.5.dp, c.borderHover, shape)
-                ),
+                .background(if (checked) PaperLime else PaperHi)
+                .border(if (checked) 1.5.dp else 1.5.dp, if (checked) PaperInk else c.borderHover, shape),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) {
-                CxIconView(CxIcon.CHECK, tint = c.onAccent, size = 14.dp)
+                CxIconView(CxIcon.CHECK, tint = PaperInk, size = 14.dp)
             }
         }
     }
@@ -779,8 +790,7 @@ fun CxSegmented(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = CxDims.segmented)
-            .clip(RoundedCornerShape(10.dp))
-            .background(c.surfaceHover)
+            .background(PaperDim)
             .padding(3.dp)
             .selectableGroup(),
         verticalAlignment = Alignment.CenterVertically,
@@ -791,19 +801,19 @@ fun CxSegmented(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = CxDims.segmented - 6.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (selected) c.surface else Color.Transparent)
+                    .clip(CxCutSmall)
+                    .background(if (selected) PaperLime else Color.Transparent)
                     .then(
-                        if (selected) Modifier.border(1.dp, c.border, RoundedCornerShape(8.dp))
+                        if (selected) Modifier.border(1.dp, PaperInk, CxCutSmall)
                         else Modifier
                     )
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    label,
-                    style = if (selected) CxType.smSemi else CxType.smMedium,
-                    color = if (selected) c.text else c.textMuted,
+                    label.uppercase(),
+                    style = if (selected) CxType.xsSemi else CxType.xsMedium,
+                    color = if (selected) PaperInk else c.textMuted,
                 )
             }
         }
@@ -814,7 +824,7 @@ fun CxSegmented(
 fun parseCxColor(raw: String?): Color? {
     val text = raw?.trim()?.removePrefix("#") ?: return null
     return try {
-        when (text.length) {
+        val parsed = when (text.length) {
             6 -> Color(0xFF000000 or text.toLong(16))
             8 -> Color(text.toLong(16))
             3 -> {
@@ -825,8 +835,30 @@ fun parseCxColor(raw: String?): Color? {
             }
             else -> null
         }
+        parsed?.let { paperTone(it, text) }
     } catch (_: Exception) {
         null
+    }
+}
+
+/** Remap arbitrary server calendar colours into the Paper Signal ink/lime/alert trio. */
+private fun paperTone(color: Color, raw: String): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(
+        android.graphics.Color.rgb(
+            (color.red * 255f).toInt().coerceIn(0, 255),
+            (color.green * 255f).toInt().coerceIn(0, 255),
+            (color.blue * 255f).toInt().coerceIn(0, 255),
+        ),
+        hsv,
+    )
+    val hue = hsv[0]
+    val sat = hsv[1]
+    return when {
+        sat < 0.14f -> PaperInk
+        hue < 55f || hue >= 320f -> PaperAlert
+        hue < 190f -> PaperLime
+        else -> if (kotlin.math.abs(raw.hashCode()) % 2 == 0) PaperLime else PaperInk
     }
 }
 

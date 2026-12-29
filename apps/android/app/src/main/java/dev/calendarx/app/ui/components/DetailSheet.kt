@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -35,6 +37,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import dev.calendarx.app.data.api.CalendarItemDto
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Agenda
@@ -43,7 +47,13 @@ import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.Labels
 import dev.calendarx.app.domain.TaskOrder
 import dev.calendarx.app.domain.WriteOutcome
+import dev.calendarx.app.ui.theme.CxCut
+import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxType
+import dev.calendarx.app.ui.theme.Paper
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.LocalCxColors
 import java.time.LocalDate
 import java.time.ZoneId
@@ -95,18 +105,17 @@ fun CxDetailSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = c.surfaceRaised,
+        containerColor = Paper,
         contentColor = c.text,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        shape = CutCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
         scrimColor = c.overlay,
         dragHandle = {
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(24.dp).background(PaperInk), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
-                        .width(32.dp)
+                        .width(44.dp)
                         .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(c.borderHover),
+                        .background(PaperLime),
                 )
             }
         },
@@ -147,35 +156,43 @@ fun CxDetailSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                .padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
         ) {
-            Row(verticalAlignment = Alignment.Top) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).background(dotColor).border(1.dp, PaperInk))
+                Spacer(Modifier.width(6.dp))
                 Text(
-                    title,
-                    style = CxType.sheetTitle,
-                    color = c.text,
-                    modifier = Modifier.weight(1f).semantics { heading() },
+                    "$kindLabel / $calendarName".uppercase(),
+                    style = CxType.xsSemi.copy(fontSize = 9.sp, letterSpacing = 0.09.em),
+                    color = PaperInk,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 CxIconButton(CxIcon.CLOSE, Copy.CLOSE_CD, onDismiss, tint = c.textMuted)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor))
-                Spacer(Modifier.width(6.dp))
-                Text("$kindLabel · $calendarName", style = CxType.xs, color = c.textMuted)
-            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                title.uppercase(),
+                style = CxType.sheetTitle,
+                color = PaperInk,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
+            )
             if (completed) {
                 Spacer(Modifier.height(8.dp))
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(c.surfaceHover)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                        .clip(CxCutSmall)
+                        .background(PaperLime)
+                        .border(1.dp, PaperInk, CxCutSmall)
+                        .padding(horizontal = 7.dp, vertical = 3.dp),
                 ) {
-                    Text(Copy.COMPLETED, style = CxType.xs, color = c.textMuted)
+                    Text(Copy.COMPLETED.uppercase(), style = CxType.xsSemi.copy(fontSize = 8.sp), color = PaperInk)
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            CxDivider()
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperInk))
+            Spacer(Modifier.height(2.dp))
             DetailRow(if (isTask) Copy.DUE else Copy.WHEN, whenLabel)
             if (repeatsLabel != null) DetailRow(Copy.REPEATS, repeatsLabel)
             else if (taskRepeat != null) DetailRow(Copy.REPEATS, taskRepeat.detail)
@@ -185,9 +202,11 @@ fun CxDetailSheet(
             if (reminders.isNotBlank()) DetailRow(Copy.NOTIFICATIONS, reminders)
             if (notes != null) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                    Text(Copy.NOTES, style = CxType.overline, color = c.textMuted)
+                    Text(Copy.NOTES.uppercase(), style = CxType.overline.copy(fontSize = 8.5.sp), color = c.textMuted)
                     Spacer(Modifier.height(4.dp))
                     Text(notes, style = CxType.sm, color = c.text)
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
                 }
             }
             val deleteFailure = deleteError
@@ -196,8 +215,9 @@ fun CxDetailSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CxCutSmall)
                         .background(c.bannerBg)
+                        .border(1.dp, PaperInk, CxCutSmall)
                         .padding(start = 10.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -225,7 +245,7 @@ fun CxDetailSheet(
                 Spacer(Modifier.weight(1f))
                 CxTextAction(Copy.CLOSE, onDismiss)
                 Spacer(Modifier.width(4.dp))
-                CxPrimaryButton(Copy.EDIT, onEdit, modifier = Modifier.width(88.dp))
+                CxPrimaryButton(Copy.EDIT, onEdit, modifier = Modifier.width(104.dp))
             }
         }
     }
@@ -236,7 +256,8 @@ fun CxDetailSheet(
         val isTask = item?.kind == "task"
         AlertDialog(
             onDismissRequest = { if (!deleting) confirmDelete = false },
-            containerColor = c.surfaceRaised,
+            containerColor = PaperHi,
+            shape = CxCut,
             title = {
                 Text(
                     if (isTask == true) Copy.DELETE_TASK_TITLE else Copy.DELETE_EVENT_TITLE,
@@ -280,13 +301,18 @@ private fun DetailRow(label: String, value: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 44.dp)
-                .padding(vertical = 9.dp),
+                .padding(vertical = 10.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            Text(label, style = CxType.xs, color = c.textMuted, modifier = Modifier.width(84.dp))
-            Text(value, style = CxType.md, color = c.text, modifier = Modifier.weight(1f))
+            Text(
+                label.uppercase(),
+                style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.08.em),
+                color = c.textMuted,
+                modifier = Modifier.width(82.dp).padding(top = 2.dp),
+            )
+            Text(value, style = CxType.mdSemi, color = c.text, modifier = Modifier.weight(1f))
         }
-        CxDivider()
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.border.copy(alpha = 0.6f)))
     }
 }
 

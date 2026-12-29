@@ -8,6 +8,6 @@
         <item name="android:navigationBarColor">@color/calendarx_window</item>
     </style>
 
-    <color name="calendarx_window">#FF111318</color>
+    <color name="calendarx_window">#FFF0EFE8</color>
     <color name="ic_launcher_background">#FF0A0A0B</color>
 </resources>

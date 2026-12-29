@@ -2,6 +2,7 @@ package dev.calendarx.app.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -26,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -70,7 +72,13 @@ import dev.calendarx.app.ui.components.TabScaffold
 import dev.calendarx.app.ui.components.parseCxColor
 import dev.calendarx.app.ui.components.softFill
 import dev.calendarx.app.ui.theme.tabular
+import dev.calendarx.app.ui.theme.CxCutSmall
+import dev.calendarx.app.ui.theme.CxInkBoard
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.PaperAlert
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.LocalCxDark
@@ -163,7 +171,8 @@ fun WeekScreen(
         offlineLine1 = if (outside) "Offline — this week isn't saved" else Copy.OFFLINE_SHOWING_SAVED,
         offlineLine2 = if (outside && cachedRange.isNotEmpty()) "Saved offline: $cachedRange" else null,
     ) {
-        Column(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalCxColors provides CxInkBoard, LocalCxDark provides true) {
+        Column(Modifier.fillMaxSize().background(PaperInk)) {
             WeekDayHeaders(days, byDay, allDayByDay, today, zone, onOpenDay)
             WeekAllDayStrip(
                 days,
@@ -218,6 +227,7 @@ fun WeekScreen(
                 }
             }
         }
+        }
     }
 }
 
@@ -259,15 +269,17 @@ private fun WeekDayHeaders(
                 Box(
                     modifier = Modifier
                         .size(24.dp)
-                        .clip(CircleShape)
-                        .background(if (isToday) c.accentFill else Color.Transparent),
+                        .then(
+                            if (isToday) Modifier.clip(CxCutSmall).background(PaperLime)
+                            else Modifier
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         date.dayOfMonth.toString(),
-                        style = CxType.monthDayNumber,
-                        color = if (isToday) c.onAccent else c.text,
-                        fontWeight = if (isToday) androidx.compose.ui.text.font.FontWeight.SemiBold else null,
+                        style = CxType.monthDayNumber.tabular,
+                        color = if (isToday) PaperInk else c.text,
+                        fontWeight = if (isToday) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium,
                     )
                 }
             }
@@ -306,8 +318,8 @@ private fun WeekAllDayStrip(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(11.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(softFill(color, c.surfaceHover, if (dark) 0.18f else 0.14f))
+                                .clip(CxCutSmall)
+                                .background(color)
                                 .clickable(role = Role.Button) { onOpenDetail(occ.calendarKey, occ.uid, date) }
                                 .semantics(mergeDescendants = true) {
                                     contentDescription = "Open ${occ.summary.ifBlank { "(untitled)" }}"
@@ -324,7 +336,7 @@ private fun WeekAllDayStrip(
                             Text(
                                 occ.summary.ifBlank { "(untitled)" },
                                 style = CxType.inSpanTitle.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                                color = c.text,
+                                color = PaperInk,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f).padding(end = 1.dp),
@@ -459,8 +471,14 @@ private fun WeekTimeGrid(
                             .offset(x = x.dp, y = top.dp)
                             .width(width.dp)
                             .height(height.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(softFill(color, c.surface, if (dark) 0.18f else 0.14f))
+                            .clip(CxCutSmall)
+                            .background(
+                                when (color) {
+                                    PaperLime -> PaperLime
+                                    PaperAlert -> PaperAlert
+                                    else -> PaperHi
+                                }
+                            )
                             .semantics(mergeDescendants = true) {
                                 role = Role.Button
                                 contentDescription = "Open ${occ.summary.ifBlank { "(untitled)" }}"
@@ -474,7 +492,7 @@ private fun WeekTimeGrid(
                             Modifier
                                 .width(2.dp)
                                 .fillMaxHeight()
-                                .background(color),
+                                .background(PaperInk.copy(alpha = 0.35f)),
                         )
                         Column(
                             Modifier
@@ -484,18 +502,20 @@ private fun WeekTimeGrid(
                             if (height >= SpanModel.WEEK_TIME_MIN_HEIGHT_DP) {
                                 Text(
                                     Agenda.timeLabel(occ, zone).substringBefore(" – "),
-                                    style = CxType.inSpanTime.tabular.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                                    color = c.text,
+                                    style = CxType.inSpanTime.tabular.copy(fontSize = 8.sp, lineHeight = 9.5.sp),
+                                    color = PaperInk.copy(alpha = 0.72f),
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             if (height >= SpanModel.WEEK_TITLE_MIN_HEIGHT_DP) {
                                 Text(
                                     occ.summary.ifBlank { "(untitled)" },
-                                    style = CxType.inSpanTitle.copy(fontSize = 10.sp, lineHeight = 12.sp),
-                                    color = c.text,
-                                    maxLines = if (height >= 48f) 2 else 1,
+                                    style = CxType.inSpanTitle.copy(fontSize = 9.5.sp, lineHeight = 11.sp),
+                                    color = PaperInk,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
@@ -510,15 +530,15 @@ private fun WeekTimeGrid(
                         Modifier
                             .offset(x = gutter, y = y.dp)
                             .width(fullWidth - gutter)
-                            .height(2.dp)
-                            .background(c.dangerFill),
+                            .height(1.5.dp)
+                            .background(PaperLime),
                     )
                     Box(
                         Modifier
                             .offset(x = colX.dp + columnWidth / 2 - 4.dp, y = y.dp - 3.dp)
                             .size(8.dp)
-                            .clip(CircleShape)
-                            .background(c.dangerFill),
+                            .background(PaperLime)
+                            .border(1.dp, PaperInk),
                     )
                 }
             }

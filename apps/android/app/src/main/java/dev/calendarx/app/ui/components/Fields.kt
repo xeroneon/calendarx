@@ -30,7 +30,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 
@@ -56,20 +61,24 @@ fun CxField(
     val c = LocalCxColors.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(CxDims.fieldRadius)
+    val shape = CxCutSmall
     val borderColor = when {
         error != null -> c.dangerFill
-        focused -> c.accent
-        else -> c.inputBorder
+        focused -> PaperInk
+        else -> c.borderStrong
     }
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(label, style = CxType.xsMedium, color = c.textMuted)
+        Text(
+            label.uppercase(),
+            style = CxType.xsSemi.copy(fontSize = 8.5.sp, letterSpacing = 0.08.em),
+            color = c.textSubtle,
+        )
         Spacer(Modifier.height(5.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = minHeightDp.dp)
-                .background(c.surface, shape)
+                .background(PaperHi, shape)
                 .border(if (focused) 1.5.dp else 1.dp, borderColor, shape)
                 .padding(horizontal = 12.dp, vertical = if (singleLine) 0.dp else 10.dp),
             contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
@@ -77,15 +86,15 @@ fun CxField(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.weight(1f), contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart) {
                     if (value.isEmpty() && placeholder != null) {
-                        Text(placeholder, style = (if (mono) CxType.sm else CxType.md), color = c.textMuted)
+                        Text(placeholder, style = (if (mono) CxType.xs.copy(fontSize = 10.5.sp) else CxType.md), color = c.textSubtle)
                     }
                     BasicTextField(
                         value = value,
                         onValueChange = onValueChange,
                         enabled = enabled,
                         singleLine = singleLine,
-                        textStyle = (if (mono) CxType.sm.copy(fontSize = 13.sp) else CxType.md).copy(color = c.text),
-                        cursorBrush = SolidColor(c.accent),
+                        textStyle = (if (mono) CxType.xs.copy(fontSize = 11.sp) else CxType.md).copy(color = c.text),
+                        cursorBrush = SolidColor(PaperInk),
                         visualTransformation = visualTransformation,
                         interactionSource = interaction,
                         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
@@ -124,15 +133,15 @@ fun CxFeedbackBox(
     success: Boolean = false,
 ) {
     val c = LocalCxColors.current
-    val fill = if (success) c.accentSoft else c.surfaceHover
-    val bar = if (success) c.accentFill else c.dangerFill
-    val textColor = if (success) c.accentOnSoft else c.text
-    val shape = RoundedCornerShape(10.dp)
+    val fill = if (success) PaperLime else c.surfaceHover
+    val bar = if (success) PaperInk else c.dangerFill
+    val textColor = if (success) PaperInk else c.text
+    val shape = CxCutSmall
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(fill, shape)
-            .border(1.dp, if (success) c.accentBorder else c.border, shape),
+            .border(1.dp, if (success) PaperInk else c.borderStrong, shape),
     ) {
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
             Box(Modifier.width(3.dp).heightIn(min = 20.dp).background(bar))
@@ -148,7 +157,7 @@ fun CxFeedbackBox(
 @Composable
 fun CxWarningBanner(message: String, modifier: Modifier = Modifier) {
     val c = LocalCxColors.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = CxCutSmall
     Box(
         modifier = modifier
             .fillMaxWidth()

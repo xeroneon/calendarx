@@ -44,6 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import dev.calendarx.app.data.cache.CachedSnapshot
 import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.AgendaOccurrence
@@ -70,7 +72,12 @@ import dev.calendarx.app.ui.components.CxTopBar
 import dev.calendarx.app.ui.components.TabScaffold
 import dev.calendarx.app.ui.components.parseCxColor
 import dev.calendarx.app.ui.theme.tabular
+import dev.calendarx.app.ui.theme.CxCutSmall
+import dev.calendarx.app.ui.theme.CxCutTop
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 import java.time.LocalDate
@@ -206,30 +213,41 @@ fun MonthScreen(
         offlineLine1 = if (outside) Copy.OFFLINE_RANGE_BAR else Copy.OFFLINE_SHOWING_SAVED,
         offlineLine2 = if (outside && cachedRange.isNotEmpty()) "Saved offline: $cachedRange" else null,
     ) {
-        Column(Modifier.fillMaxSize()) {
-            WeekdayRow(weekStart)
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(CxDims.monthCellH * CxDims.monthRows)
-                    .alpha(if (outside) 0.38f else 1f),
+                    .padding(top = 6.dp)
+                    .clip(CxCutTop)
+                    .background(c.surfaceRaised)
+                    .border(1.5.dp, PaperInk, CxCutTop),
             ) {
-                for (row in 0 until MonthGrid.ROWS) {
-                    Row(Modifier.fillMaxWidth().weight(1f)) {
-                        for (col in 0 until 7) {
-                            val cell = cells[row * 7 + col]
-                            MonthDayCell(
-                                cell = cell,
-                                dots = dayDots(cell.date),
-                                eventCount = eventsByDay[cell.date].orEmpty().size + tasksByDay[cell.date].orEmpty().size,
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    if (cell.inMonth) {
-                                        if (cell.date == selectedDate) onOpenDay(cell.date)
-                                        else selectedDate = cell.date
-                                    }
-                                },
-                            )
+                WeekdayRow(weekStart)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(PaperInk))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(CxDims.monthCellH * CxDims.monthRows)
+                        .alpha(if (outside) 0.38f else 1f)
+                        .padding(horizontal = 3.dp, vertical = 2.dp),
+                ) {
+                    for (row in 0 until MonthGrid.ROWS) {
+                        Row(Modifier.fillMaxWidth().weight(1f)) {
+                            for (col in 0 until 7) {
+                                val cell = cells[row * 7 + col]
+                                MonthDayCell(
+                                    cell = cell,
+                                    dots = dayDots(cell.date),
+                                    eventCount = eventsByDay[cell.date].orEmpty().size + tasksByDay[cell.date].orEmpty().size,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        if (cell.inMonth) {
+                                            if (cell.date == selectedDate) onOpenDay(cell.date)
+                                            else selectedDate = cell.date
+                                        }
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -281,12 +299,13 @@ private fun WeekdayRow(weekStart: java.time.DayOfWeek) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(CxDims.monthWeekdayRow),
+            .height(CxDims.monthWeekdayRow)
+            .padding(horizontal = 3.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         order.forEach { letter ->
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Text(letter, style = CxType.monthWeekday, color = c.textSubtle)
+                Text(letter, style = CxType.monthWeekday.copy(fontSize = 7.5.sp, letterSpacing = 0.08.em), color = c.textSubtle)
             }
         }
     }
@@ -301,21 +320,15 @@ private fun MonthDayCell(
     onClick: () -> Unit,
 ) {
     val c = LocalCxColors.current
-    val numberColor = when {
-        cell.isToday -> c.onAccent
-        !cell.inMonth -> c.textMuted
-        else -> c.text
-    }
-    val cellBg = when {
-        cell.isToday -> Color.Transparent
-        cell.selected -> c.selection
-        else -> Color.Transparent
-    }
-    val circleShape = CircleShape
+    val selected = cell.selected
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .background(cellBg)
+            .padding(1.dp)
+            .then(
+                if (selected) Modifier.clip(CxCutSmall).background(PaperInk)
+                else Modifier
+            )
             .clickable(enabled = cell.inMonth, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = buildString {
@@ -333,20 +346,24 @@ private fun MonthDayCell(
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(circleShape)
-                    .background(if (cell.isToday) c.accentFill else Color.Transparent)
                     .then(
-                        if (cell.selected && !cell.isToday) {
-                            Modifier.border(1.dp, c.accent, circleShape)
-                        } else Modifier
+                        when {
+                            selected -> Modifier
+                            cell.isToday -> Modifier.background(PaperLime).border(1.dp, PaperInk)
+                            else -> Modifier
+                        }
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     cell.date.dayOfMonth.toString(),
                     style = CxType.monthDayNumber,
-                    color = numberColor,
-                    fontWeight = if (cell.isToday || cell.selected) androidx.compose.ui.text.font.FontWeight.SemiBold else null,
+                    color = when {
+                        selected -> PaperLime
+                        !cell.inMonth -> c.textFaint
+                        else -> PaperInk
+                    },
+                    fontWeight = if (cell.isToday || cell.selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.SemiBold,
                 )
             }
             Spacer(Modifier.height(3.dp))
@@ -357,15 +374,19 @@ private fun MonthDayCell(
             ) {
                 if (cell.inMonth) {
                     dots.forEach { dot ->
-                        val color = dot.color ?: c.accent
+                        val color = dot.color ?: PaperLime
                         if (dot.kind == DotKind.EVENT) {
-                            Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+                            Box(
+                                Modifier
+                                    .size(6.dp)
+                                    .background(color)
+                                    .border(1.dp, if (selected) PaperHi else PaperInk),
+                            )
                         } else {
                             Box(
                                 Modifier
                                     .size(6.dp)
-                                    .clip(CircleShape)
-                                    .border(1.5.dp, color, CircleShape),
+                                    .border(1.5.dp, if (selected) PaperHi else color),
                             )
                         }
                     }
@@ -394,31 +415,29 @@ private fun DayPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = CxDims.panelHeader)
-                .padding(start = 16.dp, end = 4.dp),
+                .padding(start = 14.dp, end = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                Labels.shortDate(date),
-                style = CxType.smSemi,
-                color = c.text,
+                "SELECTED / ${Labels.shortDate(date).uppercase()}",
+                style = CxType.overline.copy(fontSize = 8.5.sp),
+                color = PaperInk,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.width(6.dp))
-            Text("· ${events.size} events", style = CxType.xs, color = c.textMuted)
+            Text("· ${events.size.toString().padStart(2, '0')} EVENTS", style = CxType.xs.copy(fontSize = 8.sp), color = c.textMuted)
             Spacer(Modifier.weight(1f))
             Row(
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .heightIn(min = 44.dp)
                     .clickable(role = Role.Button, onClick = onOpenDay)
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(Copy.OPEN_DAY, style = CxType.smSemi, color = c.accent)
-                CxIconView(CxIcon.CHEVRON_RIGHT, tint = c.accent, size = 16.dp)
+                Text(Copy.OPEN_DAY.uppercase(), style = CxType.xsSemi.copy(fontSize = 8.5.sp), color = c.accent)
+                CxIconView(CxIcon.CHEVRON_RIGHT, tint = c.accent, size = 15.dp)
             }
         }
-        CxDivider()
         when {
             loading -> Column(Modifier.fillMaxSize()) {
                 repeat(3) { index ->
@@ -511,7 +530,7 @@ private fun panelRows(
 private fun PanelRow(row: AgendaRow, onClick: () -> Unit) {
     val c = LocalCxColors.current
     val isTask = row.kind == "task"
-    Column {
+    Column(Modifier.background(c.surfaceRaised)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -521,22 +540,21 @@ private fun PanelRow(row: AgendaRow, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isTask) {
-                Box(
-                    Modifier.size(8.dp).clip(CircleShape).border(1.5.dp, c.accent, CircleShape),
-                )
+                Box(Modifier.size(8.dp).border(1.5.dp, c.accent))
             } else {
                 Box(
-                    Modifier.size(8.dp).clip(CircleShape)
-                        .background(parseCxColor(row.calendarColor) ?: c.accent),
+                    Modifier.size(8.dp)
+                        .background(parseCxColor(row.calendarColor) ?: PaperLime)
+                        .border(1.dp, PaperInk),
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Box(Modifier.width(58.dp)) {
-                Text(row.timeLabel, style = CxType.xs.tabular, color = if (row.overdue) c.dangerText else c.textMuted, maxLines = 1)
+            Box(Modifier.width(54.dp)) {
+                Text(row.timeLabel, style = CxType.xs.tabular.copy(fontSize = 9.sp), color = if (row.overdue) c.dangerText else c.textMuted, maxLines = 1)
             }
             Text(
                 row.summary,
-                style = CxType.md,
+                style = CxType.mdSemi,
                 color = if (isTask && row.completed) c.textMuted else c.text,
                 textDecoration = if (isTask && row.completed) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
                 maxLines = 1,
@@ -545,7 +563,7 @@ private fun PanelRow(row: AgendaRow, onClick: () -> Unit) {
             )
             if (isTask) {
                 Spacer(Modifier.width(6.dp))
-                Text("REMINDER", style = CxType.taskTag, color = c.accent)
+                Text("REMINDER", style = CxType.taskTag, color = c.textMuted)
             }
         }
         CxDivider()

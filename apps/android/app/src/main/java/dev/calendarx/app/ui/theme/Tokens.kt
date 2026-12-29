@@ -1,5 +1,6 @@
 package dev.calendarx.app.ui.theme
 
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -16,7 +17,23 @@ import dev.calendarx.app.R
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 
-/** Theme-dependent tokens from the Android design spec §2.1 (same names as web `--cx-*`). */
+/** Paper Signal palette (MailX/DriveX visual family) — the app is fixed to this skin. */
+val PaperInk = Color(0xFF0A0B09)
+val Paper = Color(0xFFF0EFE8)
+val PaperHi = Color(0xFFFBFAF4)
+val PaperDim = Color(0xFFE6E3D7)
+val PaperLime = Color(0xFFC8FF14)
+val PaperAlert = Color(0xFFFF5A1F)
+val PaperAlertDeep = Color(0xFF9D3110)
+
+/** Die-cut chamfer shapes used across the Paper Signal skin. */
+val CxCut = CutCornerShape(topStart = 0.dp, topEnd = 14.dp, bottomEnd = 0.dp, bottomStart = 14.dp)
+val CxCutSmall = CutCornerShape(topStart = 0.dp, topEnd = 9.dp, bottomEnd = 0.dp, bottomStart = 9.dp)
+val CxCutTop = CutCornerShape(topStart = 0.dp, topEnd = 18.dp, bottomEnd = 0.dp, bottomStart = 0.dp)
+val CxCutTab = CutCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 9.dp, bottomStart = 0.dp)
+val CxCutHero = CutCornerShape(topStart = 0.dp, topEnd = 20.dp, bottomEnd = 0.dp, bottomStart = 20.dp)
+
+/** Theme-dependent tokens; names match the existing design system so screens inherit the skin. */
 @Immutable
 data class CxSurfaceColors(
     val bg: Color,
@@ -53,75 +70,79 @@ data class CxSurfaceColors(
     val mono: Color,
 )
 
-val CxLight = CxSurfaceColors(
-    bg = Color(0xFFFAFAFA),
-    surface = Color(0xFFFFFFFF),
-    surfaceHover = Color(0xFFF4F4F5),
-    surfaceActive = Color(0xFFECEAE9),
-    surfaceRaised = Color(0xFFFFFFFF),
-    border = Color(0xFFE4E4E7),
-    borderStrong = Color(0xFFD4D4D8),
-    borderHover = Color(0xFFC4C4C8),
-    text = Color(0xFF18181B),
-    textMuted = Color(0xFF71717A),
-    textSubtle = Color(0xFF52525B),
-    textFaint = Color(0xFFA1A1AA),
-    textInverse = Color(0xFFFFFFFF),
-    overlay = Color(0x7318181B),
-    selection = Color(0x336366F1),
-    accent = Color(0xFF4F46E5),
-    accentFill = Color(0xFF4F46E5),
-    onAccent = Color(0xFFFFFFFF),
-    accentSoft = Color(0xFFEAE9FC),
-    accentSoftStrong = Color(0x336366F1),
-    accentBorder = Color(0xFFC7CDFF),
-    accentOnSoft = Color(0xFF4F46E5),
-    dangerText = Color(0xFFB91C1C),
-    dangerFill = Color(0xFFDC2626),
-    dangerSoft = Color(0x14DC2626),
-    successText = Color(0xFF15803D),
-    warningText = Color(0xFF92400E),
-    amber = Color(0xFFB45309),
-    bannerBg = Color(0xFFFEF7EB),
-    bannerBorder = Color(0xFFF0D9AE),
-    inputBorder = Color(0xFFD4D4D8),
-    mono = Color(0xFF52525B),
+val PaperSignal = CxSurfaceColors(
+    bg = Paper,
+    surface = Paper,
+    surfaceHover = PaperDim,
+    surfaceActive = Color(0xFFDDD9CB),
+    surfaceRaised = PaperHi,
+    border = Color(0x330A0B09),
+    borderStrong = Color(0x660A0B09),
+    borderHover = Color(0x990A0B09),
+    text = PaperInk,
+    textMuted = Color(0xFF43463E),
+    textSubtle = Color(0xFF5F6259),
+    textFaint = Color(0xFF8C8F84),
+    textInverse = PaperHi,
+    overlay = Color(0x8F0A0B09),
+    selection = PaperLime,
+    accent = PaperInk,
+    accentFill = PaperInk,
+    onAccent = PaperLime,
+    accentSoft = PaperLime,
+    accentSoftStrong = Color(0x66C8FF14),
+    accentBorder = PaperInk,
+    accentOnSoft = PaperInk,
+    dangerText = PaperAlertDeep,
+    dangerFill = Color(0xFFD63B21),
+    dangerSoft = Color(0xFFF6DCD4),
+    successText = Color(0xFF3D6B2E),
+    warningText = Color(0xFF8A3F12),
+    amber = Color(0xFFD64512),
+    bannerBg = Color(0xFFFBE6DD),
+    bannerBorder = Color(0xFFE7B5A3),
+    inputBorder = Color(0x800A0B09),
+    mono = Color(0xFF5F6259),
 )
 
-val CxDark = CxSurfaceColors(
-    bg = Color(0xFF0A0A0B),
-    surface = Color(0xFF18181B),
-    surfaceHover = Color(0xFF1F1F22),
-    surfaceActive = Color(0xFF26262A),
-    surfaceRaised = Color(0xFF222225),
-    border = Color(0xFF26262A),
-    borderStrong = Color(0xFF333338),
-    borderHover = Color(0xFF414146),
-    text = Color(0xFFF4F4F5),
-    textMuted = Color(0xFFA1A1AA),
-    textSubtle = Color(0xFFB8B8BF),
-    textFaint = Color(0xFF71717A),
-    textInverse = Color(0xFFFFFFFF),
+/** Ink board variant for dark canvas regions (Week grid). */
+val CxInkBoard = CxSurfaceColors(
+    bg = PaperInk,
+    surface = PaperInk,
+    surfaceHover = Color(0xFF1B1D18),
+    surfaceActive = Color(0xFF252820),
+    surfaceRaised = Color(0xFF11130F),
+    border = Color(0x2EFBFAF4),
+    borderStrong = Color(0x66FBFAF4),
+    borderHover = Color(0x99FBFAF4),
+    text = PaperHi,
+    textMuted = Color(0xB3FBFAF4),
+    textSubtle = Color(0xCCFBFAF4),
+    textFaint = Color(0x66FBFAF4),
+    textInverse = PaperInk,
     overlay = Color(0x99000000),
-    selection = Color(0x596366F1),
-    accent = Color(0xFF818CF8),
-    accentFill = Color(0xFF5B5EE6),
-    onAccent = Color(0xFFFFFFFF),
-    accentSoft = Color(0xFF2B2D43),
-    accentSoftStrong = Color(0x38818CF8),
-    accentBorder = Color(0xFF3B3F63),
-    accentOnSoft = Color(0xFFA5ABFB),
-    dangerText = Color(0xFFF87171),
-    dangerFill = Color(0xFFDC2626),
-    dangerSoft = Color(0x1AF87171),
-    successText = Color(0xFF4ADE80),
-    warningText = Color(0xFFFBBF24),
-    amber = Color(0xFFFBBF24),
-    bannerBg = Color(0xFF2A231A),
-    bannerBorder = Color(0xFF5A4520),
-    inputBorder = Color(0xFF333338),
-    mono = Color(0xFFB8B8BF),
+    selection = PaperLime,
+    accent = PaperLime,
+    accentFill = PaperLime,
+    onAccent = PaperInk,
+    accentSoft = PaperLime,
+    accentSoftStrong = Color(0x40C8FF14),
+    accentBorder = PaperLime,
+    accentOnSoft = PaperInk,
+    dangerText = PaperAlert,
+    dangerFill = PaperAlert,
+    dangerSoft = Color(0x40FF5A1F),
+    successText = PaperLime,
+    warningText = PaperAlert,
+    amber = PaperAlert,
+    bannerBg = Color(0xFF2A1C14),
+    bannerBorder = Color(0xFF5A3A26),
+    inputBorder = Color(0x66FBFAF4),
+    mono = Color(0xCCFBFAF4),
 )
+
+val CxLight = PaperSignal
+val CxDark = PaperSignal
 
 /** Back-compat alias: `CxColors.light` / `CxColors.dark`. */
 object CxColors {
@@ -155,129 +176,149 @@ object CxSemantic {
     val info = Color(0xFF6366F1)
 }
 
-private val InterFamily = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
-    Font(R.font.inter_bold, FontWeight.Bold),
-)
+object CxFonts {
+    val sans = FontFamily(
+        Font(R.font.archivo, FontWeight.Normal),
+        Font(R.font.archivo, FontWeight.Medium),
+        Font(R.font.archivo, FontWeight.SemiBold),
+        Font(R.font.archivo, FontWeight.Bold),
+        Font(R.font.archivo, FontWeight.ExtraBold),
+        Font(R.font.archivo, FontWeight.Black),
+    )
+    val mono = FontFamily(
+        Font(R.font.plex_mono_regular, FontWeight.Normal),
+        Font(R.font.plex_mono_medium, FontWeight.Medium),
+        Font(R.font.plex_mono_semibold, FontWeight.SemiBold),
+        Font(R.font.plex_mono_semibold, FontWeight.Bold),
+    )
+    val display = FontFamily(Font(R.font.anton))
+}
 
-private val MonoFamily = FontFamily(
-    Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
-)
-
-/** Typography from design §2.2. */
+/** Typography — Archivo for UI/headings, Anton for numerals, IBM Plex Mono for labels. */
 object CxType {
+    private val Sans = CxFonts.sans
+    private val Mono = CxFonts.mono
+    private val Display = CxFonts.display
+
     val xs = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 12.sp, lineHeight = 16.sp,
+        fontFamily = Mono, fontWeight = FontWeight.Normal,
+        fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.02.em,
     )
     val xsMedium = xs.copy(fontWeight = FontWeight.Medium)
     val xsSemi = xs.copy(fontWeight = FontWeight.SemiBold)
     val sm = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 13.sp, lineHeight = 20.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Normal,
+        fontSize = 13.sp, lineHeight = 19.sp,
     )
     val smMedium = sm.copy(fontWeight = FontWeight.Medium)
     val smSemi = sm.copy(fontWeight = FontWeight.SemiBold)
     val smTight = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 13.sp, lineHeight = 17.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Normal,
+        fontSize = 12.5.sp, lineHeight = 16.sp,
     )
     val md = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 14.sp, lineHeight = 20.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Normal,
+        fontSize = 14.5.sp, lineHeight = 21.sp,
     )
     val mdMedium = md.copy(fontWeight = FontWeight.Medium)
     val mdSemi = md.copy(fontWeight = FontWeight.SemiBold)
     val lg = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 16.sp, lineHeight = 24.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Normal,
+        fontSize = 16.sp, lineHeight = 23.sp,
     )
-    val lgSemi = lg.copy(fontWeight = FontWeight.SemiBold)
+    val lgSemi = lg.copy(fontWeight = FontWeight.Bold)
     val xl = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp, lineHeight = 28.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Black,
+        fontSize = 26.sp, lineHeight = 28.sp, letterSpacing = (-0.03).em,
     )
     val screenTitle = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = (-0.2).sp,
+        fontFamily = Sans, fontWeight = FontWeight.Black,
+        fontSize = 20.sp, lineHeight = 24.sp, letterSpacing = (-0.025).em,
     )
     val sheetTitle = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp, lineHeight = 24.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Black,
+        fontSize = 26.sp, lineHeight = 28.sp, letterSpacing = (-0.03).em,
     )
     val overline = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.06.em,
+        fontFamily = Mono, fontWeight = FontWeight.SemiBold,
+        fontSize = 9.5.sp, lineHeight = 13.sp, letterSpacing = 0.1.em,
     )
     val tab = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Medium,
-        fontSize = 11.sp, lineHeight = 14.sp,
+        fontFamily = Mono, fontWeight = FontWeight.Medium,
+        fontSize = 8.2.sp, lineHeight = 10.sp, letterSpacing = 0.04.em,
     )
     val tabActive = tab.copy(fontWeight = FontWeight.SemiBold)
     val inSpanTime = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp, lineHeight = 15.sp,
+        fontFamily = Mono, fontWeight = FontWeight.SemiBold,
+        fontSize = 9.5.sp, lineHeight = 12.sp,
     )
     val inSpanTitle = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp, lineHeight = 17.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Bold,
+        fontSize = 13.sp, lineHeight = 16.sp, letterSpacing = (-0.01).em,
     )
     val inSpanLocation = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 11.sp, lineHeight = 15.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Normal,
+        fontSize = 11.sp, lineHeight = 14.sp,
     )
     val taskTag = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.04.em,
+        fontFamily = Mono, fontWeight = FontWeight.SemiBold,
+        fontSize = 8.sp, lineHeight = 11.sp, letterSpacing = 0.06.em,
     )
     val hourLabel = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 11.sp, lineHeight = 13.sp,
+        fontFamily = Mono, fontWeight = FontWeight.Normal,
+        fontSize = 9.sp, lineHeight = 11.sp,
     )
     val monthDayNumber = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 13.sp, lineHeight = 16.sp,
+        fontFamily = Sans, fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp, lineHeight = 18.sp,
         fontFeatureSettings = "tnum",
     )
     val monthWeekday = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Medium,
-        fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.06.em,
+        fontFamily = Mono, fontWeight = FontWeight.Medium,
+        fontSize = 9.sp, lineHeight = 13.sp, letterSpacing = 0.08.em,
     )
     val mono = TextStyle(
-        fontFamily = MonoFamily, fontWeight = FontWeight.Normal,
-        fontSize = 11.sp, lineHeight = 15.sp,
+        fontFamily = Mono, fontWeight = FontWeight.Normal,
+        fontSize = 10.5.sp, lineHeight = 15.sp,
     )
     val body = md
     val label = xsMedium
-    val button = mdSemi
-    val emptyTitle = lgSemi
+    val button = TextStyle(
+        fontFamily = Mono, fontWeight = FontWeight.SemiBold,
+        fontSize = 10.5.sp, lineHeight = 14.sp, letterSpacing = 0.08.em,
+    )
+    val emptyTitle = TextStyle(
+        fontFamily = Sans, fontWeight = FontWeight.Black,
+        fontSize = 26.sp, lineHeight = 28.sp, letterSpacing = (-0.03).em,
+    )
     val lead = sm.copy(color = Color.Unspecified)
     val heading = xl
     val detailLabel = xs
     val detailValue = md
+    val display = TextStyle(
+        fontFamily = Display, fontWeight = FontWeight.Normal,
+        fontSize = 100.sp, lineHeight = 84.sp,
+    )
 
-    // XER-910 Agenda day view
     val agendaCaption = TextStyle(
-        fontFamily = InterFamily, fontWeight = FontWeight.Normal,
-        fontSize = 13.sp, lineHeight = 18.sp,
+        fontFamily = Sans, fontWeight = FontWeight.Normal,
+        fontSize = 12.5.sp, lineHeight = 18.sp,
     )
 }
 
 /** Geometry constants (design §10). */
 object CxDims {
-    val topBar = 56.dp
+    val topBar = 54.dp
     val toolRow = 48.dp
-    val syncRow = 48.dp
+    val syncRow = 34.dp
     val offlineBar = 52.dp
-    val bottomBar = 64.dp
+    val bottomBar = 72.dp
     val bottomBarItem = 52.dp
-    val bottomBarRadius = 24.dp
-    val bottomBarMargin = 16.dp
-    val bottomBarPad = 6.dp
-    val bottomBarLift = 12.dp
-    val fab = 56.dp
+    val bottomBarRadius = 0.dp
+    val bottomBarMargin = 0.dp
+    val bottomBarPad = 4.dp
+    val bottomBarLift = 0.dp
+    val fab = 54.dp
     val fabMargin = 16.dp
     val listRow = 56.dp
     val sectionHeader = 40.dp
@@ -298,8 +339,8 @@ object CxDims {
     val dayOriginMinutes = 450
     val weekOriginMinutes = 420
     val spanMinHeight = 32.dp
-    val spanRadius = 7.dp
-    val weekSpanRadius = 3.dp
+    val spanRadius = 0.dp
+    val weekSpanRadius = 0.dp
     val tapCreateMinutes = 30
     val snapMinutes = 15
     val field = 48.dp
@@ -307,14 +348,14 @@ object CxDims {
     val chipHit = 48.dp
     val segmented = 40.dp
     val checkbox = 22.dp
-    val checkboxRadius = 7.dp
+    val checkboxRadius = 0.dp
     val touchTarget = 48.dp
     val iconButton = 48.dp
     val icon = 24.dp
-    val cardRadius = 14.dp
-    val fieldRadius = 10.dp
-    val sheetRadius = 20.dp
-    val dialogRadius = 22.dp
+    val cardRadius = 0.dp
+    val fieldRadius = 0.dp
+    val sheetRadius = 0.dp
+    val dialogRadius = 0.dp
     val dialogWidth = 320.dp
     val sheetMaxWidth = 360.dp
     val errorCardMargin = 12.dp
@@ -327,22 +368,22 @@ object CxDims {
     val daySwitcherArrow = 40.dp
     val daySwitcherPillW = 240.dp
     val daySwitcherPillH = 40.dp
-    val daySwitcherPillR = 20.dp
+    val daySwitcherPillR = 0.dp
     val daySwitcherPillPad = 20.dp
     val daySwitcherGap = 4.dp
     val daySwitcherGlyph = 16.dp
     val daySwitcherLabelMax = 180.dp
     val agendaStrip = 28.dp
     val agendaChipH = 20.dp
-    val agendaChipRadius = 4.dp
+    val agendaChipRadius = 0.dp
     val agendaChipBar = 2.dp
     val agendaChipMaxW = 236.dp
     val agendaReminderRow = 48.dp
     val agendaReminderMax = 2
     val agendaBlockFloor = 32.dp
     val agendaBlockGap = 2.dp
-    val agendaBlockBar = 3.dp
-    val agendaBlockPadL = 10.dp
+    val agendaBlockBar = 4.dp
+    val agendaBlockPadL = 8.dp
     val agendaBlockPadR = 8.dp
     val agendaBlockPadY = 5.dp
     val agendaRailW = 3.dp

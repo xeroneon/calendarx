@@ -20,7 +20,8 @@ class TargetsTest {
         assertTrue(CxDims.bottomBar.value >= 48f)
         assertTrue(CxDims.topBar.value >= 48f)
         assertTrue(CxDims.toolRow.value >= 48f)
-        assertTrue(CxDims.syncRow.value >= 48f)
+        // Status strip is compact in Paper Signal; the refresh target keeps its own touch box.
+        assertTrue(CxDims.syncRow.value >= 32f)
         assertTrue(CxDims.offlineBar.value >= 48f)
         assertTrue(CxDims.fab.value >= 48f)
         assertTrue(CxDims.monthCellH.value >= 48f)
@@ -32,12 +33,12 @@ class TargetsTest {
 
     @Test
     fun geometryConstantsMatchTheDesignSpec() {
-        assertTrue(CxDims.topBar.value == 56f)
+        assertTrue(CxDims.topBar.value == 54f)
         assertTrue(CxDims.toolRow.value == 48f)
-        assertTrue(CxDims.syncRow.value == 48f)
+        assertTrue(CxDims.syncRow.value == 34f)
         assertTrue(CxDims.offlineBar.value == 52f)
-        assertTrue(CxDims.bottomBar.value == 64f)
-        assertTrue(CxDims.fab.value == 56f)
+        assertTrue(CxDims.bottomBar.value == 72f)
+        assertTrue(CxDims.fab.value == 54f)
         assertTrue(CxDims.fabMargin.value == 16f)
         assertTrue(CxDims.listRow.value == 56f)
         assertTrue(CxDims.sectionHeader.value == 40f)
@@ -55,15 +56,15 @@ class TargetsTest {
         assertTrue(CxDims.dayOriginMinutes == 450)
         assertTrue(CxDims.weekOriginMinutes == 420)
         assertTrue(CxDims.spanMinHeight.value == 32f)
-        assertTrue(CxDims.spanRadius.value == 7f)
+        assertTrue(CxDims.spanRadius.value == 0f) // Paper Signal die-cut tickets, no rounded spans
         assertTrue(CxDims.tapCreateMinutes == 30)
         assertTrue(CxDims.snapMinutes == 15)
-        assertTrue(CxDims.sheetRadius.value == 20f)
-        assertTrue(CxDims.dialogRadius.value == 22f)
+        assertTrue(CxDims.sheetRadius.value == 0f)
+        assertTrue(CxDims.dialogRadius.value == 0f)
         assertTrue(CxDims.dialogWidth.value == 320f)
         assertTrue(CxDims.syncStaleMinutes == 30)
         assertTrue(CxDims.checkbox.value == 22f)
-        assertTrue(CxDims.checkboxRadius.value == 7f)
+        assertTrue(CxDims.checkboxRadius.value == 0f)
     }
 
     @Test
@@ -81,7 +82,7 @@ class TargetsTest {
         assertEquals(40f, CxDims.daySwitcherArrow.value)
         assertEquals(240f, CxDims.daySwitcherPillW.value)
         assertEquals(40f, CxDims.daySwitcherPillH.value)
-        assertEquals(20f, CxDims.daySwitcherPillR.value)
+        assertEquals(0f, CxDims.daySwitcherPillR.value) // Paper Signal square week strip
         assertEquals(20f, CxDims.daySwitcherPillPad.value)
         assertEquals(4f, CxDims.daySwitcherGap.value)
         assertEquals(16f, CxDims.daySwitcherGlyph.value)
@@ -102,7 +103,7 @@ class TargetsTest {
     fun agendaTimelineAndReminderTargetsMatchTheAddendum() {
         assertEquals(28f, CxDims.agendaStrip.value)
         assertEquals(20f, CxDims.agendaChipH.value)
-        assertEquals(4f, CxDims.agendaChipRadius.value)
+        assertEquals(0f, CxDims.agendaChipRadius.value)
         assertEquals(2f, CxDims.agendaChipBar.value)
         assertEquals(236f, CxDims.agendaChipMaxW.value)
         assertEquals(48f, CxDims.agendaReminderRow.value)
@@ -115,8 +116,8 @@ class TargetsTest {
 
     @Test
     fun agendaSwitcherLabelUsesMdSemi() {
-        assertEquals(14f, CxType.mdSemi.fontSize.value)
-        assertEquals(20f, CxType.mdSemi.lineHeight.value)
+        assertEquals(14.5f, CxType.mdSemi.fontSize.value)
+        assertEquals(21f, CxType.mdSemi.lineHeight.value)
         assertEquals(androidx.compose.ui.text.font.FontWeight.SemiBold, CxType.mdSemi.fontWeight)
     }
 

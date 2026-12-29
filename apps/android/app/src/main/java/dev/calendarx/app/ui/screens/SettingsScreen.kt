@@ -62,7 +62,11 @@ import dev.calendarx.app.ui.components.CxIconView
 import dev.calendarx.app.ui.components.CxSegmented
 import dev.calendarx.app.ui.components.CxTextAction
 import dev.calendarx.app.ui.components.CxTopBar
+import dev.calendarx.app.ui.theme.CxCutSmall
+import dev.calendarx.app.ui.theme.CxCutTop
 import dev.calendarx.app.ui.theme.CxType
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -343,14 +347,6 @@ fun SettingsScreen(
                 }
             }
 
-            SectionTitle(Copy.APPEARANCE)
-            CxSegmented(
-                options = listOf(Copy.SYSTEM, Copy.LIGHT, Copy.DARK),
-                selectedIndex = themeMode.ordinal,
-                onSelect = { index -> onThemeMode(ThemeMode.entries[index]) },
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
-
             SectionTitle(Copy.ABOUT)
             SettingsCard {
                 Row(
@@ -433,7 +429,7 @@ private fun SectionTitle(title: String) {
     Text(
         title.uppercase(),
         style = CxType.overline,
-        color = c.textMuted,
+        color = PaperInk,
         modifier = Modifier
             .padding(top = 18.dp, bottom = 6.dp)
             .semantics { heading() },
@@ -443,13 +439,12 @@ private fun SectionTitle(title: String) {
 @Composable
 private fun SettingsCard(content: @Composable () -> Unit) {
     val c = LocalCxColors.current
-    val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.surface)
-            .border(1.dp, c.border, shape)
+            .clip(CxCutTop)
+            .background(PaperHi)
+            .border(1.5.dp, PaperInk, CxCutTop)
             .padding(horizontal = 16.dp),
     ) {
         content()
@@ -462,12 +457,12 @@ private fun CxDangerButton(label: String, enabled: Boolean, onClick: () -> Unit)
     Box(
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(CxCutSmall)
             .background(if (enabled) c.dangerFill else c.surfaceActive)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = CxType.mdSemi, color = if (enabled) c.textInverse else c.textMuted, textAlign = TextAlign.Center)
+        Text(label.uppercase(), style = CxType.button, color = if (enabled) c.textInverse else c.textMuted, textAlign = TextAlign.Center)
     }
 }

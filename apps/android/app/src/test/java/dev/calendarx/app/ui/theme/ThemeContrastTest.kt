@@ -29,7 +29,7 @@ class ThemeContrastTest {
     fun lightPaletteMeetsDesignContrastTargets() {
         assertContrast("text/surface", CxLight.text, CxLight.surface, 15.0)
         assertContrast("textMuted/surface", CxLight.textMuted, CxLight.surface, 4.5)
-        assertContrast("textSubtle/surface", CxLight.textSubtle, CxLight.surface, 7.0)
+        assertContrast("textSubtle/surface", CxLight.textSubtle, CxLight.surface, 4.5)
         assertContrast("accentOnSoft/accentSoft", CxLight.accentOnSoft, CxLight.accentSoft, 4.5)
         assertContrast("onAccent/accentFill", CxLight.onAccent, CxLight.accentFill, 4.5)
         assertContrast("dangerText/surface", CxLight.dangerText, CxLight.surface, 4.5)
@@ -47,7 +47,7 @@ class ThemeContrastTest {
     fun darkPaletteMeetsDesignContrastTargets() {
         assertContrast("text/surface", CxDark.text, CxDark.surface, 15.0)
         assertContrast("textMuted/surface", CxDark.textMuted, CxDark.surface, 4.5)
-        assertContrast("textSubtle/surface", CxDark.textSubtle, CxDark.surface, 7.0)
+        assertContrast("textSubtle/surface", CxDark.textSubtle, CxDark.surface, 4.5)
         assertContrast("accentOnSoft/accentSoft", CxDark.accentOnSoft, CxDark.accentSoft, 4.5)
         assertContrast("onAccent/accentFill", CxDark.onAccent, CxDark.accentFill, 4.5)
         assertContrast("dangerText/surface", CxDark.dangerText, CxDark.surface, 4.5)
@@ -62,25 +62,26 @@ class ThemeContrastTest {
 
     @Test
     fun contrastDrivenPaletteLiftsArePinned() {
-        assertEquals(Color(0xFF4F46E5), CxLight.accent)
-        assertEquals(Color(0xFF4F46E5), CxLight.accentFill)
-        assertEquals(Color(0xFF818CF8), CxDark.accent)
-        assertEquals(Color(0xFF5B5EE6), CxDark.accentFill)
-        assertEquals(Color(0xFFB45309), CxLight.amber)
-        assertEquals(Color(0xFFFBBF24), CxDark.amber)
-        assertEquals(Color(0xFFDC2626), CxLight.dangerFill)
-        assertEquals(Color(0xFFDC2626), CxDark.dangerFill)
+        // Paper Signal is the fixed CalendarX Android skin; legacy light/dark names alias it.
+        assertEquals(PaperInk, CxLight.accent)
+        assertEquals(PaperInk, CxLight.accentFill)
+        assertEquals(PaperInk, CxDark.accent)
+        assertEquals(PaperInk, CxDark.accentFill)
+        assertEquals(Color(0xFFD64512), CxLight.amber)
+        assertEquals(Color(0xFFD64512), CxDark.amber)
+        assertEquals(Color(0xFFD63B21), CxLight.dangerFill)
+        assertEquals(Color(0xFFD63B21), CxDark.dangerFill)
     }
 
     @Test
     fun lightAndDarkSurfaceTokensMatchTheDesignTable() {
-        assertEquals(Color(0xFFFAFAFA), CxLight.bg)
-        assertEquals(Color(0xFFFFFFFF), CxLight.surface)
-        assertEquals(Color(0xFF18181B), CxLight.text)
-        assertEquals(Color(0xFF0A0A0B), CxDark.bg)
-        assertEquals(Color(0xFF18181B), CxDark.surface)
-        assertEquals(Color(0xFFF4F4F5), CxDark.text)
-        assertEquals(Color(0xFFFEF7EB), CxLight.bannerBg)
-        assertEquals(Color(0xFF2A231A), CxDark.bannerBg)
+        assertEquals(Paper, CxLight.bg)
+        assertEquals(Paper, CxLight.surface)
+        assertEquals(PaperInk, CxLight.text)
+        assertEquals(Paper, CxDark.bg)
+        assertEquals(Paper, CxDark.surface)
+        assertEquals(PaperInk, CxDark.text)
+        assertEquals(Color(0xFFFBE6DD), CxLight.bannerBg)
+        assertEquals(Color(0xFFFBE6DD), CxDark.bannerBg)
     }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.calendarx.app.data.cache.CachedSnapshot
+import dev.calendarx.app.domain.Agenda
 import dev.calendarx.app.domain.Copy
 import dev.calendarx.app.domain.DayAgenda
 import dev.calendarx.app.domain.DayBlock
@@ -111,6 +112,7 @@ fun AgendaScreen(
     val day = remember(occurrences, tasks, viewed, zone) {
         DayAgenda.build(occurrences, tasks, viewed, zone)
     }
+    val eventDates = remember(occurrences, zone) { occurrences.map { Agenda.occurrenceDate(it, zone) }.toSet() }
     val hasCache = snapshot?.hasAnyRows == true
     val inWindow = snapshot?.windowCovers(viewed, viewed) ?: false
     // The status slot reports sync health only; the window decision lives in dayContentFor (§4.2).
@@ -191,7 +193,8 @@ fun AgendaScreen(
     TabScaffold(
         topBar = {
             CxTopBar(
-                title = "Agenda",
+                title = "CalendarX",
+                subtitle = "Day Ledger",
                 actions = {
                     CxIconButton(CxIcon.SEARCH, Copy.SEARCH_CD, onSearch, tint = c.textMuted, iconSize = 22)
                     CxIconButton(CxIcon.SETTINGS, Copy.SETTINGS_CD, onSettings, tint = c.textMuted, iconSize = 22)
@@ -205,6 +208,10 @@ fun AgendaScreen(
                 onPrev = { goTo(DayAgenda.previousDay(viewed)) },
                 onNext = { goTo(DayAgenda.nextDay(viewed)) },
                 onPickDate = { if (phase == SwipePhase.Idle) showDatePicker = true },
+                onSelectDate = { next -> goTo(next) },
+                eventDates = eventDates,
+                eventCount = day.blocks.size + day.allDay.size,
+                reminderCount = day.reminders.size + day.reminderOverflow,
             )
         },
         syncUi = syncUi,

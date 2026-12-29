@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import dev.calendarx.app.data.api.GeoDto
 import dev.calendarx.app.data.api.ItemWriteRequest
 import dev.calendarx.app.data.api.toWriteRequest
@@ -81,7 +82,13 @@ import dev.calendarx.app.ui.components.CxIconView
 import dev.calendarx.app.ui.components.CxPrimaryButton
 import dev.calendarx.app.ui.components.CxSegmented
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.CxCut
+import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxType
+import dev.calendarx.app.ui.theme.Paper
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.LocalCxColors
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -228,26 +235,35 @@ fun EditorScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(c.surface)
                 .statusBarsPadding()
+                .background(PaperInk)
                 .heightIn(min = CxDims.topBar)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CxIconButton(CxIcon.CLOSE, Copy.CLOSE_CD, attemptClose, tint = c.textMuted)
+            Spacer(Modifier.width(8.dp))
             Text(
-                titleText,
-                style = CxType.screenTitle,
-                color = c.text,
-                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                titleText.uppercase(),
+                style = androidx.compose.ui.text.TextStyle(
+                    fontFamily = dev.calendarx.app.ui.theme.CxFonts.sans,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp,
+                    lineHeight = 23.sp,
+                    letterSpacing = (-0.025).em,
+                ),
+                color = PaperHi,
+                modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Box(
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .width(if (session.saving) 88.dp else 64.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .heightIn(min = 36.dp)
+                    .width(if (session.saving) 92.dp else 68.dp)
+                    .clip(CxCutSmall)
+                    .background(if (session.saving) c.border else PaperLime)
+                    .border(1.dp, PaperInk, CxCutSmall)
                     .clickable(
                         enabled = !session.saving,
                         role = Role.Button,
@@ -257,13 +273,14 @@ fun EditorScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (session.saving) "Saving…" else Copy.SAVE,
-                    style = CxType.mdSemi,
-                    color = if (session.saving) c.textMuted else c.accent,
+                    if (session.saving) "SAVING…" else Copy.SAVE.uppercase(),
+                    style = CxType.xsSemi.copy(fontSize = 9.sp, letterSpacing = 0.08.em),
+                    color = if (session.saving) c.textMuted else PaperInk,
                     maxLines = 1,
                 )
             }
         }
+        Box(Modifier.fillMaxWidth().height(3.dp).background(PaperLime))
 
         val failure = session.failure
         if (failure != null) {
@@ -288,6 +305,7 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .navigationBarsPadding()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -693,7 +711,8 @@ fun EditorScreen(
     if (session.discardPrompt) {
         AlertDialog(
             onDismissRequest = { session = session.copy(discardPrompt = false) },
-            containerColor = c.surfaceRaised,
+            containerColor = PaperHi,
+            shape = CxCut,
             title = { Text("Discard changes?", style = CxType.lgSemi, color = c.text) },
             text = { Text("Your edits to this item will be lost.", style = CxType.sm, color = c.textMuted) },
             confirmButton = {
@@ -718,7 +737,8 @@ fun EditorScreen(
             onDismissRequest = {
                 if (!session.deleting) session = session.copy(deleteTarget = false)
             },
-            containerColor = c.surfaceRaised,
+            containerColor = PaperHi,
+            shape = CxCut,
             title = {
                 Text(
                     if (draft.isTask) Copy.DELETE_TASK_TITLE else Copy.DELETE_EVENT_TITLE,
@@ -792,18 +812,24 @@ private fun SwitchRow(label: String, checked: Boolean, onToggle: () -> Unit) {
             .padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = CxType.md, color = c.text, modifier = Modifier.weight(1f))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = c.accentFill,
-                uncheckedThumbColor = c.surface,
-                uncheckedTrackColor = c.surfaceActive,
-                uncheckedBorderColor = c.borderHover,
-            ),
+        Text(
+            label.uppercase(),
+            style = CxType.xsSemi.copy(fontSize = 9.5.sp, letterSpacing = 0.07.em),
+            color = PaperInk,
+            modifier = Modifier.weight(1f),
         )
+        Box(
+            modifier = Modifier
+                .width(42.dp)
+                .height(24.dp)
+                .clip(CxCutSmall)
+                .background(if (checked) PaperLime else PaperHi)
+                .border(1.5.dp, PaperInk, CxCutSmall)
+                .padding(3.dp),
+            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Box(Modifier.size(16.dp).background(PaperInk))
+        }
     }
 }
 
@@ -1065,4 +1091,3 @@ private fun CxTimePicker(
         },
     )
 }
-

@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -62,6 +64,9 @@ import dev.calendarx.app.domain.DayItem
 import dev.calendarx.app.domain.DayReminder
 import dev.calendarx.app.domain.Labels
 import dev.calendarx.app.ui.theme.CxDims
+import dev.calendarx.app.ui.theme.PaperHi
+import dev.calendarx.app.ui.theme.PaperInk
+import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
 import dev.calendarx.app.ui.theme.LocalCxDark
@@ -73,30 +78,13 @@ import java.util.Locale
 
 @Composable
 private fun blockFill(calendarColor: String?): Color {
-    val c = LocalCxColors.current
-    val dark = LocalCxDark.current
-    val base = parseCxColor(calendarColor) ?: return c.accentSoft
-    return softFill(base, c.surface, if (dark) 0.18f else 0.14f)
+    // Paper Signal receipts: every event sits on paper-hi stock; the calendar tone lives in the edge bar.
+    return PaperHi
 }
 
 @Composable
 private fun blockBar(calendarColor: String?): Color {
-    val c = LocalCxColors.current
-    val dark = LocalCxDark.current
-    val base = parseCxColor(calendarColor) ?: c.accent
-    if (!dark) return base
-    val surface = Color(0xFF18181B)
-    val l1 = base.luminance()
-    val l2 = surface.luminance()
-    val ratio = (maxOf(l1, l2) + 0.05f) / (minOf(l1, l2) + 0.05f)
-    if (ratio >= 3f) return base
-    val lift = Color(0xFFF4F4F5)
-    return Color(
-        red = base.red + (lift.red - base.red) * 0.35f,
-        green = base.green + (lift.green - base.green) * 0.35f,
-        blue = base.blue + (lift.blue - base.blue) * 0.35f,
-        alpha = base.alpha,
-    )
+    return parseCxColor(calendarColor) ?: PaperLime
 }
 
 // ── All-day strip (§3.6) ────────────────────────────────────────────────────
@@ -146,8 +134,9 @@ fun AllDayStrip(
                         modifier = Modifier
                             .height(CxDims.agendaChipH)
                             .widthIn(max = CxDims.agendaChipMaxW)
-                            .clip(RoundedCornerShape(CxDims.agendaChipRadius))
-                            .background(c.accentSoft)
+                            .clip(CutCornerShape(topStart = 0.dp, topEnd = 7.dp, bottomEnd = 0.dp, bottomStart = 0.dp))
+                            .background(PaperHi)
+                            .border(1.dp, PaperInk)
                             .clickable(role = Role.Button) { onOpen(item) }
                             .semantics(mergeDescendants = true) {
                                 contentDescription = "${item.title}, all day. Open details"
@@ -214,7 +203,7 @@ fun ReminderRow(
         modifier = modifier
             .fillMaxWidth()
             .height(CxDims.agendaReminderRow)
-            .background(c.surface),
+            .background(PaperHi),
     ) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.width(8.dp))
@@ -269,7 +258,7 @@ fun ReminderRow(
                 .padding(start = 16.dp)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(c.border),
+                .background(PaperInk.copy(alpha = 0.2f)),
         )
     }
 }
@@ -330,19 +319,14 @@ fun AgendaBlock(
     val tier = DayAgenda.tierFor(heightDp, fontScale)
     val fill = blockFill(block.calendarColor)
     val bar = blockBar(block.calendarColor)
-    val radius = CxDims.spanRadius
-    val shape = RoundedCornerShape(
-        topStart = if (block.startsBeforeDay) 0.dp else radius,
-        topEnd = if (block.startsBeforeDay) 0.dp else radius,
-        bottomStart = if (block.continuesAfterDay) 0.dp else radius,
-        bottomEnd = if (block.continuesAfterDay) 0.dp else radius,
-    )
+    val shape = CutCornerShape(topStart = 0.dp, topEnd = 10.dp, bottomEnd = 0.dp, bottomStart = 0.dp)
     val description = DayAgenda.blockA11yLabel(block, is24, locale)
     Box(
         modifier = modifier
             .height(heightDp.dp)
             .clip(shape)
             .background(fill)
+            .border(1.5.dp, PaperInk, shape)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
@@ -453,9 +437,9 @@ fun TimelineRail(modifier: Modifier = Modifier) {
     val c = LocalCxColors.current
     Box(
         modifier = modifier
-            .width(CxDims.agendaRailW)
+            .width(1.5.dp)
             .fillMaxHeight()
-            .background(c.surfaceActive),
+            .background(PaperInk.copy(alpha = 0.28f)),
     )
 }
 
@@ -659,7 +643,7 @@ fun AgendaDaySkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(c.surface)
+            .background(c.bg)
             .clearAndSetSemantics { contentDescription = "Loading" },
     ) {
         CxShimmer(

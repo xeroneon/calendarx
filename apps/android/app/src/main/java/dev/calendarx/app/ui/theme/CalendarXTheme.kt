@@ -19,23 +19,19 @@ enum class ThemeMode(val pref: String) {
 }
 
 @Composable
-fun resolveDark(mode: ThemeMode, systemDark: Boolean = isSystemInDarkTheme()): Boolean = when (mode) {
-    ThemeMode.SYSTEM -> systemDark
-    ThemeMode.LIGHT -> false
-    ThemeMode.DARK -> true
-}
+fun resolveDark(mode: ThemeMode, systemDark: Boolean = isSystemInDarkTheme()): Boolean = false
 
 @Composable
 fun CalendarXTheme(
     mode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val dark = resolveDark(mode)
-    val colors = if (dark) CxDark else CxLight
-    val scheme = cxMaterialScheme(colors, dark)
+    // Paper Signal is the fixed skin for CalendarX Android (theme switcher no longer applies).
+    val colors = PaperSignal
+    val scheme = cxMaterialScheme(colors, false)
     CompositionLocalProvider(
         LocalCxColors provides colors,
-        LocalCxDark provides dark,
+        LocalCxDark provides false,
     ) {
         MaterialTheme(
             colorScheme = scheme,
