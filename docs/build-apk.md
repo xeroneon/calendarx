@@ -11,6 +11,13 @@ in or create an account. Agenda / Month / Week / Day / Tasks, create/edit/delete
 recurring events, offline cache, and UnifiedPush reminders all live in the
 native UI.
 
+## Latest release — v1.5.0 Paper/Carbon appearance + Paper Daylight Rail app logo (2026-12-29)
+
+- Tag `android-v1.5.0`, release id `256`, asset id `227`, `calendarx-native-v1.5.0.apk`, **10,329,799 bytes**, SHA-256 `025b3dc02078a2c6e761c07e7cf04607cccdbdd7264f93deee92064548effa69`, versionCode `10500`, versionName `1.5.0`, 252/252 JVM tests, source `9f0674e`.
+- Adds **Settings → Appearance → System / Paper / Carbon** (same three-way control as MailX and DriveX). Carbon is the dark carbon-paper theme (`#11120E` field, `#1A1C16` cards, `#F2F0E7` ink) with the full-strength accent (lime or Material You); semantic surfaces across Agenda, Month, Week, Reminders, Detail, Editor and Settings. Persisted in app prefs; system bars follow the active theme.
+- Updates the in-app top-bar brand mark (`CxBrandMark`) to the current **Paper Daylight Rail** mark; web app adds the same persisted Auto/Paper/Carbon toggle, pre-paint theme script, logo mark and favicons. Option B app assets are exported by `docs/icon-concepts/paper-signal-agenda/generate_options.py` to `assets/icon.svg` (T3 Code project icon) and `apps/web/public/`.
+- Previous: `android-v1.4.0` (release 247, source `832871b`); `android-v1.3.2` (release 246, source `9c75089`); `android-v1.3.1` (release 244, source `fbc8ae8`); initial Paper Signal redesign `android-v1.3.0` (release 242, source `8af5fb6`).
+
 ## Latest release — v1.4.0 Paper Daylight Rail icon + Material You accent (2026-12-29)
 
 - Tag `android-v1.4.0`, release id `247`, asset id `219`, `calendarx-native-v1.4.0.apk`, **10,313,415 bytes**, SHA-256 `70ecafac7d71cc618643e242638aad44d8476a52ab665971ea166ff8e4701843`, versionCode `10400`, versionName `1.4.0`, 252/252 JVM tests, source `832871b`.
