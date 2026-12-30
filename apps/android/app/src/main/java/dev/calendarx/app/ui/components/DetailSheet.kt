@@ -50,8 +50,6 @@ import dev.calendarx.app.domain.WriteOutcome
 import dev.calendarx.app.ui.theme.CxCut
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxType
-import dev.calendarx.app.ui.theme.Paper
-import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.LocalCxColors
@@ -105,7 +103,7 @@ fun CxDetailSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Paper,
+        containerColor = c.surface,
         contentColor = c.text,
         shape = CutCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
         scrimColor = c.overlay,
@@ -159,12 +157,12 @@ fun CxDetailSheet(
                 .padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).background(dotColor).border(1.dp, PaperInk))
+                Box(Modifier.size(7.dp).background(dotColor).border(1.dp, c.inkLine))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     "$kindLabel / $calendarName".uppercase(),
                     style = CxType.xsSemi.copy(fontSize = 9.sp, letterSpacing = 0.09.em),
-                    color = PaperInk,
+                    color = c.text,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -175,7 +173,7 @@ fun CxDetailSheet(
             Text(
                 title,
                 style = CxType.sheetTitle,
-                color = PaperInk,
+                color = c.text,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
             if (completed) {
@@ -191,7 +189,7 @@ fun CxDetailSheet(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperInk))
+            Box(Modifier.fillMaxWidth().height(1.5.dp).background(c.inkLine))
             Spacer(Modifier.height(2.dp))
             DetailRow(if (isTask) Copy.DUE else Copy.WHEN, whenLabel)
             if (repeatsLabel != null) DetailRow(Copy.REPEATS, repeatsLabel)
@@ -217,7 +215,7 @@ fun CxDetailSheet(
                         .fillMaxWidth()
                         .clip(CxCutSmall)
                         .background(c.bannerBg)
-                        .border(1.dp, PaperInk, CxCutSmall)
+                        .border(1.dp, c.inkLine, CxCutSmall)
                         .padding(start = 10.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -256,7 +254,7 @@ fun CxDetailSheet(
         val isTask = item?.kind == "task"
         AlertDialog(
             onDismissRequest = { if (!deleting) confirmDelete = false },
-            containerColor = PaperHi,
+            containerColor = c.surfaceRaised,
             shape = CxCut,
             title = {
                 Text(

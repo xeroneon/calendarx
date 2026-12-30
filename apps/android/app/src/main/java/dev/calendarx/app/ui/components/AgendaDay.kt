@@ -66,8 +66,6 @@ import dev.calendarx.app.domain.DayReminder
 import dev.calendarx.app.domain.Labels
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxDims
-import dev.calendarx.app.ui.theme.PaperHi
-import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
@@ -80,8 +78,8 @@ import java.util.Locale
 
 @Composable
 private fun blockFill(calendarColor: String?): Color {
-    // Paper Signal receipts: every event sits on paper-hi stock; the calendar tone lives in the edge bar.
-    return PaperHi
+    // Paper Signal receipts: every event sits on card stock; the calendar tone lives in the edge bar.
+    return LocalCxColors.current.surfaceRaised
 }
 
 @Composable
@@ -137,8 +135,8 @@ fun AllDayStrip(
                             .height(CxDims.agendaChipH)
                             .widthIn(max = CxDims.agendaChipMaxW)
                             .clip(CutCornerShape(topStart = 0.dp, topEnd = 7.dp, bottomEnd = 0.dp, bottomStart = 0.dp))
-                            .background(PaperHi)
-                            .border(1.dp, PaperInk)
+                            .background(c.surfaceRaised)
+                            .border(1.dp, c.inkLine)
                             .clickable(role = Role.Button) { onOpen(item) }
                             .semantics(mergeDescendants = true) {
                                 contentDescription = "${item.title}, all day. Open details"
@@ -205,7 +203,7 @@ fun ReminderRow(
         modifier = modifier
             .fillMaxWidth()
             .height(CxDims.agendaReminderRow)
-            .background(PaperHi),
+            .background(c.surfaceRaised),
     ) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.width(8.dp))
@@ -260,7 +258,7 @@ fun ReminderRow(
                 .padding(start = 16.dp)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(PaperInk.copy(alpha = 0.2f)),
+                .background(c.border),
         )
     }
 }
@@ -328,7 +326,7 @@ fun AgendaBlock(
             .height(heightDp.dp)
             .clip(shape)
             .background(fill)
-            .border(1.5.dp, PaperInk, shape)
+            .border(1.5.dp, c.inkLine, shape)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = description
@@ -357,7 +355,7 @@ fun AgendaBlock(
                 Text(
                     DayAgenda.tierOneTimeLabel(block.startMin, block.endMin, is24, locale),
                     style = CxType.inSpanTime.tabular,
-                    color = c.accentOnSoft,
+                    color = c.accent,
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -383,7 +381,7 @@ fun AgendaBlock(
                 Text(
                     DayAgenda.formatTimeLabel(block.startMin, block.endMin, is24, locale),
                     style = CxType.inSpanTime.tabular,
-                    color = c.accentOnSoft,
+                    color = c.accent,
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -409,7 +407,7 @@ fun AgendaBlock(
                 Text(
                     DayAgenda.formatTimeLabel(block.startMin, block.endMin, is24, locale),
                     style = CxType.inSpanTime.tabular,
-                    color = c.accentOnSoft,
+                    color = c.accent,
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -441,7 +439,7 @@ fun TimelineRail(modifier: Modifier = Modifier) {
         modifier = modifier
             .width(1.5.dp)
             .fillMaxHeight()
-            .background(PaperInk.copy(alpha = 0.28f)),
+            .background(c.text.copy(alpha = 0.28f)),
     )
 }
 
@@ -457,8 +455,8 @@ fun UnscheduledCaption(
         color = c.text,
         modifier = modifier
             .clip(CxCutSmall)
-            .background(PaperHi)
-            .border(1.dp, PaperInk, CxCutSmall)
+            .background(c.surfaceRaised)
+            .border(1.dp, c.inkLine, CxCutSmall)
             .padding(horizontal = 7.dp, vertical = 3.dp),
     )
 }

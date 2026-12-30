@@ -271,7 +271,7 @@ private fun AllDayStrip(
                         Text(
                             occ.summary,
                             style = CxType.xs.copy(fontSize = 11.5.sp),
-                            color = c.text,
+                            color = c.accentOnSoft,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.width(240.dp),
@@ -427,7 +427,7 @@ private fun DayTimeGrid(
                             Text(
                                 "${minuteLabel(span.startMinute)} – ${minuteLabel(span.endMinute)}",
                                 style = CxType.inSpanTime.tabular,
-                                color = c.accentOnSoft,
+                                color = c.accent,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -492,7 +492,7 @@ private fun DayTimeGrid(
                     Text(
                         "${minuteLabel(preview)} – ${minuteLabel(end)}",
                         style = CxType.xsMedium.tabular,
-                        color = c.accentOnSoft,
+                        color = c.accent,
                     )
                 }
                 val pillTop = (top - 28f).coerceAtLeast(0f)

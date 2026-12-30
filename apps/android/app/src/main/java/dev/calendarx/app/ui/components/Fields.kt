@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.em
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxDims
-import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
@@ -64,7 +63,7 @@ fun CxField(
     val shape = CxCutSmall
     val borderColor = when {
         error != null -> c.dangerFill
-        focused -> PaperInk
+        focused -> c.inkLine
         else -> c.borderStrong
     }
     Column(modifier = modifier.fillMaxWidth()) {
@@ -78,7 +77,7 @@ fun CxField(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = minHeightDp.dp)
-                .background(PaperHi, shape)
+                .background(c.surfaceRaised, shape)
                 .border(if (focused) 1.5.dp else 1.dp, borderColor, shape)
                 .padding(horizontal = 12.dp, vertical = if (singleLine) 0.dp else 10.dp),
             contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
@@ -94,7 +93,7 @@ fun CxField(
                         enabled = enabled,
                         singleLine = singleLine,
                         textStyle = (if (mono) CxType.xs.copy(fontSize = 11.sp) else CxType.md).copy(color = c.text),
-                        cursorBrush = SolidColor(PaperInk),
+                        cursorBrush = SolidColor(c.text),
                         visualTransformation = visualTransformation,
                         interactionSource = interaction,
                         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),

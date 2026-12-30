@@ -11,10 +11,13 @@ import * as React from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { Avatar, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger, Sidebar } from '@calendarx/ui'
+import { BrandLink } from '~/components/Brand'
 import { DefaultCatchBoundary } from '~/components/DefaultCatchBoundary'
 import { NotFound } from '~/components/NotFound'
+import { ThemeToggle } from '~/components/ThemeToggle'
 import { useAuth } from '~/hooks/useAuth'
 import { usePushSync } from '~/hooks/usePushSync'
+import { initThemeScript } from '~/lib/theme'
 import { logout } from '~/server/auth'
 import appCss from '~/styles/app.css?url'
 import calendarCss from '~/styles/calendar.css?url'
@@ -29,6 +32,7 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'theme-color', content: '#fafafa' },
       ...seo({
         title: 'CalendarX',
         description: 'Your CalDAV calendar + tasks — self-hosted, open-source.',
@@ -39,6 +43,10 @@ export const Route = createRootRouteWithContext<{
       { rel: 'stylesheet', href: appCss },
       { rel: 'stylesheet', href: calendarCss },
       { rel: 'stylesheet', href: motionCss },
+      { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+      { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+      { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
     ],
   }),
   notFoundComponent: () => <NotFound />,
@@ -110,17 +118,19 @@ function RootDocument({
   ))
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: initThemeScript }} />
       </head>
       <body>
         {showNav && (
-          <Sidebar ariaLabel="Main navigation" asideId="app-sidebar" brand={<Link to="/" activeProps={{}}>CalendarX</Link>}>
+          <Sidebar ariaLabel="Main navigation" asideId="app-sidebar" brand={<BrandLink />}>
             <nav className="sidebar-nav" aria-label="Main navigation">
               {navLinks}
             </nav>
             <div className="sidebar-footer">
+              <ThemeToggle className="cl-sidebar-theme" />
               {authed && user && onLogout && (
                 <ProfileMenu email={user.email} onLogout={onLogout} signOutPending={signOutPending} />
               )}

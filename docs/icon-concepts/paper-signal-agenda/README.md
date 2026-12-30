@@ -15,7 +15,7 @@ Brief: keep the focus on the **agenda / day timeline** like the old Day Rail log
 - `b-paper-daylight-rail.svg/.png` — Option B
 - `c-lime-ledger.svg/.png` — Option C
 - `agenda-options-sheet.svg/.png` — combined comparison sheet (hero, circle mask on dark, squircle on paper, 72/48/32/24 ladder, themed monochrome)
-- `generate_options.py` — single source of truth for geometry, previews, safe-circle raster QA and sheet
+- `generate_options.py` — single source of truth for geometry, previews, safe-circle raster QA and sheet. Also exports the approved Option B to `assets/icon.svg` and the web app assets under `apps/web/public/` (`favicon.svg`, 16/32 PNGs, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) — used by the web brand mark and the T3 Code project icon.
 
 ## QA
 - Raster safe-circle check: glyph layer alone rendered at 648 px (6×), furthest alpha pixel from (54,54) ÷ 6 ≤ 33.0 for all options.

@@ -27,7 +27,12 @@ enum class ThemeMode(val pref: String) {
 }
 
 @Composable
-fun resolveDark(mode: ThemeMode, systemDark: Boolean = isSystemInDarkTheme()): Boolean = false
+fun resolveDark(mode: ThemeMode, systemDark: Boolean = isSystemInDarkTheme()): Boolean =
+    when (mode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
 
 @Composable
 fun CalendarXTheme(
@@ -35,8 +40,7 @@ fun CalendarXTheme(
     dynamicAccent: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    // Paper Signal is the fixed skin for CalendarX Android. Only the signal accent can follow
-    // Material You (Android 12+ wallpaper colour); paper, ink, type and layout never change.
+    val dark = resolveDark(mode)
     val context = LocalContext.current
     val accent = remember(dynamicAccent) {
         if (dynamicAccent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -45,12 +49,17 @@ fun CalendarXTheme(
             PaperLimeDefault
         }
     }
-    SideEffect { setPaperAccent(accent) }
-    val colors = remember(accent) { paperWithAccent(PaperSignal, accent) }
-    val scheme = remember(colors) { cxMaterialScheme(colors, false) }
+    SideEffect {
+        setPaperAccent(accent)
+        if (CxIsDark.value != dark) CxIsDark.value = dark
+    }
+    val colors = remember(accent, dark) {
+        if (dark) carbonWithAccent(CxCarbon, accent) else paperWithAccent(PaperSignal, accent)
+    }
+    val scheme = remember(colors, dark) { cxMaterialScheme(colors, dark) }
     CompositionLocalProvider(
         LocalCxColors provides colors,
-        LocalCxDark provides false,
+        LocalCxDark provides dark,
     ) {
         MaterialTheme(
             colorScheme = scheme,

@@ -461,5 +461,50 @@ def head_hero(k):
     return f"{k.lower()}-{opt['slug']}.png"
 
 
+# ---------------------------------------------------------------- app assets (option B)
+REPO = OUT.parents[2]
+ASSETS = REPO / "assets"
+WEB_PUBLIC = REPO / "apps" / "web" / "public"
+
+
+def full_bleed_svg(opt, w=512):
+    """Opaque square plate (no rounded corners) for apple-touch / maskable icons."""
+    return svg_doc(f'{opt["plate"]}{opt["glyph"]}', defs=opt["defs"], w=w, h=w)
+
+
+def png_alpha_min(path):
+    w, h, bpp, rows = decode_png(path)
+    if bpp != 4:
+        return 255
+    assert w is not None
+    return min(min(row[i * bpp + 3] for i in range(w)) for row in rows)
+
+
+def export_app_assets():
+    """Export approved Option B (Paper Daylight Rail) to the web app + repo icon."""
+    opt = next(o for o in OPTIONS if o["key"] == "B")
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    WEB_PUBLIC.mkdir(parents=True, exist_ok=True)
+
+    tile_svg_64 = tile_svg(opt, w=64)
+    (ASSETS / "icon.svg").write_text(tile_svg_64, encoding="utf-8")
+    (WEB_PUBLIC / "favicon.svg").write_text(tile_svg_64, encoding="utf-8")
+
+    rounded = tile_svg(opt, w=108)
+    full = full_bleed_svg(opt)
+    render(rounded, WEB_PUBLIC / "favicon-16x16.png", 16)
+    render(rounded, WEB_PUBLIC / "favicon-32x32.png", 32)
+    render(full, WEB_PUBLIC / "apple-touch-icon.png", 180)
+    render(full, WEB_PUBLIC / "icon-192.png", 192)
+    render(full, WEB_PUBLIC / "icon-512.png", 512)
+
+    for name in ("apple-touch-icon.png", "icon-192.png", "icon-512.png"):
+        alpha = png_alpha_min(WEB_PUBLIC / name)
+        if alpha != 255:
+            raise SystemExit(f"{name} is not fully opaque (min alpha {alpha})")
+    print("exported option B app assets: assets/icon.svg, apps/web/public/{favicon.svg,favicon-16x16.png,favicon-32x32.png,apple-touch-icon.png,icon-192.png,icon-512.png}")
+
+
 if __name__ == "__main__":
     build_all()
+    export_app_assets()

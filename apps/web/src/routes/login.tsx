@@ -2,6 +2,8 @@ import { createFileRoute, Navigate, useNavigate } from '@tanstack/react-router'
 import * as React from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button, Card, CardBody, CardFooter, CardHeader, Field, TextField } from '@calendarx/ui'
+import { BrandMark, BrandWordmark } from '~/components/Brand'
+import { ThemeToggle } from '~/components/ThemeToggle'
 import { useAuth } from '~/hooks/useAuth'
 import { login, signup } from '~/server/auth'
 
@@ -50,56 +52,63 @@ function LoginScreen(): React.ReactElement {
 
   return (
     <div className="cl-auth-wrap">
-      <Card variant="raised" elevated className="cl-auth-card">
-        <CardHeader
-          title={isLogin ? 'Sign in' : 'Create your account'}
-          description="CalendarX stores your CalDAV connection on your account — every device signs in to see its own calendar."
-        />
-        <form onSubmit={onSubmit}>
-          <CardBody>
-            <div className="cl-connect-form">
-              <Field label="Email" required>
-                <TextField
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  autoComplete="email"
-                  spellCheck={false}
-                />
-              </Field>
-              <Field label="Password" required hint={isLogin ? undefined : 'At least 8 characters.'}>
-                <TextField
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete={isLogin ? 'current-password' : 'new-password'}
-                />
-              </Field>
-              {formErr ? (
-                <div className="cl-connect-feedback err" role="alert">
-                  {formErr}
-                </div>
-              ) : null}
-            </div>
-          </CardBody>
-          <CardFooter align="space-between">
-            <div className="cl-connect-footer-left">
-              <Button type="button" variant="ghost" onClick={() => setMode(isLogin ? 'signup' : 'login')}>
-                {isLogin ? 'Create an account instead' : 'Sign in instead'}
-              </Button>
-            </div>
-            <div className="cl-connect-footer-right">
-              <Button type="submit" variant="primary" loading={submit.isPending}>
-                {isLogin ? 'Sign in' : 'Create account'}
-              </Button>
-            </div>
-          </CardFooter>
-        </form>
-      </Card>
+      <ThemeToggle className="cl-auth-theme" />
+      <div className="cl-auth-shell">
+        <div className="cl-auth-brand">
+          <BrandMark size={40} />
+          <BrandWordmark large />
+        </div>
+        <Card variant="raised" elevated className="cl-auth-card">
+          <CardHeader
+            title={isLogin ? 'Sign in' : 'Create your account'}
+            description="CalendarX stores your CalDAV connection on your account — every device signs in to see its own calendar."
+          />
+          <form onSubmit={onSubmit}>
+            <CardBody>
+              <div className="cl-connect-form">
+                <Field label="Email" required>
+                  <TextField
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="email"
+                    spellCheck={false}
+                  />
+                </Field>
+                <Field label="Password" required hint={isLogin ? undefined : 'At least 8 characters.'}>
+                  <TextField
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  />
+                </Field>
+                {formErr ? (
+                  <div className="cl-connect-feedback err" role="alert">
+                    {formErr}
+                  </div>
+                ) : null}
+              </div>
+            </CardBody>
+            <CardFooter align="space-between">
+              <div className="cl-connect-footer-left">
+                <Button type="button" variant="ghost" onClick={() => setMode(isLogin ? 'signup' : 'login')}>
+                  {isLogin ? 'Create an account instead' : 'Sign in instead'}
+                </Button>
+              </div>
+              <div className="cl-connect-footer-right">
+                <Button type="submit" variant="primary" loading={submit.isPending}>
+                  {isLogin ? 'Sign in' : 'Create account'}
+                </Button>
+              </div>
+            </CardFooter>
+          </form>
+        </Card>
+      </div>
     </div>
   )
 }

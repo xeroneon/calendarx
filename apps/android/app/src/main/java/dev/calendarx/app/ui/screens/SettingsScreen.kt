@@ -67,8 +67,6 @@ import dev.calendarx.app.ui.components.CxTopBar
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxCutTop
 import dev.calendarx.app.ui.theme.CxType
-import dev.calendarx.app.ui.theme.PaperDim
-import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.LocalCxColors
@@ -242,14 +240,40 @@ fun SettingsScreen(
                 }
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                SectionTitle("Appearance")
-                SettingsCard {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp, bottom = 10.dp),
-                    ) {
+            SectionTitle("Appearance")
+            SettingsCard {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 10.dp),
+                ) {
+                    Text("Theme", style = CxType.mdMedium, color = c.text)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        "System follows your device. Paper is the warm light theme; Carbon is the dark carbon-paper theme with the same lime signal.",
+                        style = CxType.xs.copy(fontSize = 11.5.sp, lineHeight = 16.sp),
+                        color = c.textMuted,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    CxSegmented(
+                        options = listOf("System", "Paper", "Carbon"),
+                        selectedIndex = when (themeMode) {
+                            ThemeMode.SYSTEM -> 0
+                            ThemeMode.LIGHT -> 1
+                            ThemeMode.DARK -> 2
+                        },
+                        onSelect = { index ->
+                            onThemeMode(
+                                when (index) {
+                                    0 -> ThemeMode.SYSTEM
+                                    1 -> ThemeMode.LIGHT
+                                    else -> ThemeMode.DARK
+                                },
+                            )
+                        },
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        Spacer(Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -290,8 +314,8 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .clip(CxCutSmall)
-                                .background(if (notificationRow.success) PaperLime else PaperDim)
-                                .border(1.dp, PaperInk, CxCutSmall)
+                                .background(if (notificationRow.success) PaperLime else c.surfaceHover)
+                                .border(1.dp, if (notificationRow.success) PaperInk else c.borderStrong, CxCutSmall)
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
                                 .semantics { stateDescription = notificationRow.badge },
                             verticalAlignment = Alignment.CenterVertically,
@@ -303,7 +327,7 @@ fun SettingsScreen(
                             Text(
                                 notificationRow.badge.uppercase(),
                                 style = CxType.xsSemi.copy(fontSize = 8.8.sp),
-                                color = PaperInk,
+                                color = if (notificationRow.success) PaperInk else c.text,
                             )
                         }
                     }
@@ -350,8 +374,8 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .clip(CxCutSmall)
-                                .background(if (locationOk) PaperLime else PaperDim)
-                                .border(1.dp, PaperInk, CxCutSmall)
+                                .background(if (locationOk) PaperLime else c.surfaceHover)
+                                .border(1.dp, if (locationOk) PaperInk else c.borderStrong, CxCutSmall)
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
                                 .semantics { stateDescription = locationBadge },
                             verticalAlignment = Alignment.CenterVertically,
@@ -363,7 +387,7 @@ fun SettingsScreen(
                             Text(
                                 locationBadge.uppercase(),
                                 style = CxType.xsSemi.copy(fontSize = 8.8.sp),
-                                color = PaperInk,
+                                color = if (locationOk) PaperInk else c.text,
                             )
                         }
                     }
@@ -478,7 +502,7 @@ private fun SectionTitle(title: String) {
     Text(
         title.uppercase(),
         style = CxType.overline,
-        color = PaperInk,
+        color = c.text,
         modifier = Modifier
             .padding(top = 18.dp, bottom = 6.dp)
             .semantics { heading() },
@@ -492,8 +516,8 @@ private fun SettingsCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(CxCutTop)
-            .background(PaperHi)
-            .border(1.5.dp, PaperInk, CxCutTop)
+            .background(c.surfaceRaised)
+            .border(1.5.dp, c.inkLine, CxCutTop)
             .padding(horizontal = 16.dp),
     ) {
         content()

@@ -66,8 +66,6 @@ import dev.calendarx.app.ui.theme.tabular
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxCutTop
 import dev.calendarx.app.ui.theme.CxDims
-import dev.calendarx.app.ui.theme.PaperDim
-import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.CxType
@@ -313,12 +311,12 @@ private fun ReminderSearchRow(
                 .fillMaxWidth()
                 .heightIn(min = 40.dp)
                 .clip(CxCutSmall)
-                .background(PaperHi)
-                .border(1.dp, PaperInk, CxCutSmall)
+                .background(c.surfaceRaised)
+                .border(1.dp, c.inkLine, CxCutSmall)
                 .padding(start = 10.dp, end = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CxIconView(CxIcon.SEARCH, tint = PaperInk, size = 16.dp)
+            CxIconView(CxIcon.SEARCH, tint = c.text, size = 16.dp)
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f).heightIn(min = 40.dp), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
@@ -332,8 +330,8 @@ private fun ReminderSearchRow(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
-                    textStyle = CxType.xs.copy(color = PaperInk, fontSize = 11.sp, letterSpacing = 0.04.em),
-                    cursorBrush = SolidColor(PaperInk),
+                    textStyle = CxType.xs.copy(color = c.text, fontSize = 11.sp, letterSpacing = 0.04.em),
+                    cursorBrush = SolidColor(c.text),
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = Copy.FILTER_TASKS },
@@ -347,7 +345,7 @@ private fun ReminderSearchRow(
                         .semantics { contentDescription = Copy.CLEAR_FILTER },
                     contentAlignment = Alignment.Center,
                 ) {
-                    CxIconView(CxIcon.CLOSE, tint = PaperInk, size = 16.dp)
+                    CxIconView(CxIcon.CLOSE, tint = c.text, size = 16.dp)
                 }
             }
         }
@@ -371,7 +369,7 @@ private fun ReminderSectionHeader(
         Text(
             label.uppercase(Locale.US),
             style = CxType.overline.copy(fontSize = 9.8.sp, letterSpacing = 0.09.em),
-            color = PaperInk,
+            color = c.text,
         )
         Spacer(Modifier.width(6.dp))
         SectionCount(count)
@@ -393,8 +391,8 @@ private fun CompletedSectionHeader(
             .padding(horizontal = 12.dp)
             .heightIn(min = 44.dp)
             .clip(CxCutSmall)
-            .background(PaperHi)
-            .border(1.dp, PaperInk, CxCutSmall)
+            .background(c.surfaceRaised)
+            .border(1.dp, c.inkLine, CxCutSmall)
             .clickable(enabled = canToggle, role = Role.Button, onClick = onToggle)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -402,14 +400,14 @@ private fun CompletedSectionHeader(
         Text(
             Copy.COMPLETED_GROUP.uppercase(Locale.US),
             style = CxType.overline.copy(fontSize = 9.8.sp, letterSpacing = 0.08.em),
-            color = PaperInk,
+            color = c.text,
         )
         Spacer(Modifier.width(8.dp))
         SectionCount(count)
         Spacer(Modifier.weight(1f))
         CxIconView(
             if (expanded) CxIcon.CHEVRON_DOWN else CxIcon.CHEVRON_RIGHT,
-            tint = PaperInk,
+            tint = c.text,
             size = 18.dp,
         )
     }
@@ -437,8 +435,8 @@ private fun ReminderCard(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .clip(CxCutTop)
-            .background(PaperHi)
-            .border(1.5.dp, PaperInk, CxCutTop),
+            .background(c.surfaceRaised)
+            .border(1.5.dp, c.inkLine, CxCutTop),
     ) {
         content()
     }
@@ -460,16 +458,16 @@ private fun TaskCardRow(
     val repeat = if (done) null else TaskOrder.repeatInfo(task.description)
     val note = if (done || repeat != null) null else TaskOrder.notePreview(task.description)
     val dueBg = when {
-        done -> PaperDim
+        done -> c.surfaceHover
         overdue -> c.dangerSoft
-        task.dueDate == null -> PaperDim
+        task.dueDate == null -> c.surfaceHover
         task.dueDate == today -> PaperLime
-        else -> PaperHi
+        else -> c.surfaceRaised
     }
     val dueFg = when {
         done -> c.textMuted
         overdue -> c.dangerText
-        task.dueDate == null -> PaperInk
+        task.dueDate == null -> c.text
         task.dueDate == today -> PaperInk
         else -> c.textMuted
     }

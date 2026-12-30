@@ -46,7 +46,6 @@ import dev.calendarx.app.ui.components.CxTextAction
 import dev.calendarx.app.ui.components.CxTopBar
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxType
-import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
 import dev.calendarx.app.ui.theme.LocalCxColors
@@ -134,8 +133,8 @@ fun LoginScreen(
                 modifier = Modifier
                     .heightIn(min = 32.dp)
                     .clip(CxCutSmall)
-                    .background(PaperHi)
-                    .border(1.dp, PaperInk, CxCutSmall)
+                    .background(c.surfaceRaised)
+                    .border(1.dp, c.inkLine, CxCutSmall)
                     .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

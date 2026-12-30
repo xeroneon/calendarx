@@ -220,10 +220,10 @@ fun MonthScreen(
                     .padding(top = 6.dp)
                     .clip(CxCutTop)
                     .background(c.surfaceRaised)
-                    .border(1.5.dp, PaperInk, CxCutTop),
+                    .border(1.5.dp, c.inkLine, CxCutTop),
             ) {
                 WeekdayRow(weekStart)
-                Box(Modifier.fillMaxWidth().height(1.dp).background(PaperInk))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.inkLine))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -326,7 +326,7 @@ private fun MonthDayCell(
             .fillMaxHeight()
             .padding(1.dp)
             .then(
-                if (selected) Modifier.clip(CxCutSmall).background(PaperInk)
+                if (selected) Modifier.clip(CxCutSmall).background(c.accentFill)
                 else Modifier
             )
             .clickable(enabled = cell.inMonth, role = Role.Button, onClick = onClick)
@@ -359,9 +359,10 @@ private fun MonthDayCell(
                     cell.date.dayOfMonth.toString(),
                     style = CxType.monthDayNumber.copy(fontSize = 15.5.sp),
                     color = when {
-                        selected -> PaperLime
+                        selected -> c.onAccent
+                        cell.isToday -> PaperInk
                         !cell.inMonth -> c.textSubtle
-                        else -> PaperInk
+                        else -> c.text
                     },
                     fontWeight = if (cell.isToday || cell.selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.SemiBold,
                 )
@@ -380,13 +381,13 @@ private fun MonthDayCell(
                                 Modifier
                                     .size(7.dp)
                                     .background(color)
-                                    .border(1.dp, if (selected) PaperHi else PaperInk),
+                                    .border(1.dp, if (selected) (if (c.dark) c.onAccent else PaperHi) else c.inkLine),
                             )
                         } else {
                             Box(
                                 Modifier
                                     .size(7.dp)
-                                    .border(1.5.dp, if (selected) PaperHi else color),
+                                    .border(1.5.dp, if (selected) (if (c.dark) c.onAccent else PaperHi) else color),
                             )
                         }
                     }
@@ -421,7 +422,7 @@ private fun DayPanel(
             Text(
                 "SELECTED / ${Labels.shortDate(date).uppercase()}",
                 style = CxType.overline.copy(fontSize = 9.2.sp),
-                color = PaperInk,
+                color = c.text,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.width(6.dp))
@@ -545,7 +546,7 @@ private fun PanelRow(row: AgendaRow, onClick: () -> Unit) {
                 Box(
                     Modifier.size(8.dp)
                         .background(parseCxColor(row.calendarColor) ?: PaperLime)
-                        .border(1.dp, PaperInk),
+                        .border(1.dp, c.inkLine),
                 )
             }
             Spacer(Modifier.width(10.dp))

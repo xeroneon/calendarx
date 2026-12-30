@@ -220,7 +220,7 @@
   transition: box-shadow var(--cx-dur-fast) var(--cx-ease-in-out);
 }
 .cl-chip.task { border-color: var(--cx-info); color: var(--cx-info); position: relative; }
-.cl-chip { color: color-mix(in srgb, var(--span-color, #4f46e5) 74%, #18181b); }
+.cl-chip { color: color-mix(in srgb, var(--span-color, var(--cx-accent-500)) 74%, var(--cx-text)); }
 .cl-chip:hover { box-shadow: var(--cx-elev-1); }
 /* The little "+" on a day cell is a real control — keep it tappable. */
 .cl-day-add {

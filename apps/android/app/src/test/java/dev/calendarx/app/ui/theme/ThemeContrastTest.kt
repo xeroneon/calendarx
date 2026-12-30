@@ -62,15 +62,15 @@ class ThemeContrastTest {
 
     @Test
     fun contrastDrivenPaletteLiftsArePinned() {
-        // Paper Signal is the fixed CalendarX Android skin; legacy light/dark names alias it.
+        // Paper is the warm light theme; Carbon is the dark carbon-paper theme with inverted lime slabs.
         assertEquals(PaperInk, CxLight.accent)
         assertEquals(PaperInk, CxLight.accentFill)
-        assertEquals(PaperInk, CxDark.accent)
-        assertEquals(PaperInk, CxDark.accentFill)
+        assertEquals(PaperLime, CxDark.accent)
+        assertEquals(PaperLime, CxDark.accentFill)
         assertEquals(Color(0xFFD64512), CxLight.amber)
-        assertEquals(Color(0xFFD64512), CxDark.amber)
+        assertEquals(Color(0xFFFFB020), CxDark.amber)
         assertEquals(Color(0xFFD63B21), CxLight.dangerFill)
-        assertEquals(Color(0xFFD63B21), CxDark.dangerFill)
+        assertEquals(Color(0xFFC93A20), CxDark.dangerFill)
     }
 
     @Test
@@ -78,10 +78,10 @@ class ThemeContrastTest {
         assertEquals(Paper, CxLight.bg)
         assertEquals(Paper, CxLight.surface)
         assertEquals(PaperInk, CxLight.text)
-        assertEquals(Paper, CxDark.bg)
-        assertEquals(Paper, CxDark.surface)
-        assertEquals(PaperInk, CxDark.text)
+        assertEquals(Color(0xFF11120E), CxDark.bg)
+        assertEquals(Color(0xFF11120E), CxDark.surface)
+        assertEquals(Color(0xFFF2F0E7), CxDark.text)
         assertEquals(Color(0xFFFBE6DD), CxLight.bannerBg)
-        assertEquals(Color(0xFFFBE6DD), CxDark.bannerBg)
+        assertEquals(Color(0xFF2A1C14), CxDark.bannerBg)
     }
 }

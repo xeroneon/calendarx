@@ -60,9 +60,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -90,9 +95,9 @@ import dev.calendarx.app.ui.theme.CxFonts
 import dev.calendarx.app.ui.theme.CxMotion
 import dev.calendarx.app.ui.theme.CxType
 import dev.calendarx.app.ui.theme.LocalCxColors
+import dev.calendarx.app.ui.theme.CxIsDark
 import dev.calendarx.app.ui.theme.Paper
 import dev.calendarx.app.ui.theme.PaperAlert
-import dev.calendarx.app.ui.theme.PaperDim
 import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
@@ -121,8 +126,8 @@ fun CxIconButton(
             modifier = Modifier
                 .size(36.dp)
                 .clip(CxCutSmall)
-                .background(PaperHi)
-                .border(1.dp, PaperInk, CxCutSmall),
+                .background(c.surfaceRaised)
+                .border(1.dp, c.borderStrong, CxCutSmall),
             contentAlignment = Alignment.Center,
         ) {
             CxIconView(icon, tint = iconTint, size = (iconSize - 3).coerceAtLeast(14).dp)
@@ -133,18 +138,43 @@ fun CxIconButton(
 @Composable
 fun CxBrandMark(size: androidx.compose.ui.unit.Dp = 32.dp, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val cut = w * 0.22f
-        val slab = Path().apply {
-            moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h - cut); lineTo(w - cut, h); lineTo(0f, h); close()
+        // Paper Daylight Rail (same mark as the launcher icon and web favicon), 108-unit grid.
+        val s = this.size.width / 108f
+        val tile = Path().apply {
+            addRoundRect(RoundRect(Rect(0f, 0f, 108f, 108f), CornerRadius(24f, 24f)))
         }
-        drawPath(slab, PaperInk)
-        drawRect(PaperLime, topLeft = Offset(0f, 0f), size = Size(w, h * 0.12f))
-        val sw = w * 0.09f
-        drawLine(PaperHi, Offset(w * 0.27f, h * 0.35f), Offset(w * 0.73f, h * 0.77f), strokeWidth = sw, cap = StrokeCap.Square)
-        drawLine(PaperHi, Offset(w * 0.73f, h * 0.35f), Offset(w * 0.27f, h * 0.77f), strokeWidth = sw, cap = StrokeCap.Square)
-        drawRect(PaperLime, topLeft = Offset(w * 0.72f, h * 0.66f), size = Size(w * 0.22f, h * 0.22f))
+        fun poly(vararg pts: Pair<Float, Float>): Path = Path().apply {
+            moveTo(pts[0].first, pts[0].second)
+            for (i in 1 until pts.size) lineTo(pts[i].first, pts[i].second)
+            close()
+        }
+        withTransform({ scale(s, s, pivot = Offset.Zero) }) {
+            clipPath(tile) {
+                drawRect(Paper, Offset.Zero, Size(108f, 108f))
+                drawPath(poly(108f to 12f, 108f to 108f, 12f to 108f), PaperLime)
+                // hour rail + ticks
+                drawRect(PaperInk, Offset(37.4f, 26f), Size(5.6f, 56f))
+                drawRect(PaperInk, Offset(29.5f, 32.5f), Size(5.6f, 4f))
+                drawRect(PaperInk, Offset(29.5f, 45.4f), Size(5.6f, 4f))
+                drawRect(PaperInk, Offset(29.5f, 70.5f), Size(5.6f, 4f))
+                // ghost later event
+                val ghost = poly(47f to 67.5f, 65.4f to 67.5f, 69f to 71.1f, 69f to 79f, 50.6f to 79f, 47f to 75.4f)
+                drawPath(ghost, PaperHi)
+                drawPath(ghost, PaperInk, style = Stroke(width = 1.8f))
+                // event ticket: ink hard shadow + paper card
+                drawPath(poly(49f to 39.2f, 75.8f to 39.2f, 80f to 43.4f, 80f to 55.8f, 53.2f to 55.8f, 49f to 51.6f), PaperInk)
+                val card = poly(46f to 36.8f, 72.8f to 36.8f, 77f to 41f, 77f to 53.4f, 50.2f to 53.4f, 46f to 49.2f)
+                drawPath(card, PaperHi)
+                drawPath(card, PaperInk, style = Stroke(width = 2f))
+                drawRect(PaperInk, Offset(52f, 41.8f), Size(18f, 4.4f))
+                drawRect(PaperInk.copy(alpha = 0.6f), Offset(52f, 48.4f), Size(10f, 2.6f))
+                drawRect(PaperLime, Offset(69f, 41.8f), Size(4.6f, 4.4f))
+                // now line + dot
+                drawRect(PaperInk, Offset(29.5f, 58.4f), Size(51f, 4.2f))
+                drawCircle(PaperHi, radius = 5.8f, center = Offset(40.6f, 60.5f))
+                drawCircle(PaperInk, radius = 5.8f, center = Offset(40.6f, 60.5f), style = Stroke(width = 2.2f))
+            }
+        }
     }
 }
 
@@ -163,7 +193,7 @@ fun CxTopBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Paper)
+            .background(c.surface)
             .statusBarsPadding(),
     ) {
         Row(
@@ -210,7 +240,7 @@ fun CxTopBar(
             }
             Row(verticalAlignment = Alignment.CenterVertically) { actions() }
         }
-        Box(Modifier.fillMaxWidth().height(1.5.dp).background(PaperInk))
+        Box(Modifier.fillMaxWidth().height(1.5.dp).background(c.text))
     }
 }
 
@@ -230,7 +260,7 @@ fun CxToolRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = CxDims.toolRow)
-            .background(Paper)
+            .background(c.surface)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -239,6 +269,7 @@ fun CxToolRow(
                 .height(32.dp)
                 .clip(CxCutSmall)
                 .background(PaperInk)
+                .border(1.dp, c.borderStrong, CxCutSmall)
                 .clickable(role = Role.Button, onClick = onToday)
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center,
@@ -255,8 +286,8 @@ fun CxToolRow(
                 .weight(1f)
                 .height(36.dp)
                 .clip(CxCutSmall)
-                .background(PaperHi)
-                .border(1.dp, PaperInk, CxCutSmall)
+                .background(c.surfaceRaised)
+                .border(1.dp, c.borderStrong, CxCutSmall)
                 .then(
                     if (calendarClickable) Modifier.clickable(role = Role.Button, onClick = onCalendar)
                     else Modifier
@@ -268,19 +299,19 @@ fun CxToolRow(
                 Modifier
                     .size(7.dp)
                     .background(parseCxColor(calendarColor) ?: PaperLime)
-                    .border(1.dp, PaperInk),
+                    .border(1.dp, c.borderStrong),
             )
             Spacer(Modifier.width(7.dp))
             Text(
                 calendarName.uppercase(),
                 style = CxType.xsSemi.copy(fontSize = 9.2.sp, letterSpacing = 0.05.em),
-                color = PaperInk,
+                color = c.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (calendarClickable) {
-                CxIconView(CxIcon.CHEVRON_DOWN, tint = PaperInk, size = 14.dp)
+                CxIconView(CxIcon.CHEVRON_DOWN, tint = c.text, size = 14.dp)
             }
         }
         CxIconButton(
@@ -303,9 +334,9 @@ fun CxSyncRow(
 ) {
     val c = LocalCxColors.current
     val accent = when (tone) {
-        SyncTone.FRESH -> PaperInk
-        SyncTone.STALE -> Color(0xFF8A3F12)
-        SyncTone.SYNCING -> PaperInk
+        SyncTone.FRESH -> c.text
+        SyncTone.STALE -> c.warningText
+        SyncTone.SYNCING -> c.text
         SyncTone.ERROR -> c.dangerText
     }
     val bg = when (tone) {
@@ -326,7 +357,7 @@ fun CxSyncRow(
             Modifier
                 .size(6.dp)
                 .background(if (tone == SyncTone.FRESH) PaperLime else accent)
-                .border(1.dp, PaperInk),
+                .border(1.dp, c.borderStrong),
         )
         Spacer(Modifier.width(7.dp))
         Text(
@@ -341,7 +372,7 @@ fun CxSyncRow(
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(14.dp),
-                    color = PaperInk,
+                    color = c.text,
                     strokeWidth = 2.dp,
                 )
             }
@@ -353,7 +384,7 @@ fun CxSyncRow(
                     .semantics { contentDescription = Copy.REFRESH_CD },
                 contentAlignment = Alignment.Center,
             ) {
-                CxIconView(CxIcon.REFRESH, tint = PaperInk, size = 15.dp)
+                CxIconView(CxIcon.REFRESH, tint = c.text, size = 15.dp)
             }
         }
     }
@@ -471,8 +502,8 @@ fun CxTextAction(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(CxCutSmall)
-            .background(PaperHi)
-            .border(1.dp, if (enabled) PaperInk else c.border, CxCutSmall)
+            .background(c.surfaceRaised)
+            .border(1.dp, if (enabled) c.borderStrong else c.border, CxCutSmall)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
@@ -498,7 +529,8 @@ fun CxPrimaryButton(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(CxCutSmall)
-            .background(if (enabled) PaperInk else c.surfaceActive)
+            .background(if (enabled) c.accentFill else c.surfaceActive)
+            .border(1.dp, if (enabled) c.accentBorder else c.border, CxCutSmall)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
@@ -506,7 +538,7 @@ fun CxPrimaryButton(
         Text(
             label.uppercase(),
             style = CxType.button,
-            color = if (enabled) PaperLime else c.textMuted,
+            color = if (enabled) c.onAccent else c.textMuted,
             textAlign = TextAlign.Center,
         )
     }
@@ -524,8 +556,8 @@ fun CxSecondaryButton(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(CxCutSmall)
-            .background(PaperHi)
-            .border(1.dp, if (enabled) PaperInk else c.border, CxCutSmall)
+            .background(c.surfaceRaised)
+            .border(1.dp, if (enabled) c.borderStrong else c.border, CxCutSmall)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
@@ -533,7 +565,7 @@ fun CxSecondaryButton(
         Text(
             label.uppercase(),
             style = CxType.button,
-            color = if (enabled) PaperInk else c.textFaint,
+            color = if (enabled) c.text else c.textFaint,
             textAlign = TextAlign.Center,
         )
     }
@@ -681,7 +713,7 @@ fun CxCheckbox(
             modifier = Modifier
                 .size(CxDims.checkbox)
                 .clip(shape)
-                .background(if (checked) PaperLime else PaperHi)
+                .background(if (checked) PaperLime else c.surfaceRaised)
                 .border(if (checked) 1.5.dp else 1.5.dp, if (checked) PaperInk else c.borderHover, shape),
             contentAlignment = Alignment.Center,
         ) {
@@ -798,7 +830,7 @@ fun CxSegmented(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = CxDims.segmented)
-            .background(PaperDim)
+            .background(c.surfaceHover)
             .padding(3.dp)
             .selectableGroup(),
         verticalAlignment = Alignment.CenterVertically,
@@ -862,11 +894,12 @@ private fun paperTone(color: Color, raw: String): Color {
     )
     val hue = hsv[0]
     val sat = hsv[1]
+    val neutral = if (CxIsDark.value) Color(0xFFF2F0E7) else PaperInk
     return when {
-        sat < 0.14f -> PaperInk
+        sat < 0.14f -> neutral
         hue < 55f || hue >= 320f -> PaperAlert
         hue < 190f -> PaperLime
-        else -> if (kotlin.math.abs(raw.hashCode()) % 2 == 0) PaperLime else PaperInk
+        else -> if (kotlin.math.abs(raw.hashCode()) % 2 == 0) PaperLime else neutral
     }
 }
 

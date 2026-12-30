@@ -80,7 +80,11 @@ data class CxSurfaceColors(
     val bannerBorder: Color,
     val inputBorder: Color,
     val mono: Color,
-)
+    val dark: Boolean = false,
+) {
+    /** Full-strength ink outline in Paper; a visible paper outline in Carbon. */
+    val inkLine: Color get() = if (text == PaperInk) PaperInk else borderHover
+}
 
 val PaperSignal = CxSurfaceColors(
     bg = Paper,
@@ -117,6 +121,43 @@ val PaperSignal = CxSurfaceColors(
     mono = Color(0xFF5F6259),
 )
 
+/** Paper Signal — Carbon (dark): warm carbon paper, paper ink, full lime signal. */
+val CxCarbon = CxSurfaceColors(
+    bg = Color(0xFF11120E),
+    surface = Color(0xFF11120E),
+    surfaceHover = Color(0xFF22251C),
+    surfaceActive = Color(0xFF2A2D23),
+    surfaceRaised = Color(0xFF1A1C16),
+    border = Color(0x29F2F0E7),
+    borderStrong = Color(0x57F2F0E7),
+    borderHover = Color(0x8AF2F0E7),
+    text = Color(0xFFF2F0E7),
+    textMuted = Color(0xFFBFC0B8),
+    textSubtle = Color(0xFF9E9D96),
+    textFaint = Color(0xFF66675F),
+    textInverse = PaperInk,
+    overlay = Color(0xA6000000),
+    selection = PaperLime,
+    accent = PaperLime,
+    accentFill = PaperLime,
+    onAccent = PaperInk,
+    accentSoft = PaperLime,
+    accentSoftStrong = Color(0x40C8FF14),
+    accentBorder = PaperLime,
+    accentOnSoft = PaperInk,
+    dangerText = Color(0xFFFF8A7D),
+    dangerFill = Color(0xFFC93A20),
+    dangerSoft = Color(0x29FF6A3D),
+    successText = Color(0xFFB9F06A),
+    warningText = Color(0xFFFFC857),
+    amber = Color(0xFFFFB020),
+    bannerBg = Color(0xFF2A1C14),
+    bannerBorder = Color(0xFF5A3A26),
+    inputBorder = Color(0x80F2F0E7),
+    mono = Color(0xCCF2F0E7),
+    dark = true,
+)
+
 /** Ink board variant for dark canvas regions (Week grid). */
 val CxInkBoard = CxSurfaceColors(
     bg = PaperInk,
@@ -151,6 +192,7 @@ val CxInkBoard = CxSurfaceColors(
     bannerBorder = Color(0xFF5A3A26),
     inputBorder = Color(0x66FBFAF4),
     mono = Color(0xCCFBFAF4),
+    dark = true,
 )
 
 /** Light paper palette with the current signal accent (keeps ink surfaces and all text roles). */
@@ -159,6 +201,18 @@ fun paperWithAccent(base: CxSurfaceColors, accent: Color): CxSurfaceColors = bas
     onAccent = accent,
     accentSoft = accent,
     accentSoftStrong = accent.copy(alpha = 0.40f),
+)
+
+/** Carbon dark palette with the current signal accent (inverted lime slabs). */
+fun carbonWithAccent(base: CxSurfaceColors, accent: Color): CxSurfaceColors = base.copy(
+    selection = accent,
+    accent = accent,
+    accentFill = accent,
+    onAccent = PaperInk,
+    accentSoft = accent,
+    accentSoftStrong = accent.copy(alpha = 0.25f),
+    accentBorder = accent,
+    accentOnSoft = PaperInk,
 )
 
 /** Ink board palette with the current signal accent (Week header / board). */
@@ -173,7 +227,7 @@ fun inkBoardWithAccent(base: CxSurfaceColors, accent: Color): CxSurfaceColors = 
 )
 
 val CxLight = PaperSignal
-val CxDark = PaperSignal
+val CxDark = CxCarbon
 
 /** Back-compat alias: `CxColors.light` / `CxColors.dark`. */
 object CxColors {
@@ -183,6 +237,8 @@ object CxColors {
 
 val LocalCxColors = staticCompositionLocalOf { CxLight }
 val LocalCxDark = staticCompositionLocalOf { false }
+/** Snapshot mirror of the active dark theme for non-composable helpers (calendar tone remap). */
+internal val CxIsDark = mutableStateOf(false)
 
 /** Accent ramp (web `--cx-accent-25 … 950`). */
 object CxAccent {

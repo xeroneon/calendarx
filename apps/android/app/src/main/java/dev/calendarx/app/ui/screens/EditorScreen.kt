@@ -85,7 +85,6 @@ import dev.calendarx.app.ui.theme.CxDims
 import dev.calendarx.app.ui.theme.CxCut
 import dev.calendarx.app.ui.theme.CxCutSmall
 import dev.calendarx.app.ui.theme.CxType
-import dev.calendarx.app.ui.theme.Paper
 import dev.calendarx.app.ui.theme.PaperHi
 import dev.calendarx.app.ui.theme.PaperInk
 import dev.calendarx.app.ui.theme.PaperLime
@@ -711,7 +710,7 @@ fun EditorScreen(
     if (session.discardPrompt) {
         AlertDialog(
             onDismissRequest = { session = session.copy(discardPrompt = false) },
-            containerColor = PaperHi,
+            containerColor = c.surfaceRaised,
             shape = CxCut,
             title = { Text("Discard changes?", style = CxType.lgSemi, color = c.text) },
             text = { Text("Your edits to this item will be lost.", style = CxType.sm, color = c.textMuted) },
@@ -737,7 +736,7 @@ fun EditorScreen(
             onDismissRequest = {
                 if (!session.deleting) session = session.copy(deleteTarget = false)
             },
-            containerColor = PaperHi,
+            containerColor = c.surfaceRaised,
             shape = CxCut,
             title = {
                 Text(
@@ -815,7 +814,7 @@ private fun SwitchRow(label: String, checked: Boolean, onToggle: () -> Unit) {
         Text(
             label.uppercase(),
             style = CxType.xsSemi.copy(fontSize = 9.5.sp, letterSpacing = 0.07.em),
-            color = PaperInk,
+            color = c.text,
             modifier = Modifier.weight(1f),
         )
         Text(
@@ -829,12 +828,12 @@ private fun SwitchRow(label: String, checked: Boolean, onToggle: () -> Unit) {
                 .width(42.dp)
                 .height(24.dp)
                 .clip(CxCutSmall)
-                .background(if (checked) PaperLime else PaperHi)
-                .border(1.5.dp, PaperInk, CxCutSmall)
+                .background(if (checked) PaperLime else c.surfaceRaised)
+                .border(1.5.dp, if (checked) PaperInk else c.inkLine, CxCutSmall)
                 .padding(3.dp),
             contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
-            Box(Modifier.size(16.dp).background(PaperInk))
+            Box(Modifier.size(16.dp).background(if (checked) PaperInk else c.text))
         }
     }
 }
